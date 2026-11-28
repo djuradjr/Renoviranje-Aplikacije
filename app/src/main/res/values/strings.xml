@@ -472,6 +472,11 @@
     <string name="clean_youtube_counter_cd">%1$d of %2$d videos this session</string>
     <string name="clean_youtube_limit_title">You\'ve used this session\'s videos</string>
     <string name="clean_youtube_end_message">More videos at %1$s.</string>
+    <string name="clean_tiktok_title">Clean TikTok</string>
+    <string name="clean_tiktok_subtitle">Messages and the profiles you look up. No For You, no swiping, a limit on videos.</string>
+    <string name="clean_tiktok_note">Runs on tiktok.com. You sign in once; the login stays on this phone only.</string>
+    <string name="clean_tiktok_open">Open clean TikTok</string>
+    <string name="clean_tiktok_caption">Just messages and profiles, no For You</string>
     <string name="clean_feed_countdown">Next session in</string>
     <string name="clean_feed_session_of">Session %1$d of %2$d today</string>
     <string name="clean_feed_session_n">Session %1$d today</string>

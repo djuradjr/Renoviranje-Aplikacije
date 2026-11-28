@@ -119,6 +119,14 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.cleanfeed.CleanTikTokActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.StayFree"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.premium.PaywallActivity"
             android:exported="false"
             android:theme="@style/Theme.StayFree"
