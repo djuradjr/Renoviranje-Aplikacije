@@ -39,8 +39,8 @@ active window info).
 > YouTube, Facebook) closed, each openable for 1–15 minutes at a time; the list is
 > shown on the strict mode screen. Nothing is monitored silently. All processing is on-device; what the
 > service reads is never transmitted, shared, or sold. The app's only network use is
-> the Clean Instagram, Clean Facebook and Clean YouTube screens, WebViews that talk to
-> instagram.com, facebook.com and youtube.com directly.
+> the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, WebViews
+> that talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.
 >
 > Before the Accessibility settings are ever opened, an in-app disclosure
 > screen shows this same explanation and the user must accept it.
@@ -109,15 +109,16 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
   Ali Play podatke iz WebView-a koji aplikacija otvara na fiksnom sajtu (nije
   „otvoren web“) može da računa kao prikupljene, zato odgovor više nije „None“.
 - INTERNET postoji od `cisti-instagram`, SAMO za WebView-e čistih feedova
-  (instagram.com, facebook.com, youtube.com + njihovi CDN-ovi, npr. googlevideo.com,
-  ytimg.com, fbcdn.net, cdninstagram.com). Korisnik tamo direktno koristi sajt
-  Mete / Google-a; prijava ostaje kao kolačić tog sajta na uređaju.
+  (instagram.com, facebook.com, youtube.com, tiktok.com + njihovi CDN-ovi, npr.
+  googlevideo.com, ytimg.com, fbcdn.net, cdninstagram.com, tiktokcdn.com,
+  ttwstatic.com). Korisnik tamo direktno koristi sajt Mete / Google-a / TikToka;
+  prijava ostaje kao kolačić tog sajta na uređaju.
 - Kako popuniti formular (Djuki, u Play Console → App content → Data safety):
   1. „Does your app collect or share any of the required user data types?“ → **Yes**.
   2. Tipovi (sve *collected*, *not shared*, svrha **App functionality**, obavezno
      = **No** jer su čisti feedovi opcioni, „processed ephemerally“ = **No**):
      - Personal info → **Email address**, **User IDs** (prijava na sajt)
-     - Messages → **Other in-app messages** (poruke na Instagramu/Facebooku)
+     - Messages → **Other in-app messages** (poruke na Instagramu/Facebooku/TikToku)
      - Photos and videos → **Photos** (slika poslata u poruci/objavi)
      - App activity → **App interactions**, **Other user-generated content**
        (otvorene objave i videa, komentari)

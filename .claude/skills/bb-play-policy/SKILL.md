@@ -35,13 +35,16 @@ bug. Check every item before submit.
 
 ## 4. Data Safety consistency
 - Since the clean feeds, `INTERNET` exists only for their WebViews (instagram.com,
-  facebook.com, youtube.com and their CDNs); the form follows
+  facebook.com, youtube.com, tiktok.com and their CDNs); the form follows
   `docs/PLAY_CONSOLE_DECLARATIONS.md` §4. Any other egress (analytics, crash
   reporting, anything) requires updating the form in the SAME release. Play
   Billing itself needs no Data Safety change (Google processes that data).
 - Clean YouTube changes youtube.com's page (hides Shorts/recommendations) but never
   ads, never downloads or background-plays, and keeps WebView's own user agent:
   anything beyond that risks Device and Network Abuse (violating YouTube's terms).
+- Clean TikTok runs tiktok.com's desktop site (like Facebook), hides For You/feeds and
+  the "You may like" tab, never touches ads, and never works around TikTok's captcha or
+  the Google/Facebook/Apple sign-in popups the WebView cannot open.
 
 ## 5. Device and Network Abuse boundary
 - Allowed: reading node info + the single documented Back press before showing
