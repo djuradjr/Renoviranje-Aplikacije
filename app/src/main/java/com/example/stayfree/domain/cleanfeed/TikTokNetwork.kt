@@ -126,11 +126,74 @@ data object TikTokNetwork : CleanNetwork {
     override fun isFeed(url: String?) = false
 
     /**
+     * The desktop page at phone width, on a single video: the left nav rail goes (Back
+     * leads out), the video card narrows so like/comment/share fit beside it, and the
+     * side panel (comments + "You may like") opens over the whole screen with only its
+     * first tab, Comments. The panel has no data-e2e: it is found by the readable
+     * component name TikTok's CSS keeps inside its class ("RightPanelContainer"), and
+     * its tabs by their order, never by label, so it works in any language.
+     */
+    private val FIT_JS = """
+        function rail(){
+          var main = document.querySelector('[id^="main-content"]');
+          var n = document.querySelector('[data-e2e="nav-search"]');
+          while (n && main && n.parentElement && !n.parentElement.contains(main)) n = n.parentElement;
+          return main && n && !n.contains(main) ? n : null;
+        }
+        function fit(){
+          var video = onVideo();
+          if (video) document.documentElement.setAttribute('data-bb-video', '1');
+          else document.documentElement.removeAttribute('data-bb-video');
+          var r = rail();
+          if (r && !r.hasAttribute('data-bb-rail')) r.setAttribute('data-bb-rail', '1');
+          if (!video) return;
+          var p = document.querySelector(PANEL);
+          var open = !!(p && p.offsetWidth);
+          var x = document.getElementById('bb-close');
+          if (open) {
+            if (!p.style.backgroundColor) {
+              var bg = getComputedStyle(document.body).backgroundColor;
+              if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).backgroundColor;
+              if (!bg || bg === 'rgba(0, 0, 0, 0)') bg = '#121212';
+              p.style.setProperty('background-color', bg, 'important');
+            }
+            var bar = p.querySelector('[role="tablist"],[class*="tabbar"]');
+            var own = bar ? bar.querySelectorAll('button') : [];
+            for (var i = 1; i < own.length; i++) own[i].style.setProperty('display', 'none', 'important');
+            if (own.length && !p.hasAttribute('data-bb-tab')) { p.setAttribute('data-bb-tab', '1'); own[0].click(); }
+            // "You may like" content, should it render anyway: other videos' tiles.
+            var links = p.querySelectorAll('a[href*="/video/"],a[href*="/photo/"]');
+            for (var j = 0; j < links.length; j++) {
+              if (links[j].closest('[data-e2e*="comment"]')) continue;
+              links[j].style.setProperty('display', 'none', 'important');
+            }
+            if (!x) {
+              x = document.createElement('button'); x.id = 'bb-close'; x.textContent = '✕';
+              x.setAttribute('aria-label', 'Close');
+              x.onclick = function(){
+                var c = document.querySelector('[data-e2e="comment-icon"]');
+                if (c) c.click();
+              };
+              document.body.appendChild(x);
+            }
+            // screen.width, not 100vw: a wide dialog (the captcha) widens the viewport.
+            p.style.setProperty('width', screen.width + 'px', 'important');
+            x.style.left = (screen.width - 48) + 'px';
+            x.style.display = 'block';
+          } else {
+            if (p) p.removeAttribute('data-bb-tab');
+            if (x) x.style.display = 'none';
+          }
+        }
+    """.trimIndent()
+
+    /**
      * TikTok's half of the page script. Targets TikTok's data-e2e attributes and link
      * targets, never its generated class names. Comments stay; ads are not touched.
      */
     private val ADAPTER = """
         var FEEDS = '/foryou,/explore,/live,/shop,/shortdrama,/following,/friends'.split(',');
+        var PANEL = '[class*="RightPanelContainer"]';
         var CSS =
           // Side nav entries and links that lead to a video feed.
           FEEDS.map(function(p){ return 'a[href^="' + p + '"],a[href^="https://www.tiktok.com' + p + '"]'; }).join(',') + ',' +
@@ -141,8 +204,18 @@ data object TikTokNetwork : CleanNetwork {
           // A video link opens a one-column feed: the opened video first, recommendations
           // appended below it as the column scrolls. Only the first one stays.
           '[data-e2e="recommend-list-item-container"]~[data-e2e="recommend-list-item-container"],' +
-          '[data-e2e="arrow-right"],[data-e2e="arrow-left"],[data-e2e="browse-video-nav"],[data-e2e="related-video"]' +
-          '{display:none!important}';
+          '[data-e2e="arrow-right"],[data-e2e="arrow-left"],[data-e2e="browse-video-nav"],[data-e2e="related-video"],' +
+          'html[data-bb-video] [data-bb-rail]{display:none!important}' +
+          // Fitted to the phone on a video page: see FIT_JS. Clipping the overflow keeps
+          // the viewport at screen width (a long caption or the captcha widened it).
+          'html[data-bb-video],html[data-bb-video] body{overflow-x:hidden!important}' +
+          'html[data-bb-video] [data-e2e="feed-video"]{min-width:0!important;' +
+          'width:calc(100vw - 92px)!important;max-width:calc(100vw - 92px)!important}' +
+          'html[data-bb-video] ' + PANEL + '{position:fixed!important;top:0!important;left:0!important;' +
+          'max-width:100vw!important;height:100vh!important;z-index:2147483646!important;' +
+          'overflow-y:auto!important;padding-top:44px!important;box-sizing:border-box!important}' +
+          '#bb-close{display:none;position:fixed;top:4px;z-index:2147483647;width:40px;height:40px;' +
+          'border:0;border-radius:20px;background:rgba(255,255,255,.12);color:inherit;font-size:20px}';
         var INBOX = '/messages';
         function home(){ return location.pathname === '/messages'; }
         // Videos are counted one by one by URL, never by scrolling.
@@ -161,12 +234,17 @@ data object TikTokNetwork : CleanNetwork {
           window.addEventListener('wheel', function(e){
             if (onVideo() && within(e, 'video,[data-e2e="feed-video"],[data-e2e="browse-video"]')) { stop(e); e.preventDefault(); }
           }, {capture: true, passive: false});
+          // The side panel opens by a class change, which the page observer does not see.
+          window.addEventListener('click', function(){
+            setTimeout(function(){ if (window.__bbClean) window.__bbClean(); }, 300);
+            setTimeout(function(){ if (window.__bbClean) window.__bbClean(); }, 1200);
+          }, true);
           window.addEventListener('keydown', function(e){
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp') stop(e);
           }, true);
         }
-        function tidy(){}
-    """.trimIndent()
+        function tidy(){ fit(); }
+    """.trimIndent() + "\n" + FIT_JS
 
     override val injectedJs: String by lazy { CleanFeedJs.build(ADAPTER) }
 }
