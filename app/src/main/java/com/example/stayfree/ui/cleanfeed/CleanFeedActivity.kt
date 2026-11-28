@@ -39,6 +39,7 @@ import com.example.stayfree.domain.cleanfeed.FacebookNetwork
 import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
 import com.example.stayfree.domain.cleanfeed.ScrollSession
+import com.example.stayfree.domain.cleanfeed.TikTokNetwork
 import com.example.stayfree.domain.cleanfeed.YouTubeNetwork
 import com.example.stayfree.ui.premium.PaywallActivity
 import com.example.stayfree.util.TimeUtils
@@ -110,6 +111,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 InstagramNetwork -> CleanInstagramActivity::class.java
                 FacebookNetwork -> CleanFacebookActivity::class.java
                 YouTubeNetwork -> CleanYouTubeActivity::class.java
+                TikTokNetwork -> CleanTikTokActivity::class.java
             }
             return Intent(context, screen)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -548,4 +550,9 @@ class CleanFacebookActivity : CleanFeedActivity() {
 @AndroidEntryPoint
 class CleanYouTubeActivity : CleanFeedActivity() {
     override val network = YouTubeNetwork
+}
+
+@AndroidEntryPoint
+class CleanTikTokActivity : CleanFeedActivity() {
+    override val network = TikTokNetwork
 }

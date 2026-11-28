@@ -5,10 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.domain.cleanfeed.CleanNetwork
-import com.example.stayfree.domain.cleanfeed.FacebookNetwork
-import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
-import com.example.stayfree.domain.cleanfeed.YouTubeNetwork
 import com.example.stayfree.domain.content.ContentSignatures
 import com.example.stayfree.util.AppInfoUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -86,18 +84,14 @@ class BlockAppsViewModel @Inject constructor(
     }
 
     /** null = still loading (installed-app query hasn't finished yet). */
-    val items: StateFlow<List<BlockAppItem>?> = combine(
-        allItems, query,
-        prefs.cleanFeedRules(InstagramNetwork.ID), prefs.cleanFeedRules(FacebookNetwork.ID),
-        prefs.cleanFeedRules(YouTubeNetwork.ID)
-    ) { list, q, instagramRules, facebookRules, youtubeRules ->
+    private val cleanRules = combine(
+        CleanNetwork.ALL.map { network -> prefs.cleanFeedRules(network.id).map { network to it } }
+    ) { it.toMap() }
+
+    val items: StateFlow<List<BlockAppItem>?> = combine(allItems, query, cleanRules) { list, q, rules ->
         val withClean = list.map {
-            when (val network = CleanNetwork.forPackage(it.packageName)) {
-                InstagramNetwork -> it.copy(cleanNetwork = network, cleanFeedRules = instagramRules)
-                FacebookNetwork -> it.copy(cleanNetwork = network, cleanFeedRules = facebookRules)
-                YouTubeNetwork -> it.copy(cleanNetwork = network, cleanFeedRules = youtubeRules)
-                null -> it
-            }
+            val network = CleanNetwork.forPackage(it.packageName) ?: return@map it
+            it.copy(cleanNetwork = network, cleanFeedRules = rules.getValue(network))
         }
         if (q.isBlank()) withClean
         else withClean.filter { it.appName.contains(q.trim(), ignoreCase = true) }
