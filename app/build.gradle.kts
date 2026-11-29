@@ -25,8 +25,8 @@ android {
         applicationId = "com.djuki.blockbrainrot"
         minSdk = 24
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.1.1"
+        versionCode = 17
+        versionName = "1.1.3"
     }
 
     signingConfigs {

@@ -102,7 +102,7 @@ re-checked — open items in `docs/PLAY_RELEASE_CHECKLIST.md`. Add no other egre
 - `keystore.properties` (repo root, gitignored) drives release signing; absent →
   release stays unsigned. See `docs/PLAY_RELEASE_CHECKLIST.md` + `docs/PRIVACY_POLICY.md`
   + `docs/MANUAL_TEST_SCRIPT.md`.
-- `versionCode=15`, `versionName=1.1.1` (production candidate; 3–14 were used earlier), `targetSdk=36`; release has R8 minify + shrink — test minified
+- `versionCode=17`, `versionName=1.1.3` (16 / 1.1.2 is on Play internal testing; 3–15 were used earlier), `targetSdk=36`; release has R8 minify + shrink — test minified
   builds on a real device (R8 bugs only show there).
 - Privacy policy URL is DONE (GitHub Pages, wired in Settings).
 
