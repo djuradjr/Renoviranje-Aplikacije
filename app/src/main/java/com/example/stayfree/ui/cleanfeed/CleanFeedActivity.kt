@@ -8,9 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
-import android.transition.ChangeBounds
-import android.transition.TransitionManager
-import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
@@ -25,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
@@ -78,6 +76,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var webReady = false
     private var trayReady = false
     private var trayWanted = true
+    private var trayShown = false
+    private var trayHeightDp = 0
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -95,6 +95,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val POLL_MS = 1_000L
         private const val TRAY_SCROLL_SLOP = 12
         private const val TRAY_FIT_ATTEMPTS = 20
+        private const val TRAY_SLIDE_MS = 180L
         private const val LOAD_RETRIES = 2
         private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : 0"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
@@ -217,6 +218,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 view.evaluateJavascript(network.injectedJs, null)
+                updateTray()
                 render()
             }
 
@@ -308,6 +310,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             }
             val px = (heightDp * resources.displayMetrics.density).toInt()
             binding.webStories.updateLayoutParams { height = px }
+            trayHeightDp = heightDp
             trayReady = true
             updateTray()
         }
@@ -342,12 +345,38 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         updateTray()
     }
 
-    /** Above the feed only: a story, messages or a profile get the whole screen. */
+    /**
+     * Above the feed only: a story, messages or a profile get the whole screen. The
+     * tray floats over the feed and slides; the feed itself never changes size, since
+     * resizing it mid-scroll moved every post and the move read as more scrolling,
+     * which toggled the tray again. The feed page keeps an empty band on top as tall
+     * as the tray, so the first post starts below it.
+     */
     private fun updateTray() {
-        val show = trayReady && trayWanted && network.isFeed(binding.webView.url)
-        if (binding.webStories.isVisible == show) return
-        TransitionManager.beginDelayedTransition(binding.root as ViewGroup, ChangeBounds().setDuration(180L))
-        binding.webStories.isVisible = show
+        val onFeed = trayReady && network.isFeed(binding.webView.url)
+        binding.webView.evaluateJavascript(insetJs(if (onFeed) trayHeightDp else 0), null)
+        val show = onFeed && trayWanted
+        if (trayShown == show) return
+        trayShown = show
+        val tray = binding.webStories
+        tray.animate().cancel()
+        if (show) {
+            tray.isVisible = true
+            tray.animate().translationY(0f).setDuration(TRAY_SLIDE_MS).start()
+        } else {
+            tray.animate().translationY(-tray.height.toFloat()).setDuration(TRAY_SLIDE_MS)
+                .withEndAction { if (!trayShown) tray.isInvisible = true }
+                .start()
+        }
+    }
+
+    /** The feed page's empty top band under the floating tray; 0 removes it. */
+    private fun insetJs(dp: Int): String {
+        val css = if (dp > 0) "body{padding-top:${dp}px!important}" else ""
+        return "(function(){var s=document.getElementById('bb-inset');" +
+            "if(!s){s=document.createElement('style');s.id='bb-inset';" +
+            "(document.head||document.documentElement).appendChild(s);}" +
+            "if(s.textContent!=='$css')s.textContent='$css';})()"
     }
 
     /** Returns true when the WebView must NOT load [url] itself. */

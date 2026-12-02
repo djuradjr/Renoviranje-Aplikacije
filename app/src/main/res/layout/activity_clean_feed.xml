@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Clean feed (one per network): a slim Skor header (title + posts-left counter),
-     then the network's stories tray above the feed. At the post limit the feed
+     then the feed with the network's stories tray floating over its top. At the
+     post limit the feed
      itself ends in a card drawn by CleanFeedJs. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -69,13 +70,6 @@
         app:trackColor="@android:color/transparent"
         app:trackThickness="2dp" />
 
-    <!-- The stories tray, cut out of the network's home page; height set once measured. -->
-    <WebView
-        android:id="@+id/web_stories"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:visibility="gone" />
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -85,6 +79,17 @@
             android:id="@+id/web_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <!-- The stories tray, cut out of the network's home page; height set once
+             measured. It floats over the feed and slides away while reading down, so
+             the feed never changes size under the finger; the feed page gets an empty
+             band on top as tall as the tray instead. -->
+        <WebView
+            android:id="@+id/web_stories"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_gravity="top"
+            android:visibility="gone" />
 
         <!-- A post or reel opened outside the feed once the session's posts are
              spent. Clickable so no touch reaches the page underneath. -->

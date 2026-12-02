@@ -192,7 +192,11 @@ data object InstagramNetwork : CleanNetwork {
         // The Following feed carries no ads today; this is the net if that changes.
         // An ad is a post with media but no link to a post (/p/ or /reel/): true in
         // every language. The "Sponsored" label is only a second signal. A post still
-        // loading has no link yet either, so the mark is lifted once its link shows up.
+        // loading has no link yet either: collapsing it then and opening it again once
+        // its link shows up made the feed jump up and down while images loaded. So a
+        // post without a link counts as an ad only after AD_SETTLE ms; a labelled one
+        // goes at once.
+        var AD_SETTLE = 3000;
         function hideAds(){
           var arts = document.querySelectorAll('article');
           for (var i = 0; i < arts.length; i++) {
@@ -204,7 +208,16 @@ data object InstagramNetwork : CleanNetwork {
               }
               continue;
             }
-            if (!ad && (hasAdLabel(a) || a.querySelector('img,video'))) { a.setAttribute('data-bb-ad', '1'); off(a); }
+            if (ad) continue;
+            if (hasAdLabel(a)) { a.setAttribute('data-bb-ad', '1'); off(a); continue; }
+            if (!a.querySelector('img,video')) continue;
+            var since = +a.getAttribute('data-bb-since');
+            if (!since) {
+              a.setAttribute('data-bb-since', String(Date.now()));
+              setTimeout(function(){ window.__bbClean && window.__bbClean(); }, AD_SETTLE + 100);
+            } else if (Date.now() - since >= AD_SETTLE) {
+              a.setAttribute('data-bb-ad', '1'); off(a);
+            }
           }
         }
         function hasAdLabel(a){
@@ -221,8 +234,9 @@ data object InstagramNetwork : CleanNetwork {
     override val injectedJs: String by lazy { CleanFeedJs.build(ADAPTER) }
 
     /**
-     * For the stories WebView: page scrolling off, every fixed bar (header, tab bar,
-     * "Use the app") hidden, the page scrolled so the tray sits at the top. The tray
+     * For the stories WebView: page scrolling off, every fixed or sticky bar (header,
+     * tab bar, "Use the app") and everything else beside the tray hidden, the tray
+     * pinned to the top. The tray
      * is found as the horizontal scroller around a story ring (a canvas inside a
      * button), never by label, so it works in any language. Evaluates to the tray
      * height in CSS px (= dp), or 0 while the tray has not rendered yet.
@@ -247,9 +261,18 @@ data object InstagramNetwork : CleanNetwork {
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {
               if (t && (all[i] === t || all[i].contains(t))) continue;
-              if (getComputedStyle(all[i]).position === 'fixed') all[i].style.setProperty('display', 'none', 'important');
+              var p = getComputedStyle(all[i]).position;
+              if (p === 'fixed' || p === 'sticky') all[i].style.setProperty('display', 'none', 'important');
             }
             if (!t) return 0;
+            // Only the tray: every branch beside its own line of ancestors goes, so a
+            // prompt Instagram opens on its home page ("Save your login info?",
+            // notifications) can never sit over the rings, wherever it is rendered.
+            for (var n = t; n.parentElement && n !== document.body; n = n.parentElement) {
+              for (var c = n.parentElement.firstElementChild; c; c = c.nextElementSibling) {
+                if (c !== n && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important');
+              }
+            }
             // The page does not scroll (its layout is one viewport tall), so the tray is
             // pinned to the top of the viewport instead.
             if (!t.hasAttribute('data-bb-pinned')) {
