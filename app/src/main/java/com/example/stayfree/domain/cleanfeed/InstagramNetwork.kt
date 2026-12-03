@@ -132,6 +132,21 @@ data object InstagramNetwork : CleanNetwork {
         return isInstagramHost(uri.host) && uri.path.orEmpty().startsWith("/direct/")
     }
 
+    override fun isAuth(url: String?): Boolean {
+        val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
+        val host = uri.host?.lowercase()
+        if (host in LOGIN_HOSTS) return true
+        return isInstagramHost(host) && isAuthPath(uri.path.orEmpty())
+    }
+
+    /** Login, one-tap "Continue as", password and checkpoint pages; notifications are not. */
+    fun isAuthPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase()
+        if (path.startsWith("/accounts/activity")) return false
+        return path.startsWith("/accounts/") || path.startsWith("/challenge/") ||
+            path.startsWith("/auth_platform/")
+    }
+
     override fun isFeed(url: String?): Boolean {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
         return isInstagramHost(uri.host) && uri.path.orEmpty().let { it == "" || it == "/" }
@@ -239,7 +254,7 @@ data object InstagramNetwork : CleanNetwork {
      * pinned to the top. The tray
      * is found as the horizontal scroller around a story ring (a canvas inside a
      * button), never by label, so it works in any language. Evaluates to the tray
-     * height in CSS px (= dp), or 0 while the tray has not rendered yet.
+     * height in CSS px (= dp), 0 while the tray has not rendered yet, -1 logged out.
      */
     override val trayJs = """
         (function(){
@@ -257,6 +272,8 @@ data object InstagramNetwork : CleanNetwork {
               s.textContent = 'html,body{overflow:hidden!important}';
               (document.head || document.documentElement).appendChild(s);
             }
+            // Logged out: no tray will come, and the one shown before is stale.
+            if (document.querySelector('input[name="password"]')) return -1;
             var t = tray();
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {

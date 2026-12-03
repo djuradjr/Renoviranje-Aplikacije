@@ -45,6 +45,14 @@ class InstagramNetworkTest {
         assertEquals(null, InstagramNetwork.postIdOfPath("/direct/inbox/"))
     }
 
+    @Test fun `login and account pages are auth, feed and notifications are not`() {
+        listOf("/accounts/login/", "/accounts/onetap/", "/accounts/password/reset/",
+            "/challenge/action/", "/auth_platform/codeentry/", "/Accounts/Login/")
+            .forEach { assertEquals(it, true, InstagramNetwork.isAuthPath(it)) }
+        listOf("/", "", "/accounts/activity/", "/direct/inbox/", "/some.friend/", "/p/C1/")
+            .forEach { assertEquals(it, false, InstagramNetwork.isAuthPath(it)) }
+    }
+
     @Test fun `profiles, posts and messages stay`() {
         assertEquals(Nav.Allow, InstagramNetwork.decidePath("/some.friend/", null))
         assertEquals(Nav.Allow, InstagramNetwork.decidePath("/p/C123abc/", null))

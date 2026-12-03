@@ -4,10 +4,13 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.format.DateFormat
+import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebResourceError
@@ -78,6 +81,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var trayWanted = true
     private var trayShown = false
     private var trayHeightDp = 0
+    private var trayLoadedAt = 0L
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -96,6 +100,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val TRAY_SCROLL_SLOP = 12
         private const val TRAY_FIT_ATTEMPTS = 20
         private const val TRAY_SLIDE_MS = 180L
+        private const val TRAY_RELOAD_MS = 10_000L
         private const val LOAD_RETRIES = 2
         private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : 0"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
@@ -199,24 +204,28 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
-                return handle(view, request.url.toString())
+                val url = request.url.toString()
+                logNav("feed load $url -> ${network.decide(url)}")
+                return handle(view, url)
             }
 
             // In-site navigation (pushState) never reaches shouldOverrideUrlLoading.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
                 val nav = network.decide(url)
+                logNav("feed at $url -> $nav")
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
                 view.evaluateJavascript(network.injectedJs, null)
                 gatePost(view, url, previous = lastFeedUrl)
-                // Back from a story: the tray's rings may have changed.
-                if (network.isFeed(url) && !network.isFeed(lastFeedUrl)) binding.webStories.reload()
+                // Back from a story, a login or an account switch: the tray is stale.
+                if (network.isFeed(url) && !network.isFeed(lastFeedUrl)) reloadTray(throttle = false)
                 lastFeedUrl = url
                 updateTray()
                 render()
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                if (!trayReady && network.isFeed(url)) reloadTray(throttle = true)
                 view.evaluateJavascript(network.injectedJs, null)
                 updateTray()
                 render()
@@ -272,14 +281,18 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
                 val url = request.url.toString()
+                logNav("tray load $url")
                 if (network.isStoriesTray(url)) return false
-                openInFeed(url)
+                // Logged out (or the session just changed): the tray page heads for login.
+                // Handing that to the feed yanked the user out of the login they were doing.
+                if (!network.isAuth(url)) openInFeed(url)
                 return true
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
-                if (network.isStoriesTray(url)) return
+                logNav("tray at $url")
+                if (network.isStoriesTray(url) || network.isAuth(url)) return
                 openInFeed(url)
                 if (view.canGoBack()) view.goBack() else view.loadUrl(storiesUrl)
             }
@@ -296,7 +309,26 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 return true
             }
         }
-        tray.loadUrl(storiesUrl)
+        reloadTray(throttle = false)
+    }
+
+    /**
+     * The tray page follows the session: loaded logged out it shows no tray, and after
+     * a login or an account switch in the feed it still shows the old state. Reloaded
+     * whenever the feed comes back to the home feed, and while the tray is missing
+     * there (at most every [TRAY_RELOAD_MS]).
+     */
+    private fun reloadTray(throttle: Boolean) {
+        val storiesUrl = network.storiesUrl ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (throttle && now - trayLoadedAt < TRAY_RELOAD_MS) return
+        trayLoadedAt = now
+        logNav("tray reload")
+        binding.webStories.loadUrl(storiesUrl)
+    }
+
+    private fun logNav(message: String) {
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) Log.d("BBNav", message)
     }
 
     /** The tray renders a moment after the page loads: measure until it is there. */
@@ -304,7 +336,13 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         val trayJs = network.trayJs ?: return
         binding.webStories.evaluateJavascript(trayJs) { result ->
             val heightDp = result?.toIntOrNull() ?: 0
-            if (heightDp <= 0) {
+            if (heightDp < 0) {
+                logNav("tray logged out")
+                trayReady = false
+                updateTray()
+                return@evaluateJavascript
+            }
+            if (heightDp == 0) {
                 if (attempt < TRAY_FIT_ATTEMPTS) binding.webStories.postDelayed({ fitTray(attempt + 1) }, 500L)
                 return@evaluateJavascript
             }

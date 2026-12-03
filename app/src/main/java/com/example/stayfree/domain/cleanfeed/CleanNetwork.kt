@@ -22,7 +22,7 @@ sealed interface CleanNetwork {
      * notifications), so the screen adds no notifications button of its own.
      */
     val keepsSiteHeader: Boolean
-    /** Cuts [storiesUrl] down to the tray; evaluates to its height in dp, 0 until it renders. */
+    /** Cuts [storiesUrl] down to the tray; evaluates to its height in dp, 0 until it renders, -1 logged out. */
     val trayJs: String?
 
     /** Limit choices offered in the app (per session) and the starting one. */
@@ -39,6 +39,8 @@ sealed interface CleanNetwork {
     fun isMessages(url: String?): Boolean
     /** The feed page, where the stories tray belongs above the posts. */
     fun isFeed(url: String?): Boolean
+    /** A login / account-switch page: the tray never hands one to the feed. */
+    fun isAuth(url: String?): Boolean = false
 
     companion object {
         val ALL: List<CleanNetwork> get() = listOf(InstagramNetwork, FacebookNetwork, YouTubeNetwork, TikTokNetwork)
