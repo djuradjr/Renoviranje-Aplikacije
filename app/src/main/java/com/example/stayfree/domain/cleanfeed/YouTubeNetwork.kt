@@ -132,7 +132,13 @@ data object YouTubeNetwork : CleanNetwork {
           'ytm-item-section-renderer[section-identifier="related-items"],' +
           // In the player: next video, end-screen suggestions and in-video cards.
           '.player-middle-controls-prev-next-button,[class*="endscreen"],[class*="ytp-ce-"],[class*="videowall"]' +
-          '{display:none!important}';
+          '{display:none!important}' +
+          // A Short among normal videos: collapsed before it is ever drawn, so the list
+          // does not jump when tidy() catches it a moment later. 1px like off(), never
+          // display:none (the list is virtual).
+          'ytm-rich-item-renderer:has(a[href^="/shorts/"]),ytm-video-with-context-renderer:has(a[href^="/shorts/"])' +
+          '{height:1px!important;min-height:0!important;overflow:hidden!important;visibility:hidden!important;' +
+          'margin:0!important;padding:0!important;border:0!important}';
         var INBOX = '/feed/library';
         function home(){ return location.pathname === '/feed/subscriptions'; }
         // Scrolling subscriptions is free; each video opened is counted by URL.

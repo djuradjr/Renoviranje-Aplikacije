@@ -44,10 +44,10 @@ data object FacebookNetwork : CleanNetwork {
     override val keepsSiteHeader = true
     /**
      * For the stories WebView: the desktop page fitted to the phone, page scrolling
-     * off, every fixed or sticky bar hidden, the tray pinned to the top. The tray is
-     * found as the horizontal scroller around a story link, never by label, so it
-     * works in any language. Evaluates to the tray height in CSS px (= dp), or 0
-     * while the tray has not rendered yet.
+     * off, every fixed or sticky bar and everything else beside the tray hidden, the
+     * tray pinned to the top. The tray is found as the horizontal scroller around a
+     * story link, never by label, so it works in any language. Evaluates to the tray
+     * height in CSS px (= dp), or 0 while the tray has not rendered yet.
      */
     override val trayJs: String by lazy {
         "(function(){\n" + FIT_JS + "\n" + """
@@ -74,6 +74,13 @@ data object FacebookNetwork : CleanNetwork {
               if (p === 'fixed' || p === 'sticky') all[i].style.setProperty('display', 'none', 'important');
             }
             if (!t) return 0;
+            // Only the tray: every branch beside its own line of ancestors goes, so a
+            // prompt Facebook opens on its home page can never sit over the stories.
+            for (var n = t; n.parentElement && n !== document.body; n = n.parentElement) {
+              for (var c = n.parentElement.firstElementChild; c; c = c.nextElementSibling) {
+                if (c !== n && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important');
+              }
+            }
             if (!t.hasAttribute('data-bb-pinned')) {
               t.setAttribute('data-bb-pinned', '1');
               var bg = getComputedStyle(document.body).backgroundColor;

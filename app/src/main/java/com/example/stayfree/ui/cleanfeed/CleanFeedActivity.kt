@@ -350,12 +350,15 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * tray floats over the feed and slides; the feed itself never changes size, since
      * resizing it mid-scroll moved every post and the move read as more scrolling,
      * which toggled the tray again. The feed page keeps an empty band on top as tall
-     * as the tray, so the first post starts below it.
+     * as the tray, so the first post starts below it; a site header that stays
+     * (Facebook's) slides down under the tray with it.
      */
     private fun updateTray() {
         val onFeed = trayReady && network.isFeed(binding.webView.url)
-        binding.webView.evaluateJavascript(insetJs(if (onFeed) trayHeightDp else 0), null)
         val show = onFeed && trayWanted
+        binding.webView.evaluateJavascript(
+            insetJs(if (onFeed) trayHeightDp else 0, if (show) trayHeightDp else 0), null
+        )
         if (trayShown == show) return
         trayShown = show
         val tray = binding.webStories
@@ -370,10 +373,18 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         }
     }
 
-    /** The feed page's empty top band under the floating tray; 0 removes it. */
-    private fun insetJs(dp: Int): String {
-        val css = if (dp > 0) "body{padding-top:${dp}px!important}" else ""
-        return "(function(){var s=document.getElementById('bb-inset');" +
+    /**
+     * The feed page's empty top band under the floating tray ([bandDp], 0 removes it),
+     * and how far the site's own fixed header sits below the top ([barDp]: the tray's
+     * height while the tray shows, 0 while it is away).
+     */
+    private fun insetJs(bandDp: Int, barDp: Int): String {
+        val css = if (bandDp <= 0) "" else "body{padding-top:${bandDp}px!important}" +
+            "[data-bb-bar]{top:${barDp}px!important;transition:top ${TRAY_SLIDE_MS}ms}"
+        return "(function(){var b=document.querySelector('[role=\"banner\"]');" +
+            "for(var n=b;n&&n!==document.body;n=n.parentElement){" +
+            "if(getComputedStyle(n).position==='fixed'){n.setAttribute('data-bb-bar','1');break;}}" +
+            "var s=document.getElementById('bb-inset');" +
             "if(!s){s=document.createElement('style');s.id='bb-inset';" +
             "(document.head||document.documentElement).appendChild(s);}" +
             "if(s.textContent!=='$css')s.textContent='$css';})()"
