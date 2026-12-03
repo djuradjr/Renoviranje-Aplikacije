@@ -96,6 +96,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     // stays parked until the cookie changes, never reloaded in the middle of a login.
     private var trayLoggedOut = false
     private var traySetUp = false
+    private var trayStale = false
     // Feed time not yet written to the session, and when it was last counted.
     private var pendingFeedMs = 0L
     private var lastTickAt = 0L
@@ -412,6 +413,12 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     private fun reloadTray(user: String) {
         val storiesUrl = network.storiesUrl ?: return
+        // Messages only (setting or the day's time spent): the hidden tray stays idle.
+        if (messagesOnly) {
+            trayStale = true
+            return
+        }
+        trayStale = false
         trayUser = user
         trayLoggedOut = false
         trayParked = false
@@ -694,7 +701,11 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             if (url != null && !network.allowedMessagesOnly(url) && network.postIdOf(url) == null) {
                 web.loadUrl(network.inboxUrl)
             }
-        } else setUpStories()
+        } else if (!traySetUp) {
+            setUpStories()
+        } else if (trayStale) {
+            syncTray(refresh = true)
+        }
         updateTray()
     }
 
