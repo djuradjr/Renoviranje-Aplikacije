@@ -470,6 +470,9 @@
     <string name="clean_feed_pause_label">Pauza između sesija</string>
     <string name="clean_feed_sessions_label">Sesija dnevno</string>
     <string name="clean_feed_sessions_unlimited">Bez limita</string>
+    <string name="clean_feed_messages_only">Samo poruke</string>
+    <string name="clean_feed_messages_only_desc">Otvara se pravo na poruke. Bez feeda i storija.</string>
+    <string name="clean_feed_open_messages">Otvori poruke</string>
     <string name="cd_clean_pause_decrease">Kraća pauza</string>
     <string name="cd_clean_pause_increase">Duža pauza</string>
     <string name="cd_clean_sessions_decrease">Manje sesija dnevno</string>

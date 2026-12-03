@@ -125,6 +125,10 @@ class BlockAppsViewModel @Inject constructor(
         viewModelScope.launch { prefs.setCleanFeedSessionsPerDay(network.id, sessions) }
     }
 
+    fun setCleanFeedMessagesOnly(network: CleanNetwork, on: Boolean) {
+        viewModelScope.launch { prefs.setCleanFeedMessagesOnly(network.id, on) }
+    }
+
     fun setContentLimit(id: String, minutes: Int) {
         viewModelScope.launch { prefs.setContentTargetLimitMinutes(id, minutes) }
     }

@@ -39,7 +39,12 @@ object ScrollBudget {
     data class Rules(
         val limit: Int = DEFAULT_LIMIT,
         val pauseMinutes: Int = DEFAULT_PAUSE_MINUTES,
-        val sessionsPerDay: Int = DEFAULT_SESSIONS_PER_DAY
+        val sessionsPerDay: Int = DEFAULT_SESSIONS_PER_DAY,
+        /**
+         * "Messages only": the clean feed opens on messages and stays there; no feed,
+         * no stories, and the post budget does not apply ([CleanNetwork.supportsMessagesOnly]).
+         */
+        val messagesOnly: Boolean = false
     ) {
         val pauseMs: Long get() = pauseMinutes.coerceAtLeast(PAUSE_STEPS.first()) * 60_000L
     }

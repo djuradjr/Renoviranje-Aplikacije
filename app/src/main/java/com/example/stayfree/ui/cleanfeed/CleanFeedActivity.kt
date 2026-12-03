@@ -95,6 +95,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     // The site showed the tray page logged out although the cookie names a user: the tray
     // stays parked until the cookie changes, never reloaded in the middle of a login.
     private var trayLoggedOut = false
+    private var traySetUp = false
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -174,13 +175,13 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             setUpWebView()
             // Rotation or a process restore keeps the page the user was on.
             if (savedInstanceState?.let { binding.webView.restoreState(it) } == null) {
-                binding.webView.loadUrl(network.homeUrl)
+                binding.webView.loadUrl(startUrl())
             }
             render()
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (true) {
                     delay(POLL_MS)
-                    pollSeenPosts()
+                    if (!messagesOnly) pollSeenPosts()
                     updateCountdown()
                 }
             }
@@ -228,7 +229,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             ", user agent metadata " + WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA))
         configure(web, thirdPartyCookies = true)
         CookieManager.getInstance().setAcceptCookie(true)
-        setUpStories()
+        // Messages only: no stories tray at all.
+        if (!messagesOnly) setUpStories()
 
         web.setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
             // Like the app: the tray slides away while reading down, returns on the way up.
@@ -247,6 +249,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             // In-site navigation (pushState) never reaches shouldOverrideUrlLoading.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
+                if (leavesMessages(url, previous = lastFeedUrl)) {
+                    view.loadUrl(network.inboxUrl)
+                    return
+                }
                 val nav = decide(url)
                 logNav("feed at $url -> $nav")
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
@@ -311,6 +317,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      */
     private fun setUpStories() {
         val storiesUrl = network.storiesUrl ?: return
+        if (traySetUp) return
+        traySetUp = true
         val tray = binding.webStories
         configure(tray, thirdPartyCookies = false)
         tray.isVerticalScrollBarEnabled = false
@@ -382,7 +390,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * during a login: a second page on the same cookies broke Instagram's last login step.
      */
     private fun syncTray(refresh: Boolean = false) {
-        if (network.storiesUrl == null) return
+        // "Messages only" never sets the tray up.
+        if (!traySetUp) return
         val user = sessionUser()
         when {
             user == null -> {
@@ -487,7 +496,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * (Facebook's) slides down under the tray with it.
      */
     private fun updateTray() {
-        val onFeed = trayReady && network.isFeed(binding.webView.url)
+        val onFeed = trayReady && !messagesOnly && network.isFeed(binding.webView.url)
         val show = onFeed && trayWanted
         if (!loggedOut()) binding.webView.evaluateJavascript(
             insetJs(if (onFeed) trayHeightDp else 0, if (show) trayHeightDp else 0), null
@@ -523,8 +532,33 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             "if(s.textContent!=='$css')s.textContent='$css';})()"
     }
 
+    /** The page [startUrl] opens on: messages in "messages only" mode, else the feed. */
+    private fun startUrl() = if (messagesOnly) network.inboxUrl else network.homeUrl
+
+    /**
+     * "Messages only": anything but messages and sign-in goes back to the inbox. A post
+     * or reel someone sent (opened straight from messages) may still be watched.
+     */
+    private fun leavesMessages(url: String, previous: String?): Boolean {
+        if (!messagesOnly || network.allowedMessagesOnly(url)) return false
+        val id = network.postIdOf(url)
+        if (id != null && (network.isMessages(previous) || id == postFromMessages)) {
+            postFromMessages = id
+            return false
+        }
+        return true
+    }
+
     /** Returns true when the WebView must NOT load [url] itself. */
-    private fun handle(view: WebView, url: String): Boolean = when (val nav = decide(url)) {
+    private fun handle(view: WebView, url: String): Boolean {
+        if (leavesMessages(url, previous = view.url)) {
+            if (!network.isMessages(view.url)) view.loadUrl(network.inboxUrl)
+            return true
+        }
+        return decideAndHandle(view, url)
+    }
+
+    private fun decideAndHandle(view: WebView, url: String): Boolean = when (val nav = decide(url)) {
         Nav.Allow -> false
         is Nav.Redirect -> { view.loadUrl(nav.url); true }
         Nav.Ignore -> true
@@ -543,6 +577,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * follows the normal rule.
      */
     private fun gatePost(view: WebView, url: String, previous: String?) {
+        if (messagesOnly) {
+            showPostLimit(false)
+            return
+        }
         val id = network.postIdOf(url)
         if (id == null) {
             postFromMessages = null
@@ -601,7 +639,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private fun leavePost() {
         showPostLimit(false)
         val web = binding.webView
-        if (web.canGoBack()) web.goBack() else web.loadUrl(network.homeUrl)
+        if (web.canGoBack()) web.goBack() else web.loadUrl(startUrl())
     }
 
     /** "More posts at 15:22.", or that the day's sessions are used up. */
@@ -630,8 +668,24 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         binding.webStories.onResume()
         lifecycleScope.launch {
             loadRules()
+            applyMode()
             render()
         }
+    }
+
+    /**
+     * The mode can change while this screen sits in the background: "messages only"
+     * takes the user back to messages, leaving it brings the stories tray back.
+     */
+    private fun applyMode() {
+        val web = binding.webView
+        if (messagesOnly) {
+            val url = web.url
+            if (url != null && !network.allowedMessagesOnly(url) && network.postIdOf(url) == null) {
+                web.loadUrl(network.inboxUrl)
+            }
+        } else setUpStories()
+        updateTray()
     }
 
     override fun onPause() {
@@ -664,6 +718,15 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     private fun render() {
+        binding.btnActivity.isVisible = !network.keepsSiteHeader && !messagesOnly
+        if (messagesOnly) {
+            // No budget here: the counter becomes a "Messages only" label.
+            binding.tvCounter.setText(R.string.clean_feed_messages_only)
+            binding.tvCounter.contentDescription = getString(R.string.clean_feed_messages_only)
+            binding.tvCounter.setTextColor(ContextCompat.getColor(this, R.color.skor_text_dim))
+            if (binding.postLimit.isVisible) showPostLimit(false)
+            return
+        }
         val now = now()
         val locked = session.isLocked(now)
         val remaining = ScrollBudget.remaining(session, rules, day(now), now)
@@ -708,6 +771,9 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         TimeUtils.getEffectiveDate(resetMinutes, now), TimeUtils.nextEffectiveDayStartMs(resetMinutes, now))
 
     private fun now() = System.currentTimeMillis()
+
+    /** "Messages only" (the user's setting): no feed, no stories, no post budget. */
+    private val messagesOnly: Boolean get() = rules.messagesOnly
 }
 
 @AndroidEntryPoint

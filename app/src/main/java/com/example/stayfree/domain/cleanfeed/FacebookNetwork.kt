@@ -44,6 +44,7 @@ data object FacebookNetwork : CleanNetwork {
     override val keepsSiteHeader = true
     override val sessionCookie = "c_user"
     override val passesAsChrome = true
+    override val supportsMessagesOnly = true
     /**
      * For the stories WebView: the desktop page fitted to the phone, page scrolling
      * off, every fixed or sticky bar and everything else beside the tray hidden, the
@@ -194,6 +195,27 @@ data object FacebookNetwork : CleanNetwork {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
         return isFacebookHost(uri.host) && uri.path.orEmpty().startsWith("/messages/")
     }
+
+    override fun allowedMessagesOnly(url: String): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase()
+        if (scheme == "about" || scheme == "data" || scheme == "blob") return true
+        return isFacebookHost(uri.host) && uri.host?.lowercase() !in LINK_SHIM_HOSTS &&
+            allowedMessagesOnlyPath(uri.path.orEmpty())
+    }
+
+    /** Messages and the sign-in pages; path-only so it is unit-testable. */
+    fun allowedMessagesOnlyPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase().let { if (it.endsWith("/")) it else "$it/" }
+        if (path.startsWith("/messages/")) return true
+        return MESSAGES_ONLY_AUTH_PATHS.any { path.startsWith(it) }
+    }
+
+    // Sign-in, two-factor, checkpoint and cookie-consent pages: never feed content.
+    private val MESSAGES_ONLY_AUTH_PATHS = listOf(
+        "/login/", "/login.php/", "/checkpoint/", "/two_step_verification/", "/recover/",
+        "/auth_platform/", "/privacy/consent/", "/logout.php/"
+    )
 
     override fun isFeed(url: String?): Boolean {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false

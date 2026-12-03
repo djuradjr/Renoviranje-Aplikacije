@@ -37,6 +37,16 @@ sealed interface CleanNetwork {
      */
     val passesAsChrome: Boolean get() = false
 
+    /** Offers the "messages only" mode ([ScrollBudget.Rules.messagesOnly]). */
+    val supportsMessagesOnly: Boolean get() = false
+
+    /**
+     * In "messages only" mode: may [url] load on its own, with no post opened from
+     * messages involved? Messages and the sign-in flow only; everything else goes
+     * back to [inboxUrl].
+     */
+    fun allowedMessagesOnly(url: String): Boolean = isMessages(url)
+
     /** Limit choices offered in the app (per session) and the starting one. */
     val limitSteps: List<Int> get() = ScrollBudget.LIMIT_STEPS
     val defaultLimit: Int get() = ScrollBudget.DEFAULT_LIMIT

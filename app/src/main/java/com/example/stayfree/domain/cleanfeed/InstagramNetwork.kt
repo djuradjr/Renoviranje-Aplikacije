@@ -43,6 +43,7 @@ data object InstagramNetwork : CleanNetwork {
     override val keepsSiteHeader = false
     override val sessionCookie = "ds_user_id"
     override val passesAsChrome = true
+    override val supportsMessagesOnly = true
 
     // Instagram serves a degraded page to anything marked as an embedded WebView.
     /** The WebView's own, as Chrome's on the same engine: without "; wv" and "Version/4.0". */
@@ -160,6 +161,30 @@ data object InstagramNetwork : CleanNetwork {
         return path.startsWith("/accounts/") || path.startsWith("/challenge/") ||
             path.startsWith("/auth_platform/")
     }
+
+    override fun allowedMessagesOnly(url: String): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase()
+        if (scheme == "about" || scheme == "data" || scheme == "blob") return true
+        val host = uri.host?.lowercase()
+        // Login can bounce through Facebook.
+        if (host in LOGIN_HOSTS) return true
+        return isInstagramHost(host) && allowedMessagesOnlyPath(uri.path.orEmpty())
+    }
+
+    /** Messages and the sign-in pages; path-only so it is unit-testable. */
+    fun allowedMessagesOnlyPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase().let { if (it.endsWith("/")) it else "$it/" }
+        if (path.startsWith("/direct/")) return true
+        return MESSAGES_ONLY_AUTH_PATHS.any { path.startsWith(it) }
+    }
+
+    // Sign-in, two-factor and checkpoint pages: never feed content.
+    private val MESSAGES_ONLY_AUTH_PATHS = listOf(
+        "/accounts/login/", "/accounts/onetap/", "/accounts/two_factor/",
+        "/accounts/password/", "/accounts/suspended/", "/accounts/logout/",
+        "/challenge/", "/auth_platform/", "/two_factor/"
+    )
 
     override fun isFeed(url: String?): Boolean {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false

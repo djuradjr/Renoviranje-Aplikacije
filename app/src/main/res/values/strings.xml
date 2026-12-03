@@ -501,6 +501,9 @@
     <string name="clean_feed_pause_label">Pause between sessions</string>
     <string name="clean_feed_sessions_label">Sessions per day</string>
     <string name="clean_feed_sessions_unlimited">No limit</string>
+    <string name="clean_feed_messages_only">Messages only</string>
+    <string name="clean_feed_messages_only_desc">Opens straight on messages. No feed, no stories.</string>
+    <string name="clean_feed_open_messages">Open messages</string>
     <string name="cd_clean_pause_decrease">Shorter pause</string>
     <string name="cd_clean_pause_increase">Longer pause</string>
     <string name="cd_clean_sessions_decrease">Fewer sessions per day</string>

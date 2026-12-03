@@ -23,7 +23,9 @@ class BlockAppsAdapter(
     private val onCleanFeedOpen: (CleanNetwork) -> Unit,
     private val onCleanFeedLimitChange: (CleanNetwork, posts: Int, increase: Boolean) -> Unit,
     private val onCleanFeedPauseChange: (CleanNetwork, minutes: Int, loosen: Boolean) -> Unit,
-    private val onCleanFeedSessionsChange: (CleanNetwork, sessions: Int, loosen: Boolean) -> Unit
+    private val onCleanFeedSessionsChange: (CleanNetwork, sessions: Int, loosen: Boolean) -> Unit,
+    /** "Messages only" switched; turning it off is loosening. */
+    private val onCleanFeedMessagesOnlyChange: (CleanNetwork, on: Boolean) -> Unit
 ): ListAdapter<BlockAppItem, BlockAppsAdapter.ViewHolder>(DIFF) {
 
     // Expanded app rows — UI-only state, intentionally not persisted.
@@ -103,17 +105,32 @@ class BlockAppsAdapter(
             binding.tvCleanTitle.setText(texts.title)
             binding.tvCleanSubtitle.setText(texts.subtitle)
             binding.tvCleanNote.setText(texts.note)
-            binding.btnCleanFeedOpen.setText(texts.open)
+            // "Messages only": the session limits don't apply, so they grey out.
+            val messagesOnly = network.supportsMessagesOnly && rules.messagesOnly
+            binding.rowCleanMessagesOnly.visibility = if (network.supportsMessagesOnly) View.VISIBLE else View.GONE
+            binding.rowCleanMessagesOnly.isActivated = messagesOnly
+            binding.cbCleanMessagesOnly.isChecked = messagesOnly
+            binding.rowCleanMessagesOnly.setOnClickListener { onCleanFeedMessagesOnlyChange(network, !messagesOnly) }
+            binding.cbCleanMessagesOnly.setOnClickListener {
+                // The stored value decides what the box shows; the click only asks.
+                binding.cbCleanMessagesOnly.isChecked = messagesOnly
+                onCleanFeedMessagesOnlyChange(network, !messagesOnly)
+            }
+            val limitsAlpha = if (messagesOnly) DISABLED_ALPHA else 1f
+            binding.rowCleanLimit.alpha = limitsAlpha
+            binding.rowCleanPause.alpha = limitsAlpha
+            binding.rowCleanSessions.alpha = limitsAlpha
+            binding.btnCleanFeedOpen.setText(if (messagesOnly) R.string.clean_feed_open_messages else texts.open)
             binding.tvCleanLimitLabel.setText(texts.limitLabel)
             binding.btnCleanLimitDown.contentDescription = ctx.getString(texts.limitDownCd)
             binding.btnCleanLimitUp.contentDescription = ctx.getString(texts.limitUpCd)
             binding.tvCleanLimitValue.text = rules.limit.toString()
             val steps = network.limitSteps
             val idx = nearestStepIndex(steps, rules.limit)
-            bindArrow(binding.btnCleanLimitDown, enabled = idx > 0) {
+            bindArrow(binding.btnCleanLimitDown, enabled = !messagesOnly && idx > 0) {
                 onCleanFeedLimitChange(network, steps[idx - 1], false)
             }
-            bindArrow(binding.btnCleanLimitUp, enabled = idx < steps.lastIndex) {
+            bindArrow(binding.btnCleanLimitUp, enabled = !messagesOnly && idx < steps.lastIndex) {
                 onCleanFeedLimitChange(network, steps[idx + 1], true)
             }
 
@@ -121,8 +138,8 @@ class BlockAppsAdapter(
             val pauses = ScrollBudget.PAUSE_STEPS
             val p = nearestStepIndex(pauses, rules.pauseMinutes)
             binding.tvCleanPauseValue.text = ctx.getString(R.string.block_app_limit_minutes, pauses[p])
-            bindArrow(binding.btnCleanPauseDown, enabled = p > 0) { onCleanFeedPauseChange(network, pauses[p - 1], true) }
-            bindArrow(binding.btnCleanPauseUp, enabled = p < pauses.lastIndex) {
+            bindArrow(binding.btnCleanPauseDown, enabled = !messagesOnly && p > 0) { onCleanFeedPauseChange(network, pauses[p - 1], true) }
+            bindArrow(binding.btnCleanPauseUp, enabled = !messagesOnly && p < pauses.lastIndex) {
                 onCleanFeedPauseChange(network, pauses[p + 1], false)
             }
 
@@ -131,8 +148,8 @@ class BlockAppsAdapter(
             val s = sessions.indexOf(rules.sessionsPerDay).takeIf { it >= 0 } ?: sessions.lastIndex
             binding.tvCleanSessionsValue.text = if (sessions[s] == 0) ctx.getString(R.string.clean_feed_sessions_unlimited)
                 else sessions[s].toString()
-            bindArrow(binding.btnCleanSessionsDown, enabled = s > 0) { onCleanFeedSessionsChange(network, sessions[s - 1], false) }
-            bindArrow(binding.btnCleanSessionsUp, enabled = s < sessions.lastIndex) {
+            bindArrow(binding.btnCleanSessionsDown, enabled = !messagesOnly && s > 0) { onCleanFeedSessionsChange(network, sessions[s - 1], false) }
+            bindArrow(binding.btnCleanSessionsUp, enabled = !messagesOnly && s < sessions.lastIndex) {
                 onCleanFeedSessionsChange(network, sessions[s + 1], true)
             }
             binding.btnCleanFeedOpen.setOnClickListener { onCleanFeedOpen(network) }
@@ -181,6 +198,9 @@ class BlockAppsAdapter(
     }
 
     companion object {
+        /** Rows that don't apply right now (the limits under "Messages only"). */
+        private const val DISABLED_ALPHA = 0.38f
+
         /** Allowed whole-app daily-limit values in minutes; 0 = block immediately. */
         val LIMIT_STEPS = listOf(0, 5, 10, 15, 30, 45, 60, 90, 120, 180)
 

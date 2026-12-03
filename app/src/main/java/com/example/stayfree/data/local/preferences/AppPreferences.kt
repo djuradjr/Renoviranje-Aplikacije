@@ -123,6 +123,7 @@ class AppPreferences @Inject constructor(
         val limit = intPreferencesKey("clean_feed_limit_posts$suffix")
         val pause = intPreferencesKey("clean_feed_pause_minutes$suffix")
         val sessions = intPreferencesKey("clean_feed_sessions_per_day$suffix")
+        val messagesOnly = booleanPreferencesKey("clean_feed_messages_only$suffix")
         val session = stringPreferencesKey("clean_feed_session_json$suffix")
     }
 
@@ -184,7 +185,8 @@ class AppPreferences @Inject constructor(
                 // A value stored before this network's ladder got shorter is cut to its top.
                 limit = (it[keys.limit] ?: net?.defaultLimit ?: ScrollBudget.DEFAULT_LIMIT).coerceAtMost(maxLimit),
                 pauseMinutes = it[keys.pause] ?: ScrollBudget.DEFAULT_PAUSE_MINUTES,
-                sessionsPerDay = it[keys.sessions] ?: ScrollBudget.DEFAULT_SESSIONS_PER_DAY
+                sessionsPerDay = it[keys.sessions] ?: ScrollBudget.DEFAULT_SESSIONS_PER_DAY,
+                messagesOnly = net?.supportsMessagesOnly == true && (it[keys.messagesOnly] ?: false)
             )
         }
     }
@@ -400,6 +402,11 @@ class AppPreferences @Inject constructor(
     /** 0 = no daily maximum. */
     suspend fun setCleanFeedSessionsPerDay(network: String, sessions: Int) {
         dataStore.edit { it[CleanFeedKeys(network).sessions] = sessions.coerceAtLeast(0) }
+    }
+
+    /** "Messages only" for a network that offers it; turning it off is loosening. */
+    suspend fun setCleanFeedMessagesOnly(network: String, on: Boolean) {
+        dataStore.edit { it[CleanFeedKeys(network).messagesOnly] = on }
     }
 
     /** Atomic read-modify-write of a network's clean-feed session; returns the stored result. */
