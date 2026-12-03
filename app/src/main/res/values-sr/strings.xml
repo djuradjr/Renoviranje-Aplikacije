@@ -473,6 +473,13 @@
     <string name="clean_feed_messages_only">Samo poruke</string>
     <string name="clean_feed_messages_only_desc">Otvara se pravo na poruke. Bez feeda i storija.</string>
     <string name="clean_feed_open_messages">Otvori poruke</string>
+    <string name="clean_feed_daily_label">Dnevni limit vremena</string>
+    <string name="cd_clean_daily_decrease">Manje vremena dnevno</string>
+    <string name="cd_clean_daily_increase">Više vremena dnevno</string>
+    <string name="clean_feed_time_left">%1$s danas</string>
+    <string name="clean_feed_time_left_cd">Ostalo je oko %1$d min danas</string>
+    <string name="clean_feed_time_up_title">Današnjih %1$d min je iskorišćeno</string>
+    <string name="clean_feed_time_up_message">Feed se otvara sutra. Poruke ostaju otvorene.</string>
     <string name="cd_clean_pause_decrease">Kraća pauza</string>
     <string name="cd_clean_pause_increase">Duža pauza</string>
     <string name="cd_clean_sessions_decrease">Manje sesija dnevno</string>

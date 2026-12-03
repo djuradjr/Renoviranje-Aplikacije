@@ -504,6 +504,13 @@
     <string name="clean_feed_messages_only">Messages only</string>
     <string name="clean_feed_messages_only_desc">Opens straight on messages. No feed, no stories.</string>
     <string name="clean_feed_open_messages">Open messages</string>
+    <string name="clean_feed_daily_label">Daily time limit</string>
+    <string name="cd_clean_daily_decrease">Less time per day</string>
+    <string name="cd_clean_daily_increase">More time per day</string>
+    <string name="clean_feed_time_left">%1$s today</string>
+    <string name="clean_feed_time_left_cd">About %1$d min left today</string>
+    <string name="clean_feed_time_up_title">Today\'s %1$d min are used up</string>
+    <string name="clean_feed_time_up_message">The feed opens again tomorrow. Messages stay open.</string>
     <string name="cd_clean_pause_decrease">Shorter pause</string>
     <string name="cd_clean_pause_increase">Longer pause</string>
     <string name="cd_clean_sessions_decrease">Fewer sessions per day</string>

@@ -268,6 +268,50 @@
                             android:src="@drawable/ic_chevron_right"
                             app:tint="?attr/colorOnSurface" />
                     </LinearLayout>
+                    <!-- Daily time on the feed; when it runs out the feed turns into "messages only". -->
+                    <LinearLayout
+                        android:id="@+id/row_clean_daily"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/clean_feed_daily_label"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <ImageButton
+                            android:id="@+id/btn_clean_daily_down"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_clean_daily_decrease"
+                            android:src="@drawable/ic_chevron_left"
+                            app:tint="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/tv_clean_daily_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:gravity="center"
+                            android:minWidth="64dp"
+                            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                        <ImageButton
+                            android:id="@+id/btn_clean_daily_up"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_clean_daily_increase"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="?attr/colorOnSurface" />
+                    </LinearLayout>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_clean_feed_open"
                         style="@style/Skor.Button"

@@ -96,6 +96,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     // stays parked until the cookie changes, never reloaded in the middle of a login.
     private var trayLoggedOut = false
     private var traySetUp = false
+    // Feed time not yet written to the session, and when it was last counted.
+    private var pendingFeedMs = 0L
+    private var lastTickAt = 0L
+    private var timeUpShown = false
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -111,6 +115,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     companion object {
         private const val POLL_MS = 1_000L
+        private const val FLUSH_MS = 5_000L
         private const val TRAY_SCROLL_SLOP = 12
         private const val TRAY_FIT_ATTEMPTS = 20
         private const val TRAY_SLIDE_MS = 180L
@@ -182,6 +187,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 while (true) {
                     delay(POLL_MS)
                     if (!messagesOnly) pollSeenPosts()
+                    tickFeedTime()
                     updateCountdown()
                 }
             }
@@ -578,7 +584,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      */
     private fun gatePost(view: WebView, url: String, previous: String?) {
         if (messagesOnly) {
-            showPostLimit(false)
+            if (!timeUpShown) showPostLimit(false)
             return
         }
         val id = network.postIdOf(url)
@@ -610,8 +616,12 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     private fun showPostLimit(show: Boolean) {
+        // The "time is up" cover stays until the user leaves it.
+        if (timeUpShown && show) return
+        if (!show) timeUpShown = false
         binding.postLimit.isVisible = show
         if (!show) return
+        binding.tvPostLimitSession.isVisible = true
         binding.tvPostLimitTitle.setText(texts.limitTitle)
         binding.tvPostLimitMessage.text = limitMessage()
         binding.tvPostLimitSession.text = if (rules.sessionsPerDay > 0)
@@ -626,7 +636,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         val left = session.lockedUntil - now()
         // The page under the cover keeps loading: its player must not play on unseen.
         if (binding.postLimit.isVisible) binding.webView.evaluateJavascript(PAUSE_MEDIA_JS, null)
-        val show = binding.postLimit.isVisible && !session.dayLocked && left > 0
+        val show = binding.postLimit.isVisible && !timeUpShown && !session.dayLocked && left > 0
         binding.tvPostLimitCountdown.isVisible = show
         binding.tvPostLimitCountdownLabel.isVisible = show
         if (!show) return
@@ -690,6 +700,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        lastTickAt = 0L
+        if (pendingFeedMs > 0L) lifecycleScope.launch { flushFeedTime() }
         if (webReady) {
             binding.webView.onPause()
             binding.webStories.onPause()
@@ -724,9 +736,11 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             binding.tvCounter.setText(R.string.clean_feed_messages_only)
             binding.tvCounter.contentDescription = getString(R.string.clean_feed_messages_only)
             binding.tvCounter.setTextColor(ContextCompat.getColor(this, R.color.skor_text_dim))
-            if (binding.postLimit.isVisible) showPostLimit(false)
+            if (binding.postLimit.isVisible && !timeUpShown) showPostLimit(false)
+            renderTimeLeft()
             return
         }
+        renderTimeLeft()
         val now = now()
         val locked = session.isLocked(now)
         val remaining = ScrollBudget.remaining(session, rules, day(now), now)
@@ -772,8 +786,70 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     private fun now() = System.currentTimeMillis()
 
-    /** "Messages only" (the user's setting): no feed, no stories, no post budget. */
-    private val messagesOnly: Boolean get() = rules.messagesOnly
+    /**
+     * "Messages only": the user's setting, or today's feed time is used up. No feed,
+     * no stories, no post budget.
+     */
+    private val messagesOnly: Boolean
+        get() = rules.messagesOnly || ScrollBudget.timeSpent(session, rules)
+
+    /**
+     * Counts feed time while this screen is in front (the poll loop runs only when
+     * resumed). Messages never count. Written every few seconds, and at the limit.
+     */
+    private fun tickFeedTime() {
+        val now = now()
+        val counting = rules.dailyMinutes > 0 && !messagesOnly && !binding.postLimit.isVisible &&
+            !network.isMessages(binding.webView.url)
+        if (counting && lastTickAt > 0L) pendingFeedMs += (now - lastTickAt).coerceIn(0L, ScrollBudget.MAX_TICK_MS)
+        lastTickAt = now
+        val left = (ScrollBudget.timeLeftMs(session, rules) ?: Long.MAX_VALUE) - pendingFeedMs
+        if (pendingFeedMs >= FLUSH_MS || (pendingFeedMs > 0L && left <= 0L)) {
+            lifecycleScope.launch {
+                val wasSpent = messagesOnly
+                flushFeedTime()
+                if (!wasSpent && messagesOnly) onFeedTimeUp()
+            }
+        }
+        renderTimeLeft(left)
+    }
+
+    private suspend fun flushFeedTime() {
+        val ms = pendingFeedMs
+        if (ms <= 0L) return
+        pendingFeedMs = 0L
+        session = prefs.updateCleanFeedSession(network.id) { ScrollBudget.addTime(it, ms, rules, day(), now()) }
+    }
+
+    /** The timer chip: time left on the feed today. Hidden without a limit or in "messages only". */
+    private fun renderTimeLeft(leftMs: Long = (ScrollBudget.timeLeftMs(session, rules) ?: Long.MAX_VALUE) - pendingFeedMs) {
+        val show = rules.dailyMinutes > 0 && !messagesOnly
+        binding.tvTimeLeft.isVisible = show
+        if (!show) return
+        val s = (leftMs.coerceAtLeast(0L) + 999) / 1000
+        val time = String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
+        binding.tvTimeLeft.text = getString(R.string.clean_feed_time_left, time)
+        binding.tvTimeLeft.contentDescription = getString(R.string.clean_feed_time_left_cd, ((s + 59) / 60).toInt())
+        binding.tvTimeLeft.setTextColor(ContextCompat.getColor(this,
+            if (s <= 60) R.color.skor_warn else R.color.skor_text_dim))
+    }
+
+    /** Today's time just ran out: a cover says so, and the feed turns into messages only. */
+    private fun onFeedTimeUp() {
+        applyMode()
+        render()
+        showTimeUp()
+    }
+
+    private fun showTimeUp() {
+        timeUpShown = true
+        binding.postLimit.isVisible = true
+        binding.tvPostLimitTitle.text = getString(R.string.clean_feed_time_up_title, rules.dailyMinutes)
+        binding.tvPostLimitMessage.setText(R.string.clean_feed_time_up_message)
+        binding.tvPostLimitSession.isVisible = false
+        binding.tvPostLimitCountdown.isVisible = false
+        binding.tvPostLimitCountdownLabel.isVisible = false
+    }
 }
 
 @AndroidEntryPoint

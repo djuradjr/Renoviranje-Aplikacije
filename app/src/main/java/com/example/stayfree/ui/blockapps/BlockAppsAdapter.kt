@@ -25,7 +25,8 @@ class BlockAppsAdapter(
     private val onCleanFeedPauseChange: (CleanNetwork, minutes: Int, loosen: Boolean) -> Unit,
     private val onCleanFeedSessionsChange: (CleanNetwork, sessions: Int, loosen: Boolean) -> Unit,
     /** "Messages only" switched; turning it off is loosening. */
-    private val onCleanFeedMessagesOnlyChange: (CleanNetwork, on: Boolean) -> Unit
+    private val onCleanFeedMessagesOnlyChange: (CleanNetwork, on: Boolean) -> Unit,
+    private val onCleanFeedDailyChange: (CleanNetwork, minutes: Int, loosen: Boolean) -> Unit
 ): ListAdapter<BlockAppItem, BlockAppsAdapter.ViewHolder>(DIFF) {
 
     // Expanded app rows — UI-only state, intentionally not persisted.
@@ -120,6 +121,7 @@ class BlockAppsAdapter(
             binding.rowCleanLimit.alpha = limitsAlpha
             binding.rowCleanPause.alpha = limitsAlpha
             binding.rowCleanSessions.alpha = limitsAlpha
+            binding.rowCleanDaily.alpha = limitsAlpha
             binding.btnCleanFeedOpen.setText(if (messagesOnly) R.string.clean_feed_open_messages else texts.open)
             binding.tvCleanLimitLabel.setText(texts.limitLabel)
             binding.btnCleanLimitDown.contentDescription = ctx.getString(texts.limitDownCd)
@@ -151,6 +153,20 @@ class BlockAppsAdapter(
             bindArrow(binding.btnCleanSessionsDown, enabled = !messagesOnly && s > 0) { onCleanFeedSessionsChange(network, sessions[s - 1], false) }
             bindArrow(binding.btnCleanSessionsUp, enabled = !messagesOnly && s < sessions.lastIndex) {
                 onCleanFeedSessionsChange(network, sessions[s + 1], true)
+            }
+            // Daily time: the ladder runs from strict to "no limit" (0), like sessions.
+            binding.rowCleanDaily.visibility = if (network.supportsMessagesOnly) View.VISIBLE else View.GONE
+            if (network.supportsMessagesOnly) {
+                val daily = ScrollBudget.DAILY_MINUTES_STEPS
+                val d = daily.indexOf(rules.dailyMinutes).takeIf { it >= 0 } ?: daily.lastIndex
+                binding.tvCleanDailyValue.text = if (daily[d] == 0) ctx.getString(R.string.clean_feed_sessions_unlimited)
+                    else ctx.getString(R.string.block_app_limit_minutes, daily[d])
+                bindArrow(binding.btnCleanDailyDown, enabled = !messagesOnly && d > 0) {
+                    onCleanFeedDailyChange(network, daily[d - 1], false)
+                }
+                bindArrow(binding.btnCleanDailyUp, enabled = !messagesOnly && d < daily.lastIndex) {
+                    onCleanFeedDailyChange(network, daily[d + 1], true)
+                }
             }
             binding.btnCleanFeedOpen.setOnClickListener { onCleanFeedOpen(network) }
         }
