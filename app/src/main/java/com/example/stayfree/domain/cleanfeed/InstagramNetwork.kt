@@ -284,6 +284,13 @@ data object InstagramNetwork : CleanNetwork {
             }
             // Logged out: no tray will come, and the one shown before is stale.
             if (document.querySelector('input[type="password"]')) return -1;
+            // The "Continue as" page has no form either, only buttons and not a single
+            // link; a home page that is still loading can look like that for a moment.
+            var bare = document.readyState === 'complete' && !document.querySelector('a[href]') &&
+              document.querySelector('[role="button"]');
+            if (!bare) window.__bbBareSince = 0;
+            else if (!window.__bbBareSince) window.__bbBareSince = Date.now();
+            else if (Date.now() - window.__bbBareSince > 1500) return -1;
             var t = tray();
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {
