@@ -80,6 +80,15 @@ class FacebookNetworkTest {
         assertEquals(null, postId("/"))
     }
 
+    @Test fun `login, checkpoint and recovery pages are auth, feed and messages are not`() {
+        listOf("/login/", "/login", "/login.php", "/login/device-based/regular/login/", "/logout.php",
+            "/checkpoint/1501092823525282/", "/two_step_verification/two_factor/", "/recover/initiate/",
+            "/auth_platform/codesubmit/", "/Login/")
+            .forEach { assertEquals(it, true, FacebookNetwork.isAuthPath(it)) }
+        listOf("/", "", "/messages/t/", "/notifications/", "/loginhelp/", "/some.friend/")
+            .forEach { assertEquals(it, false, FacebookNetwork.isAuthPath(it)) }
+    }
+
     @Test fun `desktop user agent keeps the WebView's Chrome version`() {
         val ua = FacebookNetwork.userAgent(
             "Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP; wv) AppleWebKit/537.36 (KHTML, like Gecko) " +

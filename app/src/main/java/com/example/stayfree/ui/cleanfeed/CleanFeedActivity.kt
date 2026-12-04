@@ -82,6 +82,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var trayShown = false
     private var trayHeightDp = 0
     private var trayLoadedAt = 0L
+    // Bumped on every tray page load: a measuring loop of an older page stops.
+    private var trayFitGen = 0
+    // The feed passed a login, logout or account switch: the tray page has the old session.
+    private var sessionChanged = false
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -205,7 +209,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
                 val url = request.url.toString()
-                logNav("feed load $url -> ${network.decide(url)}")
+                val nav = network.decide(url)
+                logNav("feed load $url -> $nav")
+                // Sites end a login or logout with a full load of home, which we redirect.
+                if (network.isAuth(url) || (nav is Nav.Redirect && network.isFeed(url))) sessionChanged = true
                 return handle(view, url)
             }
 
@@ -214,6 +221,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 super.doUpdateVisitedHistory(view, url, isReload)
                 val nav = network.decide(url)
                 logNav("feed at $url -> $nav")
+                if (network.isAuth(url)) sessionChanged = true
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
                 view.evaluateJavascript(network.injectedJs, null)
                 gatePost(view, url, previous = lastFeedUrl)
@@ -225,7 +233,12 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                if (!trayReady && network.isFeed(url)) reloadTray(throttle = true)
+                // A login can finish on the very URL it started on (Instagram's "Continue
+                // as" page is the feed URL), so the URL change alone does not catch it.
+                if (network.isFeed(url)) {
+                    if (sessionChanged) reloadTray(throttle = false)
+                    else if (!trayReady) reloadTray(throttle = true)
+                }
                 view.evaluateJavascript(network.injectedJs, null)
                 updateTray()
                 render()
@@ -297,7 +310,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 if (view.canGoBack()) view.goBack() else view.loadUrl(storiesUrl)
             }
 
-            override fun onPageFinished(view: WebView, url: String) = fitTray()
+            override fun onPageFinished(view: WebView, url: String) = fitTray(++trayFitGen)
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) retryLoad(view, request.url.toString())
@@ -323,6 +336,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         val now = SystemClock.elapsedRealtime()
         if (throttle && now - trayLoadedAt < TRAY_RELOAD_MS) return
         trayLoadedAt = now
+        sessionChanged = false
         logNav("tray reload")
         binding.webStories.loadUrl(storiesUrl)
     }
@@ -332,9 +346,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     /** The tray renders a moment after the page loads: measure until it is there. */
-    private fun fitTray(attempt: Int = 0) {
+    private fun fitTray(gen: Int, attempt: Int = 0) {
         val trayJs = network.trayJs ?: return
         binding.webStories.evaluateJavascript(trayJs) { result ->
+            if (gen != trayFitGen) return@evaluateJavascript
             val heightDp = result?.toIntOrNull() ?: 0
             if (heightDp < 0) {
                 logNav("tray logged out")
@@ -343,7 +358,15 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 return@evaluateJavascript
             }
             if (heightDp == 0) {
-                if (attempt < TRAY_FIT_ATTEMPTS) binding.webStories.postDelayed({ fitTray(attempt + 1) }, 500L)
+                if (attempt < TRAY_FIT_ATTEMPTS) {
+                    binding.webStories.postDelayed({ fitTray(gen, attempt + 1) }, 500L)
+                    return@evaluateJavascript
+                }
+                // Never rendered (a sign-in page the script does not recognise, or a
+                // redesign): no tray rather than a frame of the wrong page.
+                logNav("tray missing")
+                trayReady = false
+                updateTray()
                 return@evaluateJavascript
             }
             val px = (heightDp * resources.displayMetrics.density).toInt()

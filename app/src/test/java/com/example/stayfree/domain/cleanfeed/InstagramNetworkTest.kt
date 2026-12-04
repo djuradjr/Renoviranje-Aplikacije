@@ -20,6 +20,15 @@ class InstagramNetworkTest {
         assertEquals(home, InstagramNetwork.decidePath("", null))
     }
 
+    @Test fun `home redirect keeps instagram's login state`() {
+        val following = InstagramNetwork.HOME_URL
+        assertEquals("$following&e=1348020", InstagramNetwork.homeKeeping("e=1348020"))
+        assertEquals("$following&flo=true", InstagramNetwork.homeKeeping("variant=foryou&flo=true"))
+        assertEquals("$following&deoia=1&a=b%20c", InstagramNetwork.homeKeeping("deoia=1&&a=b%20c"))
+        assertEquals(following, InstagramNetwork.homeKeeping(null))
+        assertEquals(following, InstagramNetwork.homeKeeping("variant=foryou"))
+    }
+
     @Test fun `reels feed goes to following`() {
         assertEquals(home, InstagramNetwork.decidePath("/reels/", null))
         assertEquals(home, InstagramNetwork.decidePath("/reels/C123abc/", null))

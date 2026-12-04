@@ -63,7 +63,17 @@ data object InstagramNetwork : CleanNetwork {
         if (!isInstagramHost(host)) {
             return if (host in LOGIN_HOSTS) Nav.Allow else Nav.External
         }
-        return decidePath(uri.path.orEmpty(), uri.getQueryParameter("variant"))
+        val nav = decidePath(uri.path.orEmpty(), uri.getQueryParameter("variant"))
+        // Instagram ends a login, logout or account switch on home with its state in the
+        // query (/?e=…, /?flo=…, /?deoia=…): dropping it cut the login short.
+        return if (nav == Nav.Redirect(HOME_URL) && isFeed(url)) Nav.Redirect(homeKeeping(uri.encodedQuery)) else nav
+    }
+
+    /** [HOME_URL] with every other parameter of [encodedQuery] kept; path-free so it is unit-testable. */
+    fun homeKeeping(encodedQuery: String?): String {
+        val rest = encodedQuery.orEmpty().split('&')
+            .filter { it.isNotEmpty() && it.substringBefore('=') != "variant" }
+        return if (rest.isEmpty()) HOME_URL else HOME_URL + "&" + rest.joinToString("&")
     }
 
     /** Path-level rule, split out so it is testable without android.net.Uri. */
@@ -273,7 +283,7 @@ data object InstagramNetwork : CleanNetwork {
               (document.head || document.documentElement).appendChild(s);
             }
             // Logged out: no tray will come, and the one shown before is stale.
-            if (document.querySelector('input[name="password"]')) return -1;
+            if (document.querySelector('input[type="password"]')) return -1;
             var t = tray();
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {

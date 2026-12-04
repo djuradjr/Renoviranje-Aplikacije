@@ -47,7 +47,7 @@ data object FacebookNetwork : CleanNetwork {
      * off, every fixed or sticky bar and everything else beside the tray hidden, the
      * tray pinned to the top. The tray is found as the horizontal scroller around a
      * story link, never by label, so it works in any language. Evaluates to the tray
-     * height in CSS px (= dp), or 0 while the tray has not rendered yet.
+     * height in CSS px (= dp), 0 while the tray has not rendered yet, -1 logged out.
      */
     override val trayJs: String by lazy {
         "(function(){\n" + FIT_JS + "\n" + """
@@ -66,6 +66,8 @@ data object FacebookNetwork : CleanNetwork {
               s.textContent = 'html,body{overflow:hidden!important}';
               (document.head || document.documentElement).appendChild(s);
             }
+            // Logged out: home is the login form, and no tray will come.
+            if (document.querySelector('input[type="password"]')) return -1;
             var t = tray();
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {
@@ -195,6 +197,22 @@ data object FacebookNetwork : CleanNetwork {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
         return isFacebookHost(uri.host) && uri.path.orEmpty().let { it == "" || it == "/" }
     }
+
+    override fun isAuth(url: String?): Boolean {
+        val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
+        return isFacebookHost(uri.host) && isAuthPath(uri.path.orEmpty())
+    }
+
+    /** Login, logout, two-factor, checkpoint and recovery pages; path-only so it is unit-testable. */
+    fun isAuthPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase().let { if (it.endsWith("/")) it else "$it/" }
+        return AUTH_PATHS.any { path.startsWith(it) }
+    }
+
+    private val AUTH_PATHS = listOf(
+        "/login/", "/login.php/", "/logout.php/", "/checkpoint/", "/two_step_verification/",
+        "/recover/", "/auth_platform/"
+    )
 
     /**
      * Visible labels of suggestion blocks in the feed, in the languages we ship (EN +
