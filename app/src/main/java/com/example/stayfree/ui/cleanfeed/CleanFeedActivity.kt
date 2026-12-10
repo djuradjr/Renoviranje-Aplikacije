@@ -553,7 +553,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * or reel someone sent (opened straight from messages) may still be watched.
      */
     private fun leavesMessages(url: String, previous: String?): Boolean {
-        if (!messagesOnly || network.allowedMessagesOnly(url)) return false
+        // Logged out there is no feed to keep away from, only a login to leave alone.
+        if (!messagesOnly || loggedOut() || network.allowedMessagesOnly(url)) return false
         val id = network.postIdOf(url)
         if (id != null && (network.isMessages(previous) || id == postFromMessages)) {
             postFromMessages = id
@@ -698,7 +699,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         val web = binding.webView
         if (messagesOnly) {
             val url = web.url
-            if (url != null && !network.allowedMessagesOnly(url) && network.postIdOf(url) == null) {
+            if (url != null && !loggedOut() && !network.allowedMessagesOnly(url) && network.postIdOf(url) == null) {
                 web.loadUrl(network.inboxUrl)
             }
         } else if (!traySetUp) {
