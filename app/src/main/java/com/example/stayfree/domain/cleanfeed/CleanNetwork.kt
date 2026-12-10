@@ -30,6 +30,12 @@ sealed interface CleanNetwork {
      * it; a network with a tray must have one.
      */
     val sessionCookie: String? get() = null
+    /**
+     * The client hints name Chrome, not "Android WebView" ([chromeBrand]): Instagram never
+     * lets a new login finish in a WebView it recognises. YouTube and TikTok keep theirs,
+     * their layouts depend on it.
+     */
+    val passesAsChrome: Boolean get() = false
 
     /** Limit choices offered in the app (per session) and the starting one. */
     val limitSteps: List<Int> get() = ScrollBudget.LIMIT_STEPS
@@ -55,6 +61,9 @@ sealed interface CleanNetwork {
         fun forPackage(packageName: String?): CleanNetwork? = ALL.firstOrNull { packageName in it.packages }
 
         fun forId(id: String): CleanNetwork? = ALL.firstOrNull { it.id == id }
+
+        /** A client-hint brand as Chrome on the same engine reports it. */
+        fun chromeBrand(brand: String): String = if (brand == "Android WebView") "Google Chrome" else brand
 
         /** The value of cookie [name] in a `Cookie` header ("a=1; b=2"), or null if absent or empty. */
         fun cookieValue(cookieHeader: String?, name: String): String? =

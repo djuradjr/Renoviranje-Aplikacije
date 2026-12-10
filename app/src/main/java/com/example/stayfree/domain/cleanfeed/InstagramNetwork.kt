@@ -42,9 +42,12 @@ data object InstagramNetwork : CleanNetwork {
     override val activityUrl = ACTIVITY_URL
     override val keepsSiteHeader = false
     override val sessionCookie = "ds_user_id"
+    override val passesAsChrome = true
 
     // Instagram serves a degraded page to anything marked as an embedded WebView.
-    override fun userAgent(webViewDefault: String) = webViewDefault.replace("; wv", "")
+    /** The WebView's own, as Chrome's on the same engine: without "; wv" and "Version/4.0". */
+    override fun userAgent(webViewDefault: String) =
+        webViewDefault.replace("; wv", "").replace(Regex(" Version/[\\d.]+"), "")
 
     // Login can bounce through Facebook ("Log in with Facebook", some checkpoints).
     private val LOGIN_HOSTS = setOf("facebook.com", "www.facebook.com", "m.facebook.com")

@@ -30,6 +30,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.webkit.ServiceWorkerControllerCompat
+import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.example.stayfree.R
@@ -199,15 +201,31 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         }
         // Instagram's login reCAPTCHA keeps its state in a google.com cookie inside the page.
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, thirdPartyCookies)
-        // By default every request names our app (X-Requested-With), marking the login as
-        // an embedded WebView's: the site then asks for a reCAPTCHA.
+        // By default every request names our app (X-Requested-With), and the client hints
+        // name the brand "Android WebView": Instagram then never lets a new login finish
+        // (checkpoint after checkpoint). Its service worker sends most requests, so its
+        // settings need the same allow list.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
             WebSettingsCompat.setRequestedWithHeaderOriginAllowList(web.settings, emptySet())
+            ServiceWorkerControllerCompat.getInstance().serviceWorkerWebSettings
+                .requestedWithHeaderOriginAllowList = emptySet()
+        }
+        if (network.passesAsChrome && WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
+            val meta = WebSettingsCompat.getUserAgentMetadata(web.settings)
+            val brands = meta.brandVersionList.map {
+                UserAgentMetadata.BrandVersion.Builder(it).setBrand(CleanNetwork.chromeBrand(it.brand)).build()
+            }
+            WebSettingsCompat.setUserAgentMetadata(
+                web.settings, UserAgentMetadata.Builder(meta).setBrandVersionList(brands).build()
+            )
         }
     }
 
     private fun setUpWebView() {
         val web = binding.webView
+        logNav("webview: requested-with allow list " +
+            WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST) +
+            ", user agent metadata " + WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA))
         configure(web, thirdPartyCookies = true)
         CookieManager.getInstance().setAcceptCookie(true)
         setUpStories()
