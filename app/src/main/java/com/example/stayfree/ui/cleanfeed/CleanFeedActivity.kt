@@ -8,7 +8,6 @@ import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.SystemClock
 import android.text.format.DateFormat
 import android.util.Log
 import android.webkit.CookieManager
@@ -31,6 +30,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import com.example.stayfree.R
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityCleanFeedBinding
@@ -62,7 +63,9 @@ import javax.inject.Inject
  * One subclass per network, so each keeps its own single instance (singleTask).
  *
  * Privacy: the page talks to the network directly. We expose no JavaScript interface,
- * never read cookies or page content, and only read back a count of posts seen.
+ * never read page content, and only read back a count of posts seen. Of the cookies we
+ * read one, the site's user id ([CleanNetwork.sessionCookie]), to tell logged in from
+ * logged out; it never leaves this screen.
  */
 abstract class CleanFeedActivity : AppCompatActivity() {
 
@@ -81,11 +84,15 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var trayWanted = true
     private var trayShown = false
     private var trayHeightDp = 0
-    private var trayLoadedAt = 0L
     // Bumped on every tray page load: a measuring loop of an older page stops.
     private var trayFitGen = 0
-    // The feed passed a login, logout or account switch: the tray page has the old session.
-    private var sessionChanged = false
+    // The account the tray page was loaded for; null while logged out.
+    private var trayUser: String? = null
+    // The tray WebView holds a blank page, not the site.
+    private var trayParked = false
+    // The site showed the tray page logged out although the cookie names a user: the tray
+    // stays parked until the cookie changes, never reloaded in the middle of a login.
+    private var trayLoggedOut = false
     private var lastFeedUrl: String? = null
     // The post (by id) the user opened from messages: shown even past the limit.
     private var postFromMessages: String? = null
@@ -104,7 +111,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val TRAY_SCROLL_SLOP = 12
         private const val TRAY_FIT_ATTEMPTS = 20
         private const val TRAY_SLIDE_MS = 180L
-        private const val TRAY_RELOAD_MS = 10_000L
+        private const val BLANK_URL = "about:blank"
         private const val LOAD_RETRIES = 2
         private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : 0"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
@@ -179,7 +186,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun configure(web: WebView) {
+    private fun configure(web: WebView, thirdPartyCookies: Boolean) {
         web.settings.apply {
             javaScriptEnabled = true          // neither site renders without it
             domStorageEnabled = true
@@ -190,12 +197,18 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             userAgentString = network.userAgent(userAgentString)
         }
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
+        // Instagram's login reCAPTCHA keeps its state in a google.com cookie inside the page.
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, thirdPartyCookies)
+        // By default every request names our app (X-Requested-With), marking the login as
+        // an embedded WebView's: the site then asks for a reCAPTCHA.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(web.settings, emptySet())
+        }
     }
 
     private fun setUpWebView() {
         val web = binding.webView
-        configure(web)
+        configure(web, thirdPartyCookies = true)
         CookieManager.getInstance().setAcceptCookie(true)
         setUpStories()
 
@@ -209,24 +222,20 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
                 val url = request.url.toString()
-                val nav = network.decide(url)
-                logNav("feed load $url -> $nav")
-                // Sites end a login or logout with a full load of home, which we redirect.
-                if (network.isAuth(url) || (nav is Nav.Redirect && network.isFeed(url))) sessionChanged = true
+                logNav("feed load $url -> ${decide(url)}")
                 return handle(view, url)
             }
 
             // In-site navigation (pushState) never reaches shouldOverrideUrlLoading.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
-                val nav = network.decide(url)
+                val nav = decide(url)
                 logNav("feed at $url -> $nav")
-                if (network.isAuth(url)) sessionChanged = true
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
-                view.evaluateJavascript(network.injectedJs, null)
+                injectPageJs(view)
                 gatePost(view, url, previous = lastFeedUrl)
-                // Back from a story, a login or an account switch: the tray is stale.
-                if (network.isFeed(url) && !network.isFeed(lastFeedUrl)) reloadTray(throttle = false)
+                // Back from a story or a profile: the tray's rings are stale.
+                syncTray(refresh = network.isFeed(url) && !network.isFeed(lastFeedUrl))
                 lastFeedUrl = url
                 updateTray()
                 render()
@@ -235,11 +244,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 // A login can finish on the very URL it started on (Instagram's "Continue
                 // as" page is the feed URL), so the URL change alone does not catch it.
-                if (network.isFeed(url)) {
-                    if (sessionChanged) reloadTray(throttle = false)
-                    else if (!trayReady) reloadTray(throttle = true)
-                }
-                view.evaluateJavascript(network.injectedJs, null)
+                syncTray()
+                injectPageJs(view)
                 updateTray()
                 render()
             }
@@ -288,7 +294,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private fun setUpStories() {
         val storiesUrl = network.storiesUrl ?: return
         val tray = binding.webStories
-        configure(tray)
+        configure(tray, thirdPartyCookies = false)
         tray.isVerticalScrollBarEnabled = false
         tray.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -304,13 +310,16 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
+                if (url == BLANK_URL) return
                 logNav("tray at $url")
                 if (network.isStoriesTray(url) || network.isAuth(url)) return
                 openInFeed(url)
                 if (view.canGoBack()) view.goBack() else view.loadUrl(storiesUrl)
             }
 
-            override fun onPageFinished(view: WebView, url: String) = fitTray(++trayFitGen)
+            override fun onPageFinished(view: WebView, url: String) {
+                if (url != BLANK_URL) fitTray(++trayFitGen)
+            }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) retryLoad(view, request.url.toString())
@@ -322,23 +331,69 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 return true
             }
         }
-        reloadTray(throttle = false)
+        syncTray()
+    }
+
+    /** The user id in the site's session cookie; null while logged out or on a network without one. */
+    private fun sessionUser(): String? {
+        val name = network.sessionCookie ?: return null
+        return CleanNetwork.cookieValue(CookieManager.getInstance().getCookie(network.homeUrl), name)
+    }
+
+    /** Logged out on a network whose login must be left alone (it has a [CleanNetwork.sessionCookie]). */
+    private fun loggedOut() = network.sessionCookie != null && sessionUser() == null
+
+    /**
+     * [CleanNetwork.decide], except that while logged out the site's home loads exactly as
+     * the site asks: Instagram finishes a login or logout on home with its state in the
+     * query, and redirecting that load to the Following feed lost the login.
+     */
+    private fun decide(url: String): Nav {
+        val nav = network.decide(url)
+        return if (nav is Nav.Redirect && network.isFeed(url) && loggedOut()) Nav.Allow else nav
+    }
+
+    /** Our page script stays off the site's login pages. */
+    private fun injectPageJs(view: WebView) {
+        if (!loggedOut()) view.evaluateJavascript(network.injectedJs, null)
     }
 
     /**
-     * The tray page follows the session: loaded logged out it shows no tray, and after
-     * a login or an account switch in the feed it still shows the old state. Reloaded
-     * whenever the feed comes back to the home feed, and while the tray is missing
-     * there (at most every [TRAY_RELOAD_MS]).
+     * The tray follows the feed's session cookie: loaded once per account (again on
+     * [refresh]) and parked on a blank page while logged out. It never loads the site
+     * during a login: a second page on the same cookies broke Instagram's last login step.
      */
-    private fun reloadTray(throttle: Boolean) {
+    private fun syncTray(refresh: Boolean = false) {
+        if (network.storiesUrl == null) return
+        val user = sessionUser()
+        when {
+            user == null -> {
+                trayUser = null
+                trayLoggedOut = false
+                parkTray()
+            }
+            user != trayUser -> reloadTray(user)
+            refresh && !trayLoggedOut -> reloadTray(user)
+        }
+    }
+
+    private fun reloadTray(user: String) {
         val storiesUrl = network.storiesUrl ?: return
-        val now = SystemClock.elapsedRealtime()
-        if (throttle && now - trayLoadedAt < TRAY_RELOAD_MS) return
-        trayLoadedAt = now
-        sessionChanged = false
+        trayUser = user
+        trayLoggedOut = false
+        trayParked = false
         logNav("tray reload")
         binding.webStories.loadUrl(storiesUrl)
+    }
+
+    private fun parkTray() {
+        trayReady = false
+        updateTray()
+        if (trayParked) return
+        trayParked = true
+        trayFitGen++
+        logNav("tray parked")
+        binding.webStories.loadUrl(BLANK_URL)
     }
 
     private fun logNav(message: String) {
@@ -353,8 +408,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             val heightDp = result?.toIntOrNull() ?: 0
             if (heightDp < 0) {
                 logNav("tray logged out")
-                trayReady = false
-                updateTray()
+                trayLoggedOut = true
+                parkTray()
                 return@evaluateJavascript
             }
             if (heightDp == 0) {
@@ -365,8 +420,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 // Never rendered (a sign-in page the script does not recognise, or a
                 // redesign): no tray rather than a frame of the wrong page.
                 logNav("tray missing")
-                trayReady = false
-                updateTray()
+                parkTray()
                 return@evaluateJavascript
             }
             val px = (heightDp * resources.displayMetrics.density).toInt()
@@ -417,7 +471,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private fun updateTray() {
         val onFeed = trayReady && network.isFeed(binding.webView.url)
         val show = onFeed && trayWanted
-        binding.webView.evaluateJavascript(
+        if (!loggedOut()) binding.webView.evaluateJavascript(
             insetJs(if (onFeed) trayHeightDp else 0, if (show) trayHeightDp else 0), null
         )
         if (trayShown == show) return
@@ -452,7 +506,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     /** Returns true when the WebView must NOT load [url] itself. */
-    private fun handle(view: WebView, url: String): Boolean = when (val nav = network.decide(url)) {
+    private fun handle(view: WebView, url: String): Boolean = when (val nav = decide(url)) {
         Nav.Allow -> false
         is Nav.Redirect -> { view.loadUrl(nav.url); true }
         Nav.Ignore -> true

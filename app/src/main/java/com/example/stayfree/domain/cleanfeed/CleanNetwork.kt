@@ -24,6 +24,12 @@ sealed interface CleanNetwork {
     val keepsSiteHeader: Boolean
     /** Cuts [storiesUrl] down to the tray; evaluates to its height in dp, 0 until it renders, -1 logged out. */
     val trayJs: String?
+    /**
+     * The cookie holding the logged-in user's id, or null. With one, the site's login is
+     * left alone while it is missing (no redirect, no page script) and the tray follows
+     * it; a network with a tray must have one.
+     */
+    val sessionCookie: String? get() = null
 
     /** Limit choices offered in the app (per session) and the starting one. */
     val limitSteps: List<Int> get() = ScrollBudget.LIMIT_STEPS
@@ -49,6 +55,13 @@ sealed interface CleanNetwork {
         fun forPackage(packageName: String?): CleanNetwork? = ALL.firstOrNull { packageName in it.packages }
 
         fun forId(id: String): CleanNetwork? = ALL.firstOrNull { it.id == id }
+
+        /** The value of cookie [name] in a `Cookie` header ("a=1; b=2"), or null if absent or empty. */
+        fun cookieValue(cookieHeader: String?, name: String): String? =
+            cookieHeader.orEmpty().split(';').firstNotNullOfOrNull { part ->
+                val pair = part.trim()
+                if (pair.substringBefore('=') == name) pair.substringAfter('=', "").ifEmpty { null } else null
+            }
     }
 
     sealed interface Nav {

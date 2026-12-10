@@ -41,6 +41,7 @@ data object InstagramNetwork : CleanNetwork {
     override val inboxUrl = INBOX_URL
     override val activityUrl = ACTIVITY_URL
     override val keepsSiteHeader = false
+    override val sessionCookie = "ds_user_id"
 
     // Instagram serves a degraded page to anything marked as an embedded WebView.
     override fun userAgent(webViewDefault: String) = webViewDefault.replace("; wv", "")

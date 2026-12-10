@@ -42,6 +42,7 @@ data object FacebookNetwork : CleanNetwork {
     override val inboxUrl = INBOX_URL
     override val activityUrl = ACTIVITY_URL
     override val keepsSiteHeader = true
+    override val sessionCookie = "c_user"
     /**
      * For the stories WebView: the desktop page fitted to the phone, page scrolling
      * off, every fixed or sticky bar and everything else beside the tray hidden, the

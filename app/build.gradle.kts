@@ -118,6 +118,9 @@ dependencies {
     implementation(libs.billing)
     implementation(libs.play.review)
 
+    // Clean feeds
+    implementation(libs.webkit)
+
     // Coroutines
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
