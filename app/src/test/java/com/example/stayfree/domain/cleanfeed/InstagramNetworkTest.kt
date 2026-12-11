@@ -38,11 +38,26 @@ class InstagramNetworkTest {
     @Test fun `a single reel from a followed account stays`() =
         assertEquals(Nav.Allow, InstagramNetwork.decidePath("/reel/C123abc/", null))
 
-    @Test fun `explore goes to search, search stays`() {
+    @Test fun `the explore grid goes to search`() {
         val search = Nav.Redirect(InstagramNetwork.SEARCH_URL)
         assertEquals(search, InstagramNetwork.decidePath("/explore/", null))
-        assertEquals(search, InstagramNetwork.decidePath("/explore/tags/cats/", null))
-        assertEquals(Nav.Allow, InstagramNetwork.decidePath("/explore/search/", null))
+        assertEquals(search, InstagramNetwork.decidePath("/explore", null))
+        assertEquals(search, InstagramNetwork.decidePath("/explore/grid/", null))
+    }
+
+    @Test fun `search, its results, hashtags and places stay`() {
+        for (path in listOf("/explore/search/", "/explore/search/keyword/", "/explore/tags/cats/",
+                "/explore/tags/beograd", "/explore/locations/", "/explore/locations/RS/serbia/",
+                "/explore/locations/123456/belgrade-serbia/", "/EXPLORE/TAGS/Cats/")) {
+            assertEquals(path, Nav.Allow, InstagramNetwork.decidePath(path, null))
+        }
+    }
+
+    @Test fun `every post grid the page script trims is a page decide lets through`() {
+        for (prefix in InstagramNetwork.GRID_PATHS) {
+            assertEquals(prefix, Nav.Allow, InstagramNetwork.decidePath(prefix + "x/", null))
+        }
+        assert(InstagramNetwork.injectedJs.contains(InstagramNetwork.KEYWORD_PATH))
     }
 
     @Test fun `post and reel pages give their id, case kept`() {
