@@ -93,11 +93,13 @@
             android:layout_height="match_parent" />
 
         <!-- The site sent the feed with no post at all (EmptyFeedWatch). Under the
-             stories tray, so stories stay reachable. -->
+             stories tray, and clear of Instagram's ~50dp tab bar at the bottom, so
+             stories, search and messages stay reachable. -->
         <LinearLayout
             android:id="@+id/empty_feed"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginBottom="52dp"
             android:background="@color/skor_ground"
             android:clickable="true"
             android:focusable="true"
