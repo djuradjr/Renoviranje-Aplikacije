@@ -24,32 +24,6 @@ class CleanNetworkTest {
     }
 
     @Test
-    fun `only the webview brand becomes chrome`() {
-        assertEquals("Google Chrome", CleanNetwork.chromeBrand("Android WebView"))
-        assertEquals("Chromium", CleanNetwork.chromeBrand("Chromium"))
-        assertEquals("Not.A/Brand", CleanNetwork.chromeBrand("Not.A/Brand"))
-    }
-
-    @Test
-    fun `instagram and facebook pass as chrome, youtube and tiktok keep their client hints`() {
-        assert(InstagramNetwork.passesAsChrome)
-        assert(FacebookNetwork.passesAsChrome)
-        assert(!YouTubeNetwork.passesAsChrome)
-        assert(!TikTokNetwork.passesAsChrome)
-    }
-
-    @Test
-    fun `instagram user agent drops both webview marks and keeps the real chrome version`() {
-        val webView = "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP21.260306.017.A1; wv) " +
-            "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36"
-        assertEquals(
-            "Mozilla/5.0 (Linux; Android 17; sdk_gphone16k_x86_64 Build/CP21.260306.017.A1) " +
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.92 Mobile Safari/537.36",
-            InstagramNetwork.userAgent(webView)
-        )
-    }
-
-    @Test
     fun `networks with a stories tray name their session cookie`() {
         assertEquals("ds_user_id", InstagramNetwork.sessionCookie)
         assertEquals("c_user", FacebookNetwork.sessionCookie)

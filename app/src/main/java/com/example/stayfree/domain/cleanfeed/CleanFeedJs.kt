@@ -13,8 +13,8 @@ package com.example.stayfree.domain.cleanfeed
  * The adapter may use the core's `off(el)`, `on(el)`, `shown(el)` and `ended`.
  *
  * Idempotent: safe to run on every page load and in-site navigation. No JavaScript
- * interface is exposed to the page: the app pulls the count with `__bbTake()` and
- * pushes what is left with `__bbSet()`.
+ * interface is exposed to the page: the app pulls the count with `__bbTake()` (and
+ * the posts on screen with `__bbShown()`) and pushes what is left with `__bbSet()`.
  */
 object CleanFeedJs {
 
@@ -170,6 +170,13 @@ object CleanFeedJs {
           if (ended) { if (counts()) endPass(); } else track();
           var n = fresh; fresh = 0;
           if (budget > 0) budget = Math.max(budget - n, 0);
+          return n;
+        };
+        // Posts shown on the feed; -1 off the feed or once it ends in the card.
+        window.__bbShown = function(){
+          if (!counts() || ended) return -1;
+          var arts = posts(), n = 0;
+          for (var i = 0; i < arts.length; i++) if (shown(arts[i])) n++;
           return n;
         };
         window.__bbSet = function(remaining, c){

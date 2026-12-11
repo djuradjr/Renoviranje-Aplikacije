@@ -511,6 +511,9 @@
     <string name="clean_feed_time_left_cd">About %1$d min left today</string>
     <string name="clean_feed_time_up_title">Today\'s %1$d min are used up</string>
     <string name="clean_feed_time_up_message">The feed opens again tomorrow. Messages stay open.</string>
+    <string name="clean_feed_empty_title">Instagram isn\'t showing posts right now</string>
+    <string name="clean_feed_empty_message">Try again a little later.</string>
+    <string name="clean_feed_empty_reload">Reload</string>
     <string name="cd_clean_pause_decrease">Shorter pause</string>
     <string name="cd_clean_pause_increase">Longer pause</string>
     <string name="cd_clean_sessions_decrease">Fewer sessions per day</string>

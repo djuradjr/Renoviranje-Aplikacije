@@ -30,15 +30,12 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.webkit.ServiceWorkerControllerCompat
-import androidx.webkit.UserAgentMetadata
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
 import com.example.stayfree.R
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityCleanFeedBinding
 import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.domain.cleanfeed.CleanNetwork.Nav
+import com.example.stayfree.domain.cleanfeed.EmptyFeedWatch
 import com.example.stayfree.domain.cleanfeed.FacebookNetwork
 import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
@@ -107,6 +104,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     // Main-frame loads that failed, by URL: retried a couple of times, then left.
     private val failedLoads = mutableMapOf<String, Int>()
+    private val emptyFeed = EmptyFeedWatch()
 
     /** Photos for DMs and posts: the page's file input opens the system picker. */
     private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -123,6 +121,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val BLANK_URL = "about:blank"
         private const val LOAD_RETRIES = 2
         private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : 0"
+        private const val SHOWN_JS = "window.__bbShown ? window.__bbShown() : -1"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
         private const val PAUSE_MEDIA_JS =
             "document.querySelectorAll('video,audio').forEach(function(m){if(!m.paused)m.pause();})"
@@ -162,6 +161,11 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             binding.webView.loadUrl(network.inboxUrl)
         }
         binding.btnPostLimitBack.setOnClickListener { leavePost() }
+        binding.btnEmptyFeedReload.setOnClickListener {
+            emptyFeed.reset()
+            binding.emptyFeed.isVisible = false
+            binding.webView.loadUrl(network.homeUrl)
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val web = binding.webView
@@ -188,6 +192,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 while (true) {
                     delay(POLL_MS)
                     if (!messagesOnly) pollSeenPosts()
+                    checkEmptyFeed()
                     tickFeedTime()
                     updateCountdown()
                 }
@@ -209,31 +214,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         }
         // Instagram's login reCAPTCHA keeps its state in a google.com cookie inside the page.
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, thirdPartyCookies)
-        // By default every request names our app (X-Requested-With), and the client hints
-        // name the brand "Android WebView": Instagram then never lets a new login finish
-        // (checkpoint after checkpoint). Its service worker sends most requests, so its
-        // settings need the same allow list.
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(web.settings, emptySet())
-            ServiceWorkerControllerCompat.getInstance().serviceWorkerWebSettings
-                .requestedWithHeaderOriginAllowList = emptySet()
-        }
-        if (network.passesAsChrome && WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
-            val meta = WebSettingsCompat.getUserAgentMetadata(web.settings)
-            val brands = meta.brandVersionList.map {
-                UserAgentMetadata.BrandVersion.Builder(it).setBrand(CleanNetwork.chromeBrand(it.brand)).build()
-            }
-            WebSettingsCompat.setUserAgentMetadata(
-                web.settings, UserAgentMetadata.Builder(meta).setBrandVersionList(brands).build()
-            )
-        }
     }
 
     private fun setUpWebView() {
         val web = binding.webView
-        logNav("webview: requested-with allow list " +
-            WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST) +
-            ", user agent metadata " + WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA))
         configure(web, thirdPartyCookies = true)
         CookieManager.getInstance().setAcceptCookie(true)
         // Messages only: no stories tray at all.
@@ -677,6 +661,25 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 render()
             }
         }
+    }
+
+    private fun checkEmptyFeed() {
+        if (!network.watchesEmptyFeed) return
+        val now = now()
+        val watched = webReady && !messagesOnly && !loggedOut() && network.isFeed(binding.webView.url) &&
+            !binding.progress.isVisible && !binding.postLimit.isVisible && !session.isLocked(now) &&
+            ScrollBudget.remaining(session, rules, day(now), now) > 0
+        if (!watched) {
+            showEmptyFeed(emptyFeed.update(false, -1, now))
+            return
+        }
+        binding.webView.evaluateJavascript(SHOWN_JS) { result ->
+            showEmptyFeed(emptyFeed.update(true, result?.toIntOrNull() ?: -1, now()))
+        }
+    }
+
+    private fun showEmptyFeed(show: Boolean) {
+        if (binding.emptyFeed.isVisible != show) binding.emptyFeed.isVisible = show
     }
 
     override fun onResume() {

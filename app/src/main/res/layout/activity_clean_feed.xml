@@ -92,6 +92,48 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- The site sent the feed with no post at all (EmptyFeedWatch). Under the
+             stories tray, so stories stay reachable. -->
+        <LinearLayout
+            android:id="@+id/empty_feed"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/skor_ground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/Skor.Text"
+                android:gravity="center"
+                android:text="@string/clean_feed_empty_title"
+                android:textFontWeight="700"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Skor.Text"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.3"
+                android:text="@string/clean_feed_empty_message"
+                android:textColor="@color/skor_text_dim"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_empty_feed_reload"
+                style="@style/Skor.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/clean_feed_empty_reload" />
+        </LinearLayout>
+
         <!-- The stories tray, cut out of the network's home page; height set once
              measured. It floats over the feed and slides away while reading down, so
              the feed never changes size under the finger; the feed page gets an empty
