@@ -35,7 +35,7 @@ data object InstagramNetwork : CleanNetwork {
     const val ACTIVITY_URL = "https://www.instagram.com/accounts/activity/"
     /** All results for a search (`?q=`): opened by the keyboard's search key. */
     const val KEYWORD_PATH = "/explore/search/keyword/"
-    /** Post grids reached from search; the page script hides their reels. */
+    /** Post grids reached from search, reels included: each one opened counts. */
     val GRID_PATHS = listOf(KEYWORD_PATH, "/explore/tags/", "/explore/locations/")
 
     override val id = ID
@@ -94,8 +94,8 @@ data object InstagramNetwork : CleanNetwork {
                 else Nav.Redirect(HOME_URL)
             // The endless Reels feed. A single friend's reel (/reel/<id>/) stays.
             path.startsWith("/reels/") -> Nav.Redirect(HOME_URL)
-            // Search, its results, hashtags and places stay, like in the app (their
-            // reels are hidden, posts opened from them count); the Explore grid doesn't.
+            // Search, its results, hashtags and places stay, like in the app (every post
+            // or reel opened from them counts); the Explore grid doesn't.
             path.startsWith("/explore/search/") || GRID_PATHS.any { path.startsWith(it) } -> Nav.Allow
             path.startsWith("/explore/") -> Nav.Redirect(SEARCH_URL)
             else -> Nav.Allow
@@ -120,9 +120,6 @@ data object InstagramNetwork : CleanNetwork {
         "Предложено за тебе",
         "Предложене објаве"
     )
-
-    /** The reel icon on a grid tile (EN + SR, both scripts). */
-    val REEL_LABELS = listOf("Reel", "Reels", "Clip", "Reels snimak", "Reels снимак")
 
     /** Labels on a sponsored post: a second signal beside the missing post link. */
     val AD_LABELS = listOf("Sponsored", "Ad", "Sponzorisano", "Спонзорисано")
@@ -205,28 +202,16 @@ data object InstagramNetwork : CleanNetwork {
     private val ADAPTER: String by lazy {
         val labels = SUGGESTED_LABELS.joinToString(",") { "\"" + it.lowercase() + "\"" }
         val adLabels = AD_LABELS.joinToString(",") { "\"" + it.lowercase() + "\"" }
-        val grids = GRID_PATHS.joinToString(",") { "'$it'" }
-        val reelLabels = REEL_LABELS.joinToString(",") { "\"" + it.lowercase() + "\"" }
         """
         // The Explore tab stays: it is the only way to search, and the grid it would
-        // open is redirected to plain search by decide(). The grids search leads to
-        // (results, hashtags, places) keep their posts but lose their reels.
+        // open is redirected to plain search by decide().
         var CSS = 'a[href="/reels/"],a[href^="/reels/"]{display:none!important}' +
-          '[data-bb-home] header{display:none!important}' +
-          '[data-bb-grid] a[href*="/reel/"],[data-bb-grid] a[data-bb-reel]' +
-          '{visibility:hidden!important;pointer-events:none!important}';
+          '[data-bb-home] header{display:none!important}';
         var INBOX = '/direct/inbox/';
         var KEYWORD = '$KEYWORD_PATH';
-        var GRIDS = [$grids];
         var labels = [$labels];
         var adLabels = [$adLabels];
-        var reelLabels = [$reelLabels];
         function home(){ return location.pathname === '/'; }
-        function grid(){
-          var p = location.pathname.toLowerCase();
-          for (var i = 0; i < GRIDS.length; i++) if (p.indexOf(GRIDS[i]) === 0) return true;
-          return false;
-        }
         // The mobile site does nothing on the search key; the app shows all results.
         document.addEventListener('keydown', function(e){
           var t = e.target;
@@ -271,8 +256,6 @@ data object InstagramNetwork : CleanNetwork {
           // On the feed the stories tray sits above, so Instagram's own header goes.
           if (home()) document.documentElement.setAttribute('data-bb-home', '1');
           else document.documentElement.removeAttribute('data-bb-home');
-          if (grid()) { document.documentElement.setAttribute('data-bb-grid', '1'); hideGridReels(); }
-          else document.documentElement.removeAttribute('data-bb-grid');
           if (home()) hideAds();
         }
         // The Following feed carries no ads today; this is the net if that changes.
@@ -303,19 +286,6 @@ data object InstagramNetwork : CleanNetwork {
               setTimeout(function(){ window.__bbClean && window.__bbClean(); }, AD_SETTLE + 100);
             } else if (Date.now() - since >= AD_SETTLE) {
               a.setAttribute('data-bb-ad', '1'); off(a);
-            }
-          }
-        }
-        // A grid tile links to /p/ for reels too; only its corner icon tells them apart.
-        // The tile stays in place, blank: removing it would reflow the grid's rows.
-        function hideGridReels(){
-          var tiles = document.querySelectorAll('main a[href*="/p/"]:not([data-bb-reel])');
-          for (var i = 0; i < tiles.length; i++) {
-            var icons = tiles[i].querySelectorAll('svg[aria-label]');
-            for (var j = 0; j < icons.length; j++) {
-              if (reelLabels.indexOf(icons[j].getAttribute('aria-label').trim().toLowerCase()) < 0) continue;
-              tiles[i].setAttribute('data-bb-reel', '1');
-              break;
             }
           }
         }

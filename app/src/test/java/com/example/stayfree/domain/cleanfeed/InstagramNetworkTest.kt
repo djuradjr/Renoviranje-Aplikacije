@@ -53,11 +53,15 @@ class InstagramNetworkTest {
         }
     }
 
-    @Test fun `every post grid the page script trims is a page decide lets through`() {
+    @Test fun `search grids open, the search key leads to them, the reels feed stays shut`() {
         for (prefix in InstagramNetwork.GRID_PATHS) {
             assertEquals(prefix, Nav.Allow, InstagramNetwork.decidePath(prefix + "x/", null))
         }
         assert(InstagramNetwork.injectedJs.contains(InstagramNetwork.KEYWORD_PATH))
+        // A reel opened from a grid is one page; scrolling on to the next is the Reels feed.
+        assertEquals("C9x", InstagramNetwork.postIdOfPath("/p/C9x/"))
+        assertEquals("C9x", InstagramNetwork.postIdOfPath("/reel/C9x/"))
+        assertEquals(Nav.Redirect(InstagramNetwork.HOME_URL), InstagramNetwork.decidePath("/reels/C9y/", null))
     }
 
     @Test fun `post and reel pages give their id, case kept`() {
