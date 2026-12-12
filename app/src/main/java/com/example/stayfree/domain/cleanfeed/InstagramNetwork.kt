@@ -257,6 +257,30 @@ data object InstagramNetwork : CleanNetwork {
           if (home()) document.documentElement.setAttribute('data-bb-home', '1');
           else document.documentElement.removeAttribute('data-bb-home');
           if (home()) hideAds();
+          pinReels();
+        }
+        // A reel opened from messages plays in a swiper (scroll-snap, same URL) that goes
+        // on to suggested reels: the swiper is pinned to the reel it opened on.
+        function pinReels(){
+          var vs = document.querySelectorAll('video');
+          for (var i = 0; i < vs.length; i++) {
+            for (var n = vs[i].parentElement; n && n !== document.body; n = n.parentElement) {
+              if (n.hasAttribute('data-bb-pin')) break;
+              var cs = getComputedStyle(n);
+              if (cs.overflowY !== 'auto' && cs.overflowY !== 'scroll') continue;
+              var snap = cs.scrollSnapType || '';
+              if (snap.indexOf('y') >= 0 && snap.indexOf('mandatory') >= 0) pin(n);
+              break;
+            }
+          }
+        }
+        function pin(s){
+          s.setAttribute('data-bb-pin', String(s.scrollTop));
+          s.style.setProperty('overflow-y', 'hidden', 'important');
+          s.addEventListener('scroll', function(){
+            var top = +s.getAttribute('data-bb-pin');
+            if (s.scrollTop !== top) s.scrollTop = top;
+          });
         }
         // The Following feed carries no ads today; this is the net if that changes.
         // An ad is a post with media but no link to a post (/p/ or /reel/): true in
