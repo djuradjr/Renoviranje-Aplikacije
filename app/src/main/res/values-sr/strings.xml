@@ -564,4 +564,14 @@
     <string name="intro_hours_6_8">6–8 h</string>
     <string name="intro_hours_over_8">Više od 8 h</string>
     <string name="intro_tap_hint">Dodirni odgovor</string>
+    <string name="intro_year_label">Po tvojoj proceni</string>
+    <string name="intro_year_hours_value">%1$s h</string>
+    <string name="intro_year_per_day">dnevno</string>
+    <plurals name="intro_year_days">
+        <item quantity="one">%1$d dan godišnje</item>
+        <item quantity="few">%1$d dana godišnje</item>
+        <item quantity="other">%1$d dana godišnje</item>
+    </plurals>
+    <string name="intro_year_every">To je svaki %1$d. dan tvoje godine.</string>
+    <string name="intro_year_cta">Hajde da proverimo</string>
 </resources>

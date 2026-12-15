@@ -24,9 +24,11 @@ class IntroFlowTest {
     }
 
     @Test
-    fun `the hours end the intro`() {
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.HOURS, no))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.HOURS, yes))
+    fun `the hours lead to your year, which ends the intro for now`() {
+        assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, no))
+        assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, yes))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, yes))
+        assertEquals(IntroScreen.HOURS, IntroFlow.previous(IntroScreen.YEAR, no))
     }
 
     @Test

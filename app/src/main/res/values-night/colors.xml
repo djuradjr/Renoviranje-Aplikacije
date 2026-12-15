@@ -118,4 +118,8 @@
     <!-- Intro screen 1 "Da" / "Ne" buttons before one is chosen. -->
     <color name="skor_answer_fill">#B31C1C1C</color>
     <color name="skor_answer_stroke">#1FFFFFFF</color>
+    <!-- An unlit day in the year grid. -->
+    <color name="skor_grid_empty">#14FFFFFF</color>
+    <!-- Text-link secondary action under an intro button. -->
+    <color name="skor_intro_link">#CFCFCF</color>
 </resources>

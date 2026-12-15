@@ -137,4 +137,6 @@
     <color name="skor_choice_tile">#E4EAF2</color>
     <color name="skor_answer_fill">#FFFFFF</color>
     <color name="skor_answer_stroke">#DCE3EC</color>
+    <color name="skor_grid_empty">#170F1B2D</color>
+    <color name="skor_intro_link">#3D4654</color>
 </resources>

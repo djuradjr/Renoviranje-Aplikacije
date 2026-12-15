@@ -66,6 +66,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         when (IntroFlow.next(from, viewModel.answers.value)) {
             IntroScreen.REASON -> push(IntroReasonFragment(), fullPage = true)
             IntroScreen.HOURS -> push(IntroHoursFragment(), fullPage = from == IntroScreen.ATTEMPT)
+            IntroScreen.YEAR -> push(IntroYearFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -105,6 +106,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroAttemptFragment -> IntroScreen.ATTEMPT
         is IntroReasonFragment -> IntroScreen.REASON
         is IntroHoursFragment -> IntroScreen.HOURS
+        is IntroYearFragment -> IntroScreen.YEAR
         else -> null
     }
 }

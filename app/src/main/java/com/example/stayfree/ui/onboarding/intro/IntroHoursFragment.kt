@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.stayfree.R
 import com.example.stayfree.databinding.FragmentIntroHoursBinding
 import com.example.stayfree.databinding.ItemIntroChoiceBinding
+import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -43,9 +44,8 @@ class IntroHoursFragment : Fragment(R.layout.fragment_intro_hours) {
         IntroChoices.select(cards, hours)
         advancing = viewLifecycleOwner.lifecycleScope.launch {
             delay(IntroChoices.ADVANCE_DELAY_MS)
-            // The next screen is another activity: the answer must be on disk first.
             saved.join()
-            (activity as? IntroOnboardingActivity)?.finishIntro()
+            (activity as? IntroOnboardingActivity)?.advance(IntroScreen.HOURS)
         }
     }
 

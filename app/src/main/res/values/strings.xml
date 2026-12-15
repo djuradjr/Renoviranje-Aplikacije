@@ -599,4 +599,13 @@
     <string name="intro_hours_6_8">6–8 h</string>
     <string name="intro_hours_over_8">More than 8 h</string>
     <string name="intro_tap_hint">Tap an answer</string>
+    <string name="intro_year_label">Based on your guess</string>
+    <string name="intro_year_hours_value">%1$s h</string>
+    <string name="intro_year_per_day">a day</string>
+    <plurals name="intro_year_days">
+        <item quantity="one">%1$d day a year</item>
+        <item quantity="other">%1$d days a year</item>
+    </plurals>
+    <string name="intro_year_every">That\'s one day in every %1$d of your year.</string>
+    <string name="intro_year_cta">Let\'s check</string>
 </resources>
