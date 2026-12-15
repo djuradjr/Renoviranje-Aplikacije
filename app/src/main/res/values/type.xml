@@ -474,6 +474,19 @@
     </style>
 
     <!-- "= 46 days a year": the words; the number inside is spanned bigger and orange. -->
+    <!-- The one big statement of an intro screen ("Nije do tebe."). -->
+    <style name="Skor.IntroDisplay" parent="Skor.IntroTitle">
+        <item name="android:textSize">38sp</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- A full-sentence line under an intro statement. -->
+    <style name="Skor.IntroStatement" parent="Skor.Text">
+        <item name="android:textSize">17sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
     <style name="Skor.IntroDaysLine" parent="Skor.Text">
         <item name="android:textSize">20sp</item>
         <item name="android:textFontWeight">600</item>

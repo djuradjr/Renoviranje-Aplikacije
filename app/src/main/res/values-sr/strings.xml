@@ -594,4 +594,8 @@
     <string name="intro_report_more">Oko %1$s dnevno više nego što si mislio.</string>
     <string name="intro_report_top">Najviše vremena, dnevno</string>
     <string name="intro_report_cta">Dalje</string>
+    <string name="intro_notyou_title">Nije do tebe.</string>
+    <string name="intro_notyou_algorithm">Algoritam je napravljen da te zadrži.</string>
+    <string name="intro_notyou_together">Sada se boriš protiv njega, i nisi sam.</string>
+    <string name="intro_notyou_cta">Idemo</string>
 </resources>

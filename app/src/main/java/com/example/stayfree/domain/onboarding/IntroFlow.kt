@@ -1,7 +1,7 @@
 package com.example.stayfree.domain.onboarding
 
 /** The intro onboarding screens, in the order they can appear. */
-enum class IntroScreen { ATTEMPT, REASON, HOURS, YEAR, USAGE, REPORT, DONE }
+enum class IntroScreen { ATTEMPT, REASON, HOURS, YEAR, USAGE, REPORT, NOT_YOU, DONE }
 
 /** What the device says, as opposed to what the user answered. */
 data class IntroFacts(
@@ -27,9 +27,10 @@ object IntroFlow {
             IntroScreen.YEAR -> when {
                 !facts.usageGranted -> IntroScreen.USAGE
                 facts.hasUsageData -> IntroScreen.REPORT
-                else -> IntroScreen.DONE
+                else -> IntroScreen.NOT_YOU
             }
-            IntroScreen.USAGE -> if (facts.usageGranted && facts.hasUsageData) IntroScreen.REPORT else IntroScreen.DONE
-            IntroScreen.REPORT, IntroScreen.DONE -> IntroScreen.DONE
+            IntroScreen.USAGE -> if (facts.usageGranted && facts.hasUsageData) IntroScreen.REPORT else IntroScreen.NOT_YOU
+            IntroScreen.REPORT -> IntroScreen.NOT_YOU
+            IntroScreen.NOT_YOU, IntroScreen.DONE -> IntroScreen.DONE
         }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The teal glow that breathes behind the brain on "Nije do tebe". -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:centerColor="#403FBFA3"
+        android:endColor="#003FBFA3"
+        android:gradientRadius="170dp"
+        android:startColor="#993FBFA3"
+        android:type="radial" />
+</shape>

@@ -631,4 +631,8 @@
     <string name="intro_report_more">About %1$s more a day than you thought.</string>
     <string name="intro_report_top">Most of your time, per day</string>
     <string name="intro_report_cta">Continue</string>
+    <string name="intro_notyou_title">It\'s not you.</string>
+    <string name="intro_notyou_algorithm">The algorithm is built to keep you there.</string>
+    <string name="intro_notyou_together">Now you\'re fighting back, and you\'re not alone.</string>
+    <string name="intro_notyou_cta">Let\'s go</string>
 </resources>

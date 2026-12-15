@@ -35,15 +35,27 @@ class IntroFlowTest {
     fun `your year asks for usage access only when it is missing`() {
         assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, no, noAccess))
         assertEquals(IntroScreen.REPORT, IntroFlow.next(IntroScreen.YEAR, no, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, no, accessNoData))
+        assertEquals(IntroScreen.NOT_YOU, IntroFlow.next(IntroScreen.YEAR, no, accessNoData))
     }
 
     @Test
     fun `the real number shows only with access and data`() {
         assertEquals(IntroScreen.REPORT, IntroFlow.next(IntroScreen.USAGE, yes, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes, accessNoData))
+        assertEquals(IntroScreen.NOT_YOU, IntroFlow.next(IntroScreen.USAGE, yes, accessNoData))
         // Skipped or refused: carry on with the guess.
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes, noAccess))
+        assertEquals(IntroScreen.NOT_YOU, IntroFlow.next(IntroScreen.USAGE, yes, noAccess))
+    }
+
+    @Test
+    fun `every path passes it's not you`() {
+        assertEquals(IntroScreen.NOT_YOU, IntroFlow.next(IntroScreen.REPORT, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.NOT_YOU, yes, accessWithData))
+        for (answers in listOf(yes, no)) for (facts in listOf(noAccess, accessNoData, accessWithData)) {
+            val path = generateSequence(IntroScreen.ATTEMPT) { s ->
+                if (s == IntroScreen.DONE) null else IntroFlow.next(s, answers, facts)
+            }.toList()
+            check(IntroScreen.NOT_YOU in path) { "no NOT_YOU for $answers $facts" }
+        }
     }
 
     @Test
