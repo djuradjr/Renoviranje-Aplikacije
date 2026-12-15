@@ -1,7 +1,6 @@
 package com.example.stayfree.ui.onboarding.intro
 
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -63,18 +62,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
                 replace(R.id.intro_container, IntroAttemptFragment())
             }
         }
-        // Debuggable (debug) builds only: release ignores the extra.
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            intent.getIntExtra(EXTRA_DEMO_WEEK, 0).takeIf { it > 0 }?.let(viewModel::useDemoWeek)
-        }
-    }
-
-    companion object {
-        /**
-         * Debug builds only: minutes a day for a made-up usage week, e.g.
-         * `adb shell am start -n …/…IntroOnboardingActivity --ei demo_week_minutes 292`.
-         */
-        const val EXTRA_DEMO_WEEK = "demo_week_minutes"
+        DebugDemoWeek.from(intent)?.let(viewModel::useDemoWeek)
     }
 
     private var advancing: Job? = null

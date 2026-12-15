@@ -57,6 +57,7 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
             val bound = binding ?: return@launch
             bound.content.alpha = 1f
             render(bound, report, animate = !played)
+            fitGrid(bound)
             played = true
         }
     }
@@ -95,7 +96,7 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
             b.meterGuess.show(guessMin / scale)
             b.meterReal.show(realMin / scale)
             b.grid.show(realDays)
-            b.tvDays.text = IntroText.daysLine(ctx, realDays)
+            b.tvDays.text = IntroText.daysLine(ctx, realDays, numberSp = DAYS_SP)
             apps.forEach { (meter, fraction) -> meter.show(fraction) }
             return
         }
@@ -106,9 +107,9 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
 
         // The year starts from the guess, then grows (or shrinks) to the real days.
         b.grid.show(guessDays)
-        b.tvDays.text = IntroText.daysLine(ctx, guessDays, finalDays = realDays)
+        b.tvDays.text = IntroText.daysLine(ctx, guessDays, finalDays = realDays, numberSp = DAYS_SP)
         b.grid.animateTo(realDays, durationMs = 1400, startDelayMs = 1700) { count ->
-            binding?.let { it.tvDays.text = IntroText.daysLine(it.root.context, count, finalDays = realDays) }
+            binding?.let { it.tvDays.text = IntroText.daysLine(it.root.context, count, finalDays = realDays, numberSp = DAYS_SP) }
         }
 
         rise(b.cardApps, 2600)
@@ -135,6 +136,26 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
             }
         }
 
+    /**
+     * On a short screen the year grid gives up height first, so the top apps still fit
+     * above the button without scrolling; below [MIN_GRID_DP] the page scrolls instead.
+     */
+    private fun fitGrid(b: FragmentIntroReportBinding) {
+        b.content.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(
+                v: View, l: Int, t: Int, r: Int, bottom: Int, ol: Int, ot: Int, or: Int, ob: Int
+            ) {
+                v.removeOnLayoutChangeListener(this)
+                val overflow = b.content.height - b.scroll.height
+                if (overflow <= 0) return
+                val min = (MIN_GRID_DP * resources.displayMetrics.density).toInt()
+                val lp = b.grid.layoutParams
+                lp.height = (b.grid.height - overflow).coerceAtLeast(min)
+                b.grid.layoutParams = lp
+            }
+        })
+    }
+
     private fun rise(v: View, delayMs: Long) {
         v.alpha = 0f
         v.translationY = 10 * resources.displayMetrics.density
@@ -149,5 +170,7 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
 
     private companion object {
         const val TOP_APPS = 3
+        const val DAYS_SP = 40
+        const val MIN_GRID_DP = 64
     }
 }
