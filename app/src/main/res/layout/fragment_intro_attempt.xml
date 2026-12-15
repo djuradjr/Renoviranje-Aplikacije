@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Up to 340dp; shrinks first on short screens so the question always fits. -->
+    <!-- Up to 390dp (phone ≈190×378dp); shrinks first on short screens so the question always fits. -->
     <com.example.stayfree.ui.onboarding.intro.ShortsPhoneView
         android:id="@+id/phone"
         android:layout_width="0dp"
@@ -15,7 +15,7 @@
         android:importantForAccessibility="no"
         app:layout_constraintBottom_toTopOf="@id/tv_title"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_max="340dp"
+        app:layout_constraintHeight_max="390dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0"
@@ -38,7 +38,7 @@
 
     <TextView
         android:id="@+id/tv_subtitle"
-        style="@style/Skor.IntroSubtitle"
+        style="@style/Skor.IntroHeroSubtitle"
         android:layout_width="0dp"
         android:layout_marginStart="@dimen/intro_margin"
         android:layout_marginTop="10dp"
@@ -94,7 +94,7 @@
         android:focusable="true"
         android:hapticFeedbackEnabled="false"
         android:stateListAnimator="@animator/intro_answer_press"
-        android:layout_marginBottom="34dp"
+        android:layout_marginBottom="42dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">

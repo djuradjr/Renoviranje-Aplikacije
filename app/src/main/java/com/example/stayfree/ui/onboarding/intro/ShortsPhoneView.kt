@@ -87,8 +87,9 @@ class ShortsPhoneView @JvmOverloads constructor(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        // The phone keeps its 166×330 proportions and shrinks only on short screens.
-        val scale = min(1f, (h - 10 * dp) / (PHONE_H_DP * dp)).coerceAtLeast(0.3f)
+        // The phone keeps its 166×330 proportions, drawn 15% larger; it shrinks only on short screens.
+        val scale = min(MAX_SCALE, (h - 10 * dp) / (PHONE_H_DP * dp)).coerceAtLeast(0.3f)
+        labelPaint.textSize = 10 * resources.displayMetrics.scaledDensity * scale
         val pw = PHONE_W_DP * dp * scale
         val ph = PHONE_H_DP * dp * scale
         val left = (w - pw) / 2f
@@ -301,7 +302,9 @@ class ShortsPhoneView @JvmOverloads constructor(
     private fun teal(alpha: Float) = Color.argb((alpha * 255).roundToInt(), 0x3F, 0xBF, 0xA3)
 
     private companion object {
-        const val DESIGN_HEIGHT_DP = 340f
+        const val DESIGN_HEIGHT_DP = 390f
+        /** The phone is drawn 15% larger than its 166×330 design (≈190×378dp). */
+        const val MAX_SCALE = 1.15f
         const val PHONE_W_DP = 166f
         const val PHONE_H_DP = 330f
         const val RADIUS_DP = 30f

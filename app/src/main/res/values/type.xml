@@ -413,7 +413,12 @@
 
     <!-- Intro screen 1: the question under the phone, centred. -->
     <style name="Skor.IntroHero" parent="Skor.IntroTitle">
-        <item name="android:textSize">28sp</item>
+        <item name="android:textSize">32sp</item>
+    </style>
+
+    <!-- The line under the screen 1 question (the shared intro subtitle is 15sp). -->
+    <style name="Skor.IntroHeroSubtitle" parent="Skor.IntroSubtitle">
+        <item name="android:textSize">16sp</item>
     </style>
 
     <!-- Intro screen 1 "Da" / "Ne" buttons. -->
