@@ -656,4 +656,33 @@
     <string name="intro_demo_no_explore" translatable="false">Explore</string>
     <string name="intro_demo_no_ads">Ads</string>
     <string name="intro_demo_cta">Great, continue</string>
+    <string name="intro_paywall_pill" translatable="false">PREMIUM</string>
+    <string name="intro_paywall_goal_sleep">More sleep starts tonight.</string>
+    <string name="intro_paywall_goal_focus">Better focus starts today.</string>
+    <string name="intro_paywall_goal_people">More time with people starts today.</string>
+    <string name="intro_paywall_goal_calm">A calmer mind starts today.</string>
+    <string name="intro_paywall_goal_training">Time for training or a hobby starts today.</string>
+    <string name="intro_paywall_goal_none">Take your time back.</string>
+    <string name="intro_paywall_number_label">Your number</string>
+    <string name="intro_paywall_number">%1$s a day · %2$s</string>
+    <string name="intro_paywall_why_label">Why it didn\'t work before</string>
+    <string name="intro_paywall_first_label">Your first try</string>
+    <string name="intro_paywall_quote">“%1$s”</string>
+    <string name="intro_paywall_why_deleted">You don\'t have to delete anything. Clean Instagram and Facebook: messages stay, Reels are gone.</string>
+    <string name="intro_paywall_why_limit">There\'s no limit here to switch off. In the clean Instagram, Reels simply don\'t exist.</string>
+    <string name="intro_paywall_why_habit">Your hand can still open Instagram, but there are no Reels there anymore.</string>
+    <string name="intro_paywall_why_relapse">You don\'t have to hold out without Instagram. You keep the good part, so there\'s nothing to snap back to.</string>
+    <string name="intro_paywall_why_first">The first time is easier when the algorithm can\'t even start.</string>
+    <string name="intro_paywall_plan_monthly">Monthly</string>
+    <string name="intro_paywall_plan_yearly">Yearly</string>
+    <string name="intro_paywall_badge_best">BEST VALUE</string>
+    <string name="intro_paywall_every_year">a year</string>
+    <string name="intro_paywall_price_line">%1$s %2$s</string>
+    <string name="intro_paywall_price_save">%1$s %2$s\n%3$s a month · save %4$d%%</string>
+    <plurals name="intro_paywall_cta_trial">
+        <item quantity="one">Try %d day free</item>
+        <item quantity="other">Try %d days free</item>
+    </plurals>
+    <string name="intro_paywall_terms_trial">After the trial %1$s %2$s. Cancel anytime in Google Play.</string>
+    <string name="intro_paywall_free">Continue for free</string>
 </resources>

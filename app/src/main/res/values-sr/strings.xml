@@ -616,4 +616,33 @@
     <string name="intro_demo_none">Nema:</string>
     <string name="intro_demo_no_ads">Reklame</string>
     <string name="intro_demo_cta">Super, dalje</string>
+    <string name="intro_paywall_goal_sleep">Više sna počinje večeras.</string>
+    <string name="intro_paywall_goal_focus">Bolji fokus počinje danas.</string>
+    <string name="intro_paywall_goal_people">Više vremena sa ljudima počinje danas.</string>
+    <string name="intro_paywall_goal_calm">Mirnija glava počinje danas.</string>
+    <string name="intro_paywall_goal_training">Vreme za trening ili hobi počinje danas.</string>
+    <string name="intro_paywall_goal_none">Vrati svoje vreme.</string>
+    <string name="intro_paywall_number_label">Tvoja brojka</string>
+    <string name="intro_paywall_number">%1$s dnevno · %2$s</string>
+    <string name="intro_paywall_why_label">Zašto ranije nije uspelo</string>
+    <string name="intro_paywall_first_label">Prvi pokušaj</string>
+    <string name="intro_paywall_quote">„%1$s“</string>
+    <string name="intro_paywall_why_deleted">Ne moraš ništa da brišeš. Čisti Instagram i Facebook: poruke ostaju, Reels nestaje.</string>
+    <string name="intro_paywall_why_limit">Ovde nema limita koji se gasi. U čistom Instagramu Reels jednostavno ne postoji.</string>
+    <string name="intro_paywall_why_habit">Ruka može da otvori Instagram, ali tamo više nema Reels-a.</string>
+    <string name="intro_paywall_why_relapse">Ne moraš da izdržiš bez Instagrama. Zadržiš ono dobro, pa nema od čega da pukneš.</string>
+    <string name="intro_paywall_why_first">Prvi put je lakše kad algoritam ne može ni da počne.</string>
+    <string name="intro_paywall_plan_monthly">Mesečno</string>
+    <string name="intro_paywall_plan_yearly">Godišnje</string>
+    <string name="intro_paywall_badge_best">NAJBOLJA VREDNOST</string>
+    <string name="intro_paywall_every_year">godišnje</string>
+    <string name="intro_paywall_price_line">%1$s %2$s</string>
+    <string name="intro_paywall_price_save">%1$s %2$s\n%3$s mesečno · uštedi %4$d%%</string>
+    <plurals name="intro_paywall_cta_trial">
+        <item quantity="one">Probaj %d dan besplatno</item>
+        <item quantity="few">Probaj %d dana besplatno</item>
+        <item quantity="other">Probaj %d dana besplatno</item>
+    </plurals>
+    <string name="intro_paywall_terms_trial">Posle probe %1$s %2$s. Otkaži bilo kad u Google Play.</string>
+    <string name="intro_paywall_free">Nastavi besplatno</string>
 </resources>

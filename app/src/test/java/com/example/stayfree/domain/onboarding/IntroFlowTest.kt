@@ -61,7 +61,14 @@ class IntroFlowTest {
     fun `the goal comes after it's not you and leads to the clean-feed demo`() {
         assertEquals(IntroScreen.GOAL, IntroFlow.next(IntroScreen.NOT_YOU, yes, accessWithData))
         assertEquals(IntroScreen.CLEAN_DEMO, IntroFlow.next(IntroScreen.GOAL, yes, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.CLEAN_DEMO, yes, accessWithData))
+        assertEquals(IntroScreen.PAYWALL, IntroFlow.next(IntroScreen.CLEAN_DEMO, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.PAYWALL, yes, accessWithData))
+    }
+
+    @Test
+    fun `premium skips the paywall`() {
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, IntroFacts(premium = true)))
+        assertEquals(IntroScreen.PAYWALL, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, IntroFacts(premium = false)))
     }
 
     @Test

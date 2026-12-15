@@ -16,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -73,6 +74,9 @@ class IntroOnboardingViewModel @Inject constructor(
     suspend fun weekReport(): UsageHistory.Report = reportLock.withLock {
         report ?: usageHistory.lastWeek().also { if (it.hasData) report = it }
     }
+
+    /** Premium is already on (bought earlier, or restored): the paywall is skipped. */
+    suspend fun premiumActive(): Boolean = prefs.premiumActive.first()
 
     /** Debug builds only: replaces the real week (see DebugDemoWeek). */
     fun useDemoWeek(week: UsageHistory.Report) {

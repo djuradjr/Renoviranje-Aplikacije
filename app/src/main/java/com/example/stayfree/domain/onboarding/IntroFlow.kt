@@ -1,13 +1,15 @@
 package com.example.stayfree.domain.onboarding
 
 /** The intro onboarding screens, in the order they can appear. */
-enum class IntroScreen { ATTEMPT, REASON, HOURS, YEAR, USAGE, REPORT, NOT_YOU, GOAL, CLEAN_DEMO, DONE }
+enum class IntroScreen { ATTEMPT, REASON, HOURS, YEAR, USAGE, REPORT, NOT_YOU, GOAL, CLEAN_DEMO, PAYWALL, DONE }
 
 /** What the device says, as opposed to what the user answered. */
 data class IntroFacts(
     val usageGranted: Boolean = false,
     /** Usage access granted and the last week actually has usage in it. */
-    val hasUsageData: Boolean = false
+    val hasUsageData: Boolean = false,
+    /** Premium already active: the paywall is skipped. */
+    val premium: Boolean = false
 )
 
 /**
@@ -33,6 +35,7 @@ object IntroFlow {
             IntroScreen.REPORT -> IntroScreen.NOT_YOU
             IntroScreen.NOT_YOU -> IntroScreen.GOAL
             IntroScreen.GOAL -> IntroScreen.CLEAN_DEMO
-            IntroScreen.CLEAN_DEMO, IntroScreen.DONE -> IntroScreen.DONE
+            IntroScreen.CLEAN_DEMO -> if (facts.premium) IntroScreen.DONE else IntroScreen.PAYWALL
+            IntroScreen.PAYWALL, IntroScreen.DONE -> IntroScreen.DONE
         }
 }

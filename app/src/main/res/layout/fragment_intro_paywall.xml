@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intro screen 9, the paywall: the user's goal, number and reason, then the plans.
+     "Continue for free" is always there. Prices come from Play only. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp">
+
+        <include
+            android:id="@+id/header"
+            layout="@layout/view_back_header"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp" />
+
+        <TextView
+            android:id="@+id/btn_restore"
+            style="@style/Skor.IntroLink"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/paywall_restore"
+            android:textSize="14sp" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/tv_pill"
+                style="@style/Skor.Label"
+                android:background="@drawable/bg_intro_pill"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="5dp"
+                android:text="@string/intro_paywall_pill"
+                android:textColor="@color/skor_focus" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                style="@style/Skor.IntroTitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:accessibilityHeading="true" />
+
+            <com.example.stayfree.ui.common.GlassCardView
+                android:id="@+id/card_number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        style="@style/Skor.Label"
+                        android:text="@string/intro_paywall_number_label" />
+
+                    <TextView
+                        android:id="@+id/tv_number"
+                        style="@style/Skor.IntroAnswer"
+                        android:layout_marginTop="6dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="17sp" />
+                </LinearLayout>
+            </com.example.stayfree.ui.common.GlassCardView>
+
+            <com.example.stayfree.ui.common.GlassCardView
+                android:id="@+id/card_why"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tv_why_label"
+                        style="@style/Skor.Label" />
+
+                    <TextView
+                        android:id="@+id/tv_quote"
+                        style="@style/Skor.IntroSubtitle"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="6dp" />
+
+                    <TextView
+                        android:id="@+id/tv_why_answer"
+                        style="@style/Skor.IntroAnswer"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/skor_focus" />
+                </LinearLayout>
+            </com.example.stayfree.ui.common.GlassCardView>
+
+            <LinearLayout
+                android:id="@+id/plans"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="18dp"
+                android:indeterminateTint="@color/skor_focus" />
+
+            <LinearLayout
+                android:id="@+id/group_unavailable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Skor.IntroSubtitle"
+                    android:layout_width="match_parent"
+                    android:gravity="center"
+                    android:text="@string/paywall_unavailable" />
+
+                <TextView
+                    android:id="@+id/btn_retry"
+                    style="@style/Skor.IntroLink"
+                    android:layout_width="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/paywall_retry"
+                    android:textColor="@color/skor_focus" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_pending"
+                style="@style/Skor.IntroSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="@string/paywall_pending"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_subscribe"
+        style="@style/Skor.IntroCta"
+        android:layout_marginTop="10dp" />
+
+    <TextView
+        android:id="@+id/tv_terms"
+        style="@style/Skor.IntroSubtitle"
+        android:layout_width="match_parent"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
+        android:textSize="12.5sp" />
+
+    <TextView
+        android:id="@+id/btn_free"
+        style="@style/Skor.IntroLink"
+        android:layout_width="match_parent"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:text="@string/intro_paywall_free" />
+
+</LinearLayout>

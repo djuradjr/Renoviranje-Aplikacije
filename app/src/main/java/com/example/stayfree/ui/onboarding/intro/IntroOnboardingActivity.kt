@@ -76,7 +76,11 @@ class IntroOnboardingActivity : AppCompatActivity() {
         advancing = lifecycleScope.launch {
             val granted = PermissionUtils.hasUsageStatsPermission(this@IntroOnboardingActivity)
             val needsWeek = granted && (from == IntroScreen.YEAR || from == IntroScreen.USAGE)
-            val facts = IntroFacts(granted, needsWeek && viewModel.weekReport().hasData)
+            val facts = IntroFacts(
+                usageGranted = granted,
+                hasUsageData = needsWeek && viewModel.weekReport().hasData,
+                premium = from == IntroScreen.CLEAN_DEMO && viewModel.premiumActive()
+            )
             // The user may have gone back, or left, while the week was read.
             if (isCurrent(from)) show(IntroFlow.next(from, viewModel.answers.value, facts), from)
         }
@@ -97,6 +101,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
             IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), fullPage = false)
             IntroScreen.GOAL -> push(IntroGoalFragment(), fullPage = false)
             IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), fullPage = false)
+            IntroScreen.PAYWALL -> push(IntroPaywallFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -142,6 +147,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroNotYouFragment -> IntroScreen.NOT_YOU
         is IntroGoalFragment -> IntroScreen.GOAL
         is IntroCleanDemoFragment -> IntroScreen.CLEAN_DEMO
+        is IntroPaywallFragment -> IntroScreen.PAYWALL
         else -> null
     }
 }

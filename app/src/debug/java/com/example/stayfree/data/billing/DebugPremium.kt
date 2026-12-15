@@ -25,8 +25,7 @@ internal object DebugPremium {
         if (!File(context.filesDir, FAKE_PLANS).isFile) null
         else listOf(
             fakePlan(1, 3_990_000),
-            fakePlan(3, 9_990_000),
-            fakePlan(6, 16_990_000)
+            fakePlan(12, 24_990_000)
         )
 
     // Formatted like Play does, in the device locale.
