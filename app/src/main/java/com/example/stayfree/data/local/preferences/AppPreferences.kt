@@ -9,6 +9,7 @@ import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
 import com.example.stayfree.domain.cleanfeed.ScrollSession
 import com.example.stayfree.domain.onboarding.IntroAnswers
+import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.score.AppCategory
@@ -119,6 +120,7 @@ class AppPreferences @Inject constructor(
         val INTRO_TRIED_BEFORE = booleanPreferencesKey("intro_tried_before")
         val INTRO_QUIT_REASON = stringPreferencesKey("intro_quit_reason")
         val INTRO_PHONE_HOURS = stringPreferencesKey("intro_phone_hours")
+        val INTRO_GOAL = stringPreferencesKey("intro_goal")
 
         /** A reason is only kept alongside "yes, I tried": a stray one reads as null. */
         fun readIntroAnswers(prefs: Preferences): IntroAnswers {
@@ -126,7 +128,8 @@ class AppPreferences @Inject constructor(
             return IntroAnswers(
                 triedBefore = tried,
                 reason = if (tried == true) QuitReason.fromKey(prefs[INTRO_QUIT_REASON]) else null,
-                phoneHours = PhoneHoursEstimate.fromKey(prefs[INTRO_PHONE_HOURS])
+                phoneHours = PhoneHoursEstimate.fromKey(prefs[INTRO_PHONE_HOURS]),
+                goal = IntroGoal.fromKey(prefs[INTRO_GOAL])
             )
         }
 
@@ -139,6 +142,10 @@ class AppPreferences @Inject constructor(
 
         fun writeIntroPhoneHours(prefs: MutablePreferences, hours: PhoneHoursEstimate) {
             prefs[INTRO_PHONE_HOURS] = hours.key
+        }
+
+        fun writeIntroGoal(prefs: MutablePreferences, goal: IntroGoal) {
+            prefs[INTRO_GOAL] = goal.key
         }
     }
 
@@ -309,6 +316,10 @@ class AppPreferences @Inject constructor(
 
     suspend fun setIntroPhoneHours(hours: PhoneHoursEstimate) {
         dataStore.edit { writeIntroPhoneHours(it, hours) }
+    }
+
+    suspend fun setIntroGoal(goal: IntroGoal) {
+        dataStore.edit { writeIntroGoal(it, goal) }
     }
 
     suspend fun setNotificationsMaster(enabled: Boolean) {

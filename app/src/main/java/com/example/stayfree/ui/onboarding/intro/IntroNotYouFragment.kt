@@ -49,6 +49,9 @@ class IntroNotYouFragment : Fragment(R.layout.fragment_intro_not_you) {
             enter(b.tvLineAlgorithm, 950)
             enter(b.tvLineTogether, 1550)
             enter(b.btnContinue, 2150)
+            IntroSkip.onFirstTap(b.root) {
+                IntroSkip.settle(b.stage, b.tvTitle, b.tvLineAlgorithm, b.tvLineTogether, b.btnContinue)
+            }
         }
         float(b)
         breathe(b)

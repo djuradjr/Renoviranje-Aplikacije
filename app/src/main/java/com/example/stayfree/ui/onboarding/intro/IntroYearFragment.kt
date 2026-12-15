@@ -58,6 +58,12 @@ class IntroYearFragment : Fragment(R.layout.fragment_intro_year) {
         } else {
             played = true
             play(b, hours, days)
+            IntroSkip.onFirstTap(b.root) {
+                hoursAnimator?.end()
+                b.grid.show(days)
+                b.tvDays.text = IntroText.daysLine(b.root.context, days)
+                IntroSkip.settle(b.tvDays, b.tvEvery, b.btnContinue)
+            }
         }
     }
 

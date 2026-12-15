@@ -635,4 +635,11 @@
     <string name="intro_notyou_algorithm">The algorithm is built to keep you there.</string>
     <string name="intro_notyou_together">Now you\'re fighting back, and you\'re not alone.</string>
     <string name="intro_notyou_cta">Let\'s go</string>
+    <string name="intro_goal_title">What do you want to gain when you leave shorts behind?</string>
+    <string name="intro_goal_subtitle">Pick one. We\'ll remind you of it.</string>
+    <string name="intro_goal_sleep">More sleep</string>
+    <string name="intro_goal_focus">Better focus at school or work</string>
+    <string name="intro_goal_people">More time with people</string>
+    <string name="intro_goal_calm">A calmer mind</string>
+    <string name="intro_goal_training">Time for training or a hobby</string>
 </resources>

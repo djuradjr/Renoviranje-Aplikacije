@@ -49,13 +49,18 @@ class IntroFlowTest {
     @Test
     fun `every path passes it's not you`() {
         assertEquals(IntroScreen.NOT_YOU, IntroFlow.next(IntroScreen.REPORT, yes, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.NOT_YOU, yes, accessWithData))
         for (answers in listOf(yes, no)) for (facts in listOf(noAccess, accessNoData, accessWithData)) {
             val path = generateSequence(IntroScreen.ATTEMPT) { s ->
                 if (s == IntroScreen.DONE) null else IntroFlow.next(s, answers, facts)
             }.toList()
             check(IntroScreen.NOT_YOU in path) { "no NOT_YOU for $answers $facts" }
         }
+    }
+
+    @Test
+    fun `the goal comes after it's not you and ends the questions`() {
+        assertEquals(IntroScreen.GOAL, IntroFlow.next(IntroScreen.NOT_YOU, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.GOAL, yes, accessWithData))
     }
 
     @Test

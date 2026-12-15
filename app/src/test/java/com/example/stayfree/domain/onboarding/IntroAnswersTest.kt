@@ -46,6 +46,17 @@ class IntroAnswersTest {
     }
 
     @Test
+    fun `every goal survives storage under its own key`() {
+        IntroGoal.entries.forEach { goal ->
+            val prefs = mutablePreferencesOf()
+            AppPreferences.writeIntroGoal(prefs, goal)
+            assertEquals(goal, AppPreferences.readIntroAnswers(prefs).goal)
+        }
+        assertEquals(IntroGoal.entries.size, IntroGoal.entries.map { it.key }.toSet().size)
+        assertNull(IntroGoal.fromKey("no_such_goal"))
+    }
+
+    @Test
     fun `no clears an earlier reason`() {
         val prefs = mutablePreferencesOf()
         AppPreferences.writeIntroAttempt(prefs, true, QuitReason.LIMIT_OFF_ONE_TAP)

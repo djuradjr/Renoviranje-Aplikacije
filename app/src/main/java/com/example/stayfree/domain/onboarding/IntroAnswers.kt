@@ -12,7 +12,9 @@ data class IntroAnswers(
     val triedBefore: Boolean? = null,
     /** Why it didn't work. Only meaningful when [triedBefore] is true. */
     val reason: QuitReason? = null,
-    val phoneHours: PhoneHoursEstimate? = null
+    val phoneHours: PhoneHoursEstimate? = null,
+    /** What the user wants back from the time; the paywall and the last screen echo it. */
+    val goal: IntroGoal? = null
 ) {
     /** Both intro screens are answered: onboarding can skip straight to the permissions. */
     val isComplete: Boolean
@@ -47,5 +49,18 @@ enum class PhoneHoursEstimate(val key: String, val hours: Double) {
 
     companion object {
         fun fromKey(key: String?): PhoneHoursEstimate? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** What the user wants to gain, in the order the goal screen lists them. */
+enum class IntroGoal(val key: String) {
+    MORE_SLEEP("more_sleep"),
+    BETTER_FOCUS("better_focus"),
+    MORE_PEOPLE("more_people"),
+    CALMER_MIND("calmer_mind"),
+    TRAINING_HOBBY("training_hobby");
+
+    companion object {
+        fun fromKey(key: String?): IntroGoal? = entries.firstOrNull { it.key == key }
     }
 }

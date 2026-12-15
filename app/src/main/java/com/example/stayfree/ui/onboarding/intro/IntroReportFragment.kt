@@ -116,6 +116,15 @@ class IntroReportFragment : Fragment(R.layout.fragment_intro_report) {
         apps.forEachIndexed { i, (meter, fraction) ->
             meter.fillTo(fraction, durationMs = 700, startDelayMs = 2900L + i * 160)
         }
+
+        IntroSkip.onFirstTap(b.root, b.scroll) {
+            b.meterGuess.show(guessMin / scale)
+            b.meterReal.show(realMin / scale)
+            b.grid.show(realDays)
+            b.tvDays.text = IntroText.daysLine(ctx, realDays, numberSp = DAYS_SP)
+            apps.forEach { (meter, fraction) -> meter.show(fraction) }
+            IntroSkip.settle(b.tvVerdict, b.cardApps)
+        }
     }
 
     /** The top three apps, as per-day averages; returns each meter with its fill. */

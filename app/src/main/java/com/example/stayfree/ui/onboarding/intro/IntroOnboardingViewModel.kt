@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.domain.onboarding.IntroAnswers
+import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.onboarding.UsageHistory
@@ -35,7 +36,8 @@ class IntroOnboardingViewModel @Inject constructor(
         IntroAnswers(
             triedBefore = handle[KEY_TRIED],
             reason = QuitReason.fromKey(handle[KEY_REASON]),
-            phoneHours = PhoneHoursEstimate.fromKey(handle[KEY_HOURS])
+            phoneHours = PhoneHoursEstimate.fromKey(handle[KEY_HOURS]),
+            goal = IntroGoal.fromKey(handle[KEY_GOAL])
         )
     )
     val answers: StateFlow<IntroAnswers> = _answers.asStateFlow()
@@ -54,6 +56,11 @@ class IntroOnboardingViewModel @Inject constructor(
     fun answerPhoneHours(hours: PhoneHoursEstimate): Job {
         update(_answers.value.copy(phoneHours = hours))
         return viewModelScope.launch { prefs.setIntroPhoneHours(hours) }
+    }
+
+    fun answerGoal(goal: IntroGoal): Job {
+        update(_answers.value.copy(goal = goal))
+        return viewModelScope.launch { prefs.setIntroGoal(goal) }
     }
 
     private val reportLock = Mutex()
@@ -77,11 +84,13 @@ class IntroOnboardingViewModel @Inject constructor(
         handle[KEY_TRIED] = answers.triedBefore
         handle[KEY_REASON] = answers.reason?.key
         handle[KEY_HOURS] = answers.phoneHours?.key
+        handle[KEY_GOAL] = answers.goal?.key
     }
 
     private companion object {
         const val KEY_TRIED = "intro_tried"
         const val KEY_REASON = "intro_reason"
         const val KEY_HOURS = "intro_hours"
+        const val KEY_GOAL = "intro_goal"
     }
 }

@@ -598,4 +598,11 @@
     <string name="intro_notyou_algorithm">Algoritam je napravljen da te zadrži.</string>
     <string name="intro_notyou_together">Sada se boriš protiv njega, i nisi sam.</string>
     <string name="intro_notyou_cta">Idemo</string>
+    <string name="intro_goal_title">Šta želiš da postigneš kada ostaviš shorts?</string>
+    <string name="intro_goal_subtitle">Izaberi jedno. Podsetićemo te na to.</string>
+    <string name="intro_goal_sleep">Više sna</string>
+    <string name="intro_goal_focus">Bolji fokus u školi ili na poslu</string>
+    <string name="intro_goal_people">Više vremena sa ljudima</string>
+    <string name="intro_goal_calm">Mirnija glava</string>
+    <string name="intro_goal_training">Vreme za trening ili hobi</string>
 </resources>
