@@ -608,4 +608,13 @@
     </plurals>
     <string name="intro_year_every">That\'s one day in every %1$d of your year.</string>
     <string name="intro_year_cta">Let\'s check</string>
+    <string name="intro_usage_card_label">This week</string>
+    <string name="intro_usage_unknown" translatable="false">\? h \? min</string>
+    <string name="intro_usage_title">Let\'s check.</string>
+    <string name="intro_usage_subtitle">You guessed %1$s. Android already records the real time, we just add it up.</string>
+    <string name="intro_usage_point_local">It stays on your phone</string>
+    <string name="intro_usage_point_totals">We see total time, not what you do in an app</string>
+    <string name="intro_usage_cta">Check</string>
+    <string name="intro_usage_cta_granted">Continue</string>
+    <string name="intro_usage_skip">Skip, use my guess</string>
 </resources>

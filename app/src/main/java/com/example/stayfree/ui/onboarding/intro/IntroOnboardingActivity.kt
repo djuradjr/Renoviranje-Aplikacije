@@ -17,6 +17,7 @@ import com.example.stayfree.databinding.ActivityIntroOnboardingBinding
 import com.example.stayfree.domain.onboarding.IntroFlow
 import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.ui.onboarding.OnboardingActivity
+import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -63,10 +64,12 @@ class IntroOnboardingActivity : AppCompatActivity() {
     fun advance(from: IntroScreen) {
         val fm = supportFragmentManager
         if (fm.isStateSaved || isFinishing || screenOf(fm.findFragmentById(R.id.intro_container)) != from) return
-        when (IntroFlow.next(from, viewModel.answers.value)) {
+        val usageGranted = PermissionUtils.hasUsageStatsPermission(this)
+        when (IntroFlow.next(from, viewModel.answers.value, usageGranted)) {
             IntroScreen.REASON -> push(IntroReasonFragment(), fullPage = true)
             IntroScreen.HOURS -> push(IntroHoursFragment(), fullPage = from == IntroScreen.ATTEMPT)
             IntroScreen.YEAR -> push(IntroYearFragment(), fullPage = false)
+            IntroScreen.USAGE -> push(IntroUsageFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -107,6 +110,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroReasonFragment -> IntroScreen.REASON
         is IntroHoursFragment -> IntroScreen.HOURS
         is IntroYearFragment -> IntroScreen.YEAR
+        is IntroUsageFragment -> IntroScreen.USAGE
         else -> null
     }
 }

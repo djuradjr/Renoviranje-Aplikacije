@@ -24,10 +24,10 @@ class IntroFlowTest {
     }
 
     @Test
-    fun `the hours lead to your year, which ends the intro for now`() {
+    fun `the hours lead to your year`() {
         assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, no))
         assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, yes))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, yes))
+        assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, yes))
         assertEquals(IntroScreen.HOURS, IntroFlow.previous(IntroScreen.YEAR, no))
     }
 
@@ -44,12 +44,20 @@ class IntroFlowTest {
     }
 
     @Test
+    fun `your year asks for usage access unless it is already granted`() {
+        assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, no, usageGranted = false))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, no, usageGranted = true))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes))
+        assertEquals(IntroScreen.YEAR, IntroFlow.previous(IntroScreen.USAGE, yes))
+    }
+
+    @Test
     fun `previous undoes next on every path`() {
-        for (answers in listOf(yes, no)) {
+        for (answers in listOf(yes, no)) for (granted in listOf(true, false)) {
             var screen = IntroScreen.ATTEMPT
             while (screen != IntroScreen.DONE) {
-                val next = IntroFlow.next(screen, answers)
-                if (next != IntroScreen.DONE) assertEquals(screen, IntroFlow.previous(next, answers))
+                val next = IntroFlow.next(screen, answers, granted)
+                assertEquals(screen, IntroFlow.previous(next, answers, granted))
                 screen = next
             }
         }
