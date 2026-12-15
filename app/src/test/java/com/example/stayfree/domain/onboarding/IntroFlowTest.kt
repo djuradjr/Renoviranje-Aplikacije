@@ -62,13 +62,22 @@ class IntroFlowTest {
         assertEquals(IntroScreen.GOAL, IntroFlow.next(IntroScreen.NOT_YOU, yes, accessWithData))
         assertEquals(IntroScreen.CLEAN_DEMO, IntroFlow.next(IntroScreen.GOAL, yes, accessWithData))
         assertEquals(IntroScreen.PAYWALL, IntroFlow.next(IntroScreen.CLEAN_DEMO, yes, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.PAYWALL, yes, accessWithData))
+        assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.PAYWALL, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.ACCESSIBILITY, yes, accessWithData))
     }
 
     @Test
     fun `premium skips the paywall`() {
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, IntroFacts(premium = true)))
+        assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, IntroFacts(premium = true)))
         assertEquals(IntroScreen.PAYWALL, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, IntroFacts(premium = false)))
+    }
+
+    @Test
+    fun `accessibility already on skips its screen`() {
+        val on = IntroFacts(accessibilityOn = true)
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.PAYWALL, no, on))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, on.copy(premium = true)))
+        assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.PAYWALL, no, IntroFacts()))
     }
 
     @Test

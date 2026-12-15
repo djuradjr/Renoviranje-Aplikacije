@@ -79,7 +79,8 @@ class IntroOnboardingActivity : AppCompatActivity() {
             val facts = IntroFacts(
                 usageGranted = granted,
                 hasUsageData = needsWeek && viewModel.weekReport().hasData,
-                premium = from == IntroScreen.CLEAN_DEMO && viewModel.premiumActive()
+                premium = from == IntroScreen.CLEAN_DEMO && viewModel.premiumActive(),
+                accessibilityOn = PermissionUtils.hasAccessibilityServiceEnabled(this@IntroOnboardingActivity)
             )
             // The user may have gone back, or left, while the week was read.
             if (isCurrent(from)) show(IntroFlow.next(from, viewModel.answers.value, facts), from)
@@ -102,6 +103,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
             IntroScreen.GOAL -> push(IntroGoalFragment(), fullPage = false)
             IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), fullPage = false)
             IntroScreen.PAYWALL -> push(IntroPaywallFragment(), fullPage = false)
+            IntroScreen.ACCESSIBILITY -> push(IntroAccessibilityFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -148,6 +150,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroGoalFragment -> IntroScreen.GOAL
         is IntroCleanDemoFragment -> IntroScreen.CLEAN_DEMO
         is IntroPaywallFragment -> IntroScreen.PAYWALL
+        is IntroAccessibilityFragment -> IntroScreen.ACCESSIBILITY
         else -> null
     }
 }

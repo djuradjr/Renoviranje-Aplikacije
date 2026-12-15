@@ -1,5 +1,6 @@
 package com.example.stayfree.domain.onboarding
 
+import com.example.stayfree.data.billing.PremiumPlan
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -31,4 +32,20 @@ class IntroPitchTest {
         assertEquals(300, IntroPitch.minutesPerDay(answers, measuredMinutes = null))
         assertEquals(300, IntroPitch.minutesPerDay(answers, measuredMinutes = 0))
     }
+
+    @Test
+    fun `a plan with a trial offers the trial`() {
+        assertEquals(PaywallCta.Trial(7), PaywallCta.of(plan(trialDays = 7)))
+        assertEquals(PaywallCta.Trial(3), PaywallCta.of(plan(trialDays = 3)))
+    }
+
+    @Test
+    fun `a plan without a trial offers a plain subscription`() {
+        assertEquals(PaywallCta.Subscribe, PaywallCta.of(plan(trialDays = 0)))
+    }
+
+    private fun plan(trialDays: Int) = PremiumPlan(
+        months = 12, price = "24,99 €", priceMicros = 24_990_000, currencyCode = "EUR",
+        trialDays = trialDays, offerToken = "t"
+    )
 }

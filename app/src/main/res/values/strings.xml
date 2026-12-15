@@ -684,5 +684,29 @@
         <item quantity="other">Try %d days free</item>
     </plurals>
     <string name="intro_paywall_terms_trial">After the trial %1$s %2$s. Cancel anytime in Google Play.</string>
+    <string name="intro_paywall_terms">%1$s %2$s. Cancel anytime in Google Play.</string>
     <string name="intro_paywall_free">Continue for free</string>
+    <string name="intro_a11y_title">Just one step from your goal.</string>
+    <plurals name="intro_a11y_days">
+        <item quantity="one">day a year back</item>
+        <item quantity="other">days a year back</item>
+    </plurals>
+    <string name="intro_a11y_for_sleep">for more sleep</string>
+    <string name="intro_a11y_for_focus">for better focus</string>
+    <string name="intro_a11y_for_people">for more time with people</string>
+    <string name="intro_a11y_for_calm">for a calmer mind</string>
+    <string name="intro_a11y_for_training">for training or a hobby</string>
+    <string name="intro_a11y_sees">What the app sees</string>
+    <string name="intro_a11y_sees_app">Which app is open</string>
+    <string name="intro_a11y_sees_reels">Whether Reels or Shorts are on screen</string>
+    <string name="intro_a11y_sees_url">A site\'s address, only if you block sites</string>
+    <string name="intro_a11y_not_sees">What it doesn\'t see</string>
+    <string name="intro_a11y_not_messages">We don\'t read your messages</string>
+    <string name="intro_a11y_not_send">None of it is sent anywhere, it stays on your phone</string>
+    <string name="intro_a11y_not_passwords">We don\'t read passwords or photos</string>
+    <string name="intro_a11y_free">Free too: with this permission, strict mode keeps social apps closed.</string>
+    <string name="intro_a11y_path">Next screen: Accessibility → Downloaded apps → Block Doomscroll → On.</string>
+    <string name="intro_a11y_not_yet">Not on yet? Here\'s exactly where:</string>
+    <string name="intro_a11y_cta">Turn on accessibility</string>
+    <string name="intro_a11y_later">Later</string>
 </resources>

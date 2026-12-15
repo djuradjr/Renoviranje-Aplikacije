@@ -24,6 +24,7 @@ import com.example.stayfree.databinding.ItemIntroPlanBinding
 import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.IntroPitch
 import com.example.stayfree.domain.onboarding.IntroScreen
+import com.example.stayfree.domain.onboarding.PaywallCta
 import com.example.stayfree.domain.onboarding.PhoneYear
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.onboarding.WhyAnswer
@@ -206,12 +207,15 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         }
 
         val plan = plans.getOrNull(selected) ?: return
-        if (plan.trialDays > 0) {
-            b.btnSubscribe.text = resources.getQuantityString(R.plurals.intro_paywall_cta_trial, plan.trialDays, plan.trialDays)
-            b.tvTerms.text = getString(R.string.intro_paywall_terms_trial, plan.price, period(plan))
-        } else {
-            b.btnSubscribe.setText(R.string.paywall_cta_subscribe)
-            b.tvTerms.text = getString(R.string.paywall_terms, plan.price, period(plan))
+        when (val cta = PaywallCta.of(plan)) {
+            is PaywallCta.Trial -> {
+                b.btnSubscribe.text = resources.getQuantityString(R.plurals.intro_paywall_cta_trial, cta.days, cta.days)
+                b.tvTerms.text = getString(R.string.intro_paywall_terms_trial, plan.price, period(plan))
+            }
+            PaywallCta.Subscribe -> {
+                b.btnSubscribe.setText(R.string.paywall_cta_subscribe)
+                b.tvTerms.text = getString(R.string.intro_paywall_terms, plan.price, period(plan))
+            }
         }
     }
 

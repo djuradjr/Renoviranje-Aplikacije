@@ -644,5 +644,30 @@
         <item quantity="other">Probaj %d dana besplatno</item>
     </plurals>
     <string name="intro_paywall_terms_trial">Posle probe %1$s %2$s. Otkaži bilo kad u Google Play.</string>
+    <string name="intro_paywall_terms">%1$s %2$s. Otkaži bilo kad u Google Play.</string>
     <string name="intro_paywall_free">Nastavi besplatno</string>
+    <string name="intro_a11y_title">Još samo korak do tvog cilja.</string>
+    <plurals name="intro_a11y_days">
+        <item quantity="one">dan godišnje nazad</item>
+        <item quantity="few">dana godišnje nazad</item>
+        <item quantity="other">dana godišnje nazad</item>
+    </plurals>
+    <string name="intro_a11y_for_sleep">za više sna</string>
+    <string name="intro_a11y_for_focus">za bolji fokus</string>
+    <string name="intro_a11y_for_people">za više vremena sa ljudima</string>
+    <string name="intro_a11y_for_calm">za mirniju glavu</string>
+    <string name="intro_a11y_for_training">za trening ili hobi</string>
+    <string name="intro_a11y_sees">Šta aplikacija vidi</string>
+    <string name="intro_a11y_sees_app">Koja aplikacija je otvorena</string>
+    <string name="intro_a11y_sees_reels">Da li je na ekranu Reels ili Shorts</string>
+    <string name="intro_a11y_sees_url">Adresu sajta, samo ako blokiraš sajtove</string>
+    <string name="intro_a11y_not_sees">Šta ne vidi</string>
+    <string name="intro_a11y_not_messages">Ne čitamo poruke</string>
+    <string name="intro_a11y_not_send">Ništa od toga ne šaljemo, sve ostaje na telefonu</string>
+    <string name="intro_a11y_not_passwords">Ne čitamo lozinke ni slike</string>
+    <string name="intro_a11y_free">I besplatno: uz ovu dozvolu strogi režim drži društvene mreže zatvorenim.</string>
+    <string name="intro_a11y_path">Sledeći ekran: Pristupačnost → Preuzete aplikacije → Block Doomscroll → Uključi.</string>
+    <string name="intro_a11y_not_yet">Još nije uključeno? Evo tačno gde:</string>
+    <string name="intro_a11y_cta">Uključi pristupačnost</string>
+    <string name="intro_a11y_later">Kasnije</string>
 </resources>
