@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intro screen 8: what the clean Instagram looks like, acted out in an abstract phone. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_back_header"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp" />
+
+    <TextView
+        android:id="@+id/tv_title"
+        style="@style/Skor.IntroTitle"
+        android:layout_width="match_parent"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:accessibilityHeading="true"
+        android:text="@string/intro_demo_title" />
+
+    <TextView
+        android:id="@+id/tv_subtitle"
+        style="@style/Skor.IntroSubtitle"
+        android:layout_width="match_parent"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="20dp"
+        android:text="@string/intro_demo_subtitle" />
+
+    <com.example.stayfree.ui.onboarding.intro.CleanFeedDemoView
+        android:id="@+id/demo"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="18dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/caption_row"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="14dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_choice_on" />
+
+        <TextView
+            android:id="@+id/tv_caption"
+            style="@style/Skor.IntroAnswer"
+            android:layout_marginStart="8dp"
+            android:text="@string/intro_demo_caption_people" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Skor.IntroSubtitle"
+            android:text="@string/intro_demo_none" />
+
+            <TextView
+                android:id="@+id/chip_reels"
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_intro_chip_gone"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/intro_demo_no_reels"
+                android:textColor="@color/skor_distraction"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/chip_explore"
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_intro_chip_gone"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/intro_demo_no_explore"
+                android:textColor="@color/skor_distraction"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/chip_ads"
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_intro_chip_gone"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/intro_demo_no_ads"
+                android:textColor="@color/skor_distraction"
+                android:textSize="14sp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_continue"
+        style="@style/Skor.IntroCta"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="42dp"
+        android:text="@string/intro_demo_cta" />
+
+</LinearLayout>

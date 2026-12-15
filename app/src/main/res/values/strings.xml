@@ -642,4 +642,18 @@
     <string name="intro_goal_people">More time with people</string>
     <string name="intro_goal_calm">A calmer mind</string>
     <string name="intro_goal_training">Time for training or a hobby</string>
+    <string name="intro_demo_title">This is the clean Instagram.</string>
+    <string name="intro_demo_subtitle">The good stays. Reels are gone.</string>
+    <string name="intro_demo_caption_people">Only people you follow</string>
+    <string name="intro_demo_caption_end">The feed ends after 20 posts</string>
+    <string name="intro_demo_caption_messages">Messages work, a sent Reel plays</string>
+    <string name="intro_demo_end_title">That\'s it for now</string>
+    <string name="intro_demo_end_subtitle">New posts again in 30 min</string>
+    <string name="intro_demo_chat_name" translatable="false">Marko</string>
+    <string name="intro_demo_toast">Just this Reel. No scrolling on.</string>
+    <string name="intro_demo_none">Gone:</string>
+    <string name="intro_demo_no_reels" translatable="false">Reels</string>
+    <string name="intro_demo_no_explore" translatable="false">Explore</string>
+    <string name="intro_demo_no_ads">Ads</string>
+    <string name="intro_demo_cta">Great, continue</string>
 </resources>

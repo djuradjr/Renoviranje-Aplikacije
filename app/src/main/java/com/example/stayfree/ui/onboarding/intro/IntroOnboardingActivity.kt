@@ -96,6 +96,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
             IntroScreen.REPORT -> push(IntroReportFragment(), fullPage = false)
             IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), fullPage = false)
             IntroScreen.GOAL -> push(IntroGoalFragment(), fullPage = false)
+            IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -140,6 +141,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroReportFragment -> IntroScreen.REPORT
         is IntroNotYouFragment -> IntroScreen.NOT_YOU
         is IntroGoalFragment -> IntroScreen.GOAL
+        is IntroCleanDemoFragment -> IntroScreen.CLEAN_DEMO
         else -> null
     }
 }

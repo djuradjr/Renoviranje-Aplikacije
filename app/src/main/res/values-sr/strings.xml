@@ -605,4 +605,15 @@
     <string name="intro_goal_people">Više vremena sa ljudima</string>
     <string name="intro_goal_calm">Mirnija glava</string>
     <string name="intro_goal_training">Vreme za trening ili hobi</string>
+    <string name="intro_demo_title">Ovako izgleda čisti Instagram.</string>
+    <string name="intro_demo_subtitle">Ostaje ono dobro. Reels nestaje.</string>
+    <string name="intro_demo_caption_people">Samo ljudi koje pratiš</string>
+    <string name="intro_demo_caption_end">Feed ima kraj posle 20 objava</string>
+    <string name="intro_demo_caption_messages">Poruke rade, poslat Reel se gleda</string>
+    <string name="intro_demo_end_title">To je to za sada</string>
+    <string name="intro_demo_end_subtitle">Nove objave opet za 30 min</string>
+    <string name="intro_demo_toast">Samo ovaj Reel. Dalje se ne skroluje.</string>
+    <string name="intro_demo_none">Nema:</string>
+    <string name="intro_demo_no_ads">Reklame</string>
+    <string name="intro_demo_cta">Super, dalje</string>
 </resources>
