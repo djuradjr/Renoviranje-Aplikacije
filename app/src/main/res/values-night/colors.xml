@@ -114,4 +114,8 @@
     <color name="skor_choice_fill">#99181818</color>
     <color name="skor_choice_fill_selected">#1A3FBFA3</color>
     <color name="skor_choice_ring">#3A3A3A</color>
+    <color name="skor_choice_tile">#161616</color>
+    <!-- Intro screen 1 "Da" / "Ne" buttons before one is chosen. -->
+    <color name="skor_answer_fill">#B31C1C1C</color>
+    <color name="skor_answer_stroke">#1FFFFFFF</color>
 </resources>

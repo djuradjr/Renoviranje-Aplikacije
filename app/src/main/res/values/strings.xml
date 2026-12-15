@@ -583,7 +583,10 @@
     <string name="intro_attempt_title">Have you ever tried to quit short-form videos?</string>
     <string name="intro_attempt_yes">Yes</string>
     <string name="intro_attempt_no">No</string>
+    <string name="intro_attempt_subtitle">Honestly. Your answer stays on your phone.</string>
+    <string name="intro_art_for_you">For you</string>
     <string name="intro_reason_title">Why do you think it didn\'t work?</string>
+    <string name="intro_reason_subtitle">Pick the one that fits best.</string>
     <string name="intro_reason_deleted">I deleted the app, but I need my messages</string>
     <string name="intro_reason_limit">I turned the limit off with one tap</string>
     <string name="intro_reason_habit">My hand opens it on its own, the habit is stronger</string>

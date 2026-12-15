@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One reason on intro screen 1b: icon tile, text, an empty ring that turns into a teal check. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_intro_choice"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:hapticFeedbackEnabled="false"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="13dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="13dp"
+    android:stateListAnimator="@animator/intro_answer_press">
+
+    <FrameLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_intro_icon_tile">
+
+        <ImageView
+            android:id="@+id/iv_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/skor_text_secondary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_answer"
+        style="@style/Skor.IntroReason"
+        android:layout_width="0dp"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1" />
+
+    <ImageView
+        android:id="@+id/iv_indicator"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="12dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_choice_indicator" />
+
+</LinearLayout>

@@ -134,4 +134,7 @@
     <color name="skor_choice_fill">#FFFFFF</color>
     <color name="skor_choice_fill_selected">#1A0E8C74</color>
     <color name="skor_choice_ring">#C3CCD9</color>
+    <color name="skor_choice_tile">#E4EAF2</color>
+    <color name="skor_answer_fill">#FFFFFF</color>
+    <color name="skor_answer_stroke">#DCE3EC</color>
 </resources>

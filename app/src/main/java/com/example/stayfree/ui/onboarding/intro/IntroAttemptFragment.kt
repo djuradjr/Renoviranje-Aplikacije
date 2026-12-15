@@ -1,93 +1,95 @@
 package com.example.stayfree.ui.onboarding.intro
 
+import android.animation.ValueAnimator
+import android.graphics.drawable.Animatable
 import android.os.Bundle
 import android.view.View
-import androidx.core.view.isVisible
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.stayfree.R
 import com.example.stayfree.databinding.FragmentIntroAttemptBinding
-import com.example.stayfree.databinding.ItemIntroChoiceBinding
-import com.example.stayfree.domain.onboarding.QuitReason
+import com.example.stayfree.domain.onboarding.IntroScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Intro screen 1: tried to quit short-form content before, and if so, why it failed. */
+/**
+ * Intro screen 1: has the user tried to quit short-form content? The tap is acknowledged
+ * on screen (teal fill, a check drawn in, the other answer fading; never a vibration),
+ * then about a second later the next screen slides in. Coming back shows both answers
+ * neutral again.
+ */
 @AndroidEntryPoint
 class IntroAttemptFragment : Fragment(R.layout.fragment_intro_attempt) {
 
     private val viewModel: IntroOnboardingViewModel by activityViewModels()
     private var binding: FragmentIntroAttemptBinding? = null
-    private var reasonCards: List<Pair<QuitReason, ItemIntroChoiceBinding>> = emptyList()
     private var advancing: Job? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentIntroAttemptBinding.bind(view)
         binding = b
-        reasonCards = IntroChoices.inflate(b.reasonsList, REASONS, ::onReason)
-        b.pillYes.setOnClickListener { onTried(true) }
-        b.pillNo.setOnClickListener { onTried(false) }
-        render(animateReveal = false)
+        b.btnYes.setOnClickListener { choose(tried = true) }
+        b.btnNo.setOnClickListener { choose(tried = false) }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         binding = null
-        reasonCards = emptyList()
     }
 
-    private fun onTried(tried: Boolean) {
+    private fun choose(tried: Boolean) {
         if (advancing?.isActive == true) return
         val b = binding ?: return
-        if (tried) {
-            if (viewModel.answers.value.triedBefore == true) return
-            viewModel.answerTriedBefore(true)
-            render(animateReveal = true)
-            // The reasons open below the fold on short screens.
-            b.scroll.post { b.scroll.smoothScrollTo(0, b.reasonsGroup.top) }
-        } else {
-            viewModel.answerTriedBefore(false)
-            render(animateReveal = false)
-            (activity as? IntroOnboardingActivity)?.showHours()
-        }
-    }
+        viewModel.answerTriedBefore(tried)
 
-    private fun onReason(reason: QuitReason) {
-        if (advancing?.isActive == true) return
-        viewModel.answerReason(reason)
-        render(animateReveal = false)
+        val chosen = if (tried) Answer(b.btnYes, b.tvYes, b.ivYesCheck) else Answer(b.btnNo, b.tvNo, b.ivNoCheck)
+        val other = if (tried) b.btnNo else b.btnYes
+        b.btnYes.isClickable = false
+        b.btnNo.isClickable = false
+
+        chosen.button.isSelected = true
+        tintLabel(chosen.label)
+        drawCheck(chosen)
+        other.animate().alpha(DIMMED).setDuration(300).start()
+        if (tried) b.phone.stop()
+
         advancing = viewLifecycleOwner.lifecycleScope.launch {
-            delay(IntroChoices.ADVANCE_DELAY_MS)
-            (activity as? IntroOnboardingActivity)?.showHours()
+            delay(ADVANCE_AFTER_MS)
+            (activity as? IntroOnboardingActivity)?.advance(IntroScreen.ATTEMPT)
         }
     }
 
-    private fun render(animateReveal: Boolean) {
-        val b = binding ?: return
-        val answers = viewModel.answers.value
-        b.pillYes.isSelected = answers.triedBefore == true
-        b.pillNo.isSelected = answers.triedBefore == false
-        b.ivYesCheck.isVisible = answers.triedBefore == true
-        b.ivNoCheck.isVisible = answers.triedBefore == false
-        IntroChoices.select(reasonCards, answers.reason)
-
-        val open = answers.triedBefore == true
-        if (open && animateReveal && !b.reasonsGroup.isVisible) {
-            IntroChoices.expand(b.reasonsGroup, reasonCards.map { it.second.root })
-        } else if (!animateReveal) {
-            IntroChoices.show(b.reasonsGroup, open)
+    private fun tintLabel(label: TextView) {
+        val from = label.currentTextColor
+        val to = ContextCompat.getColor(requireContext(), R.color.skor_on_focus)
+        ValueAnimator.ofArgb(from, to).apply {
+            duration = 250
+            addUpdateListener { label.setTextColor(it.animatedValue as Int) }
+            start()
         }
     }
+
+    /** The label slides left so label + check stay centred together; the check draws itself. */
+    private fun drawCheck(answer: Answer) {
+        val gap = 10 * resources.displayMetrics.density
+        val shift = (answer.check.width + gap) / 2f
+        answer.label.animate().translationX(-shift).setDuration(250).start()
+        answer.check.translationX = answer.label.width / 2f + gap + answer.check.width / 2f - shift
+        answer.check.visibility = View.VISIBLE
+        (answer.check.drawable as? Animatable)?.start()
+    }
+
+    private class Answer(val button: FrameLayout, val label: TextView, val check: ImageView)
 
     private companion object {
-        val REASONS = listOf(
-            QuitReason.DELETED_BUT_NEED_MESSAGES to R.string.intro_reason_deleted,
-            QuitReason.LIMIT_OFF_ONE_TAP to R.string.intro_reason_limit,
-            QuitReason.HABIT_STRONGER to R.string.intro_reason_habit,
-            QuitReason.RELAPSE_AFTER_DAYS to R.string.intro_reason_relapse
-        )
+        const val ADVANCE_AFTER_MS = 1000L
+        const val DIMMED = 0.4f
     }
 }

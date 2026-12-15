@@ -5,25 +5,31 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import com.example.stayfree.R
 import com.example.stayfree.databinding.ActivityIntroOnboardingBinding
+import com.example.stayfree.domain.onboarding.IntroFlow
+import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.ui.onboarding.OnboardingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * The questions that open onboarding, one per screen, before the permission steps of
- * [OnboardingActivity]. No step counter and no progress bar, by design. Screen 1 →
- * screen 2 is a back-stack entry, so Back (system or arrow) returns with answers kept.
+ * [OnboardingActivity]: 1 (tried to quit?) → 1b (why it failed, only after "Da") → 2
+ * (hours). No step counter and no progress bar, by design. Every step is a back-stack
+ * entry, so Back (system or arrow) walks the same path in reverse with answers kept.
  */
 @AndroidEntryPoint
 class IntroOnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityIntroOnboardingBinding
+    private val viewModel: IntroOnboardingViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The teal glow runs up behind the status bar.
@@ -53,17 +59,37 @@ class IntroOnboardingActivity : AppCompatActivity() {
         }
     }
 
-    /** Screen 1 → screen 2 (slide + fade). */
-    fun showHours() {
+    /** Moves on from [from] to whatever [IntroFlow] says comes next. */
+    fun advance(from: IntroScreen) {
         val fm = supportFragmentManager
-        if (fm.isStateSaved || fm.findFragmentById(R.id.intro_container) is IntroHoursFragment) return
-        fm.commit {
+        if (fm.isStateSaved || isFinishing || screenOf(fm.findFragmentById(R.id.intro_container)) != from) return
+        when (IntroFlow.next(from, viewModel.answers.value)) {
+            IntroScreen.REASON -> push(IntroReasonFragment(), fullPage = true)
+            IntroScreen.HOURS -> push(IntroHoursFragment(), fullPage = from == IntroScreen.ATTEMPT)
+            IntroScreen.DONE -> finishIntro()
+            IntroScreen.ATTEMPT -> Unit
+        }
+    }
+
+    /**
+     * Screen 1 hands over with a full-width slide (500 ms); later screens with the
+     * shorter slide + fade.
+     */
+    private fun push(fragment: Fragment, fullPage: Boolean) {
+        supportFragmentManager.commit {
             setReorderingAllowed(true)
-            setCustomAnimations(
-                R.anim.intro_enter_forward, R.anim.intro_exit_forward,
-                R.anim.intro_enter_back, R.anim.intro_exit_back
-            )
-            replace(R.id.intro_container, IntroHoursFragment())
+            if (fullPage) {
+                setCustomAnimations(
+                    R.anim.intro_page_enter, R.anim.intro_page_exit,
+                    R.anim.intro_page_pop_enter, R.anim.intro_page_pop_exit
+                )
+            } else {
+                setCustomAnimations(
+                    R.anim.intro_enter_forward, R.anim.intro_exit_forward,
+                    R.anim.intro_enter_back, R.anim.intro_exit_back
+                )
+            }
+            replace(R.id.intro_container, fragment)
             addToBackStack(null)
         }
     }
@@ -73,5 +99,12 @@ class IntroOnboardingActivity : AppCompatActivity() {
         if (isFinishing) return
         startActivity(Intent(this, OnboardingActivity::class.java))
         finish()
+    }
+
+    private fun screenOf(fragment: Fragment?): IntroScreen? = when (fragment) {
+        is IntroAttemptFragment -> IntroScreen.ATTEMPT
+        is IntroReasonFragment -> IntroScreen.REASON
+        is IntroHoursFragment -> IntroScreen.HOURS
+        else -> null
     }
 }

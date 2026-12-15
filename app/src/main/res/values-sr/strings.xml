@@ -548,7 +548,10 @@
     <string name="intro_attempt_title">Da li si nekada pokušavao da ostaviš shorts sadržaj?</string>
     <string name="intro_attempt_yes">Da</string>
     <string name="intro_attempt_no">Ne</string>
+    <string name="intro_attempt_subtitle">Iskreno. Odgovor ostaje samo na tvom telefonu.</string>
+    <string name="intro_art_for_you">Za tebe</string>
     <string name="intro_reason_title">Zbog čega misliš da nije uspelo?</string>
+    <string name="intro_reason_subtitle">Izaberi ono što je najbliže.</string>
     <string name="intro_reason_deleted">Obrisao sam aplikaciju, ali mi trebaju poruke</string>
     <string name="intro_reason_limit">Limit sam ugasio jednim klikom</string>
     <string name="intro_reason_habit">Ruka sama otvori, navika je jača</string>

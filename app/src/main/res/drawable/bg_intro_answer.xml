@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intro screen 1 answer button: dark glass, filled teal once chosen (cross-fades
+     over 250 ms). Ripple on top. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/skor_ripple">
+    <item>
+        <selector
+            android:enterFadeDuration="250"
+            android:exitFadeDuration="250">
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <corners android:radius="16dp" />
+                    <solid android:color="@color/skor_focus" />
+                    <stroke android:width="1dp" android:color="@color/skor_focus" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="16dp" />
+                    <solid android:color="@color/skor_answer_fill" />
+                    <stroke android:width="1dp" android:color="@color/skor_answer_stroke" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

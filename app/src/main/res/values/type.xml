@@ -397,14 +397,6 @@
         <item name="android:lineSpacingMultiplier">1.05</item>
     </style>
 
-    <!-- Follow-up question under the first one. -->
-    <style name="Skor.IntroQuestion" parent="Skor.Text">
-        <item name="android:textSize">18sp</item>
-        <item name="android:textFontWeight">700</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">-0.01</item>
-    </style>
-
     <style name="Skor.IntroSubtitle" parent="Skor.Text">
         <item name="android:textSize">15sp</item>
         <item name="android:textFontWeight">400</item>
@@ -419,11 +411,21 @@
         <item name="android:lineSpacingMultiplier">1.1</item>
     </style>
 
-    <!-- "Da" / "Ne" pill label. -->
-    <style name="Skor.IntroPill" parent="Skor.Text">
-        <item name="android:textSize">17sp</item>
+    <!-- Intro screen 1: the question under the phone, centred. -->
+    <style name="Skor.IntroHero" parent="Skor.IntroTitle">
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <!-- Intro screen 1 "Da" / "Ne" buttons. -->
+    <style name="Skor.IntroButton" parent="Skor.Text">
+        <item name="android:textSize">18sp</item>
         <item name="android:textFontWeight">700</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Reason cards on intro screen 1b. -->
+    <style name="Skor.IntroReason" parent="Skor.IntroAnswer">
+        <item name="android:textSize">15.5sp</item>
     </style>
 
     <!-- "Tap an answer" at the foot of the screen. -->
