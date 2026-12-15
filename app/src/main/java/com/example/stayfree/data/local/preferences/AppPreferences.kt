@@ -308,6 +308,22 @@ class AppPreferences @Inject constructor(
         dataStore.edit { it[ONBOARDING_COMPLETE] = complete }
     }
 
+    /**
+     * Debug builds' ResetOnboardingActivity only: forgets the onboarding (completion, the
+     * intro's answers, the accepted accessibility disclosure) and nothing else, so the
+     * first run can be walked again without clearing the app's data.
+     */
+    suspend fun resetOnboarding() {
+        dataStore.edit {
+            it.remove(ONBOARDING_COMPLETE)
+            it.remove(ACCESSIBILITY_DISCLOSURE_ACCEPTED)
+            it.remove(INTRO_TRIED_BEFORE)
+            it.remove(INTRO_QUIT_REASON)
+            it.remove(INTRO_PHONE_HOURS)
+            it.remove(INTRO_GOAL)
+        }
+    }
+
     val introAnswers: Flow<IntroAnswers> = dataStore.data.map(::readIntroAnswers)
 
     suspend fun setIntroAttempt(triedBefore: Boolean, reason: QuitReason?) {

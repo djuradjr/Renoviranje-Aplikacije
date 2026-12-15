@@ -78,6 +78,22 @@ class IntroOnboardingViewModel @Inject constructor(
     /** Premium is already on (bought earlier, or restored): the paywall is skipped. */
     suspend fun premiumActive(): Boolean = prefs.premiumActive.first()
 
+    /** Trial days of a subscription started on the intro paywall; 0 when none was. */
+    val trialDaysStarted: Int get() = handle[KEY_TRIAL] ?: 0
+
+    fun noteTrialStarted(days: Int) {
+        handle[KEY_TRIAL] = days
+    }
+
+    /**
+     * The intro is done: the app opens on its home screen from now on. Returns the
+     * daily reset time the tracking work is scheduled with.
+     */
+    suspend fun markComplete(): Int {
+        prefs.setOnboardingComplete(true)
+        return prefs.dailyResetTimeMinutes.first()
+    }
+
     /** Debug builds only: replaces the real week (see DebugDemoWeek). */
     fun useDemoWeek(week: UsageHistory.Report) {
         report = week
@@ -96,5 +112,6 @@ class IntroOnboardingViewModel @Inject constructor(
         const val KEY_REASON = "intro_reason"
         const val KEY_HOURS = "intro_hours"
         const val KEY_GOAL = "intro_goal"
+        const val KEY_TRIAL = "intro_trial_days"
     }
 }

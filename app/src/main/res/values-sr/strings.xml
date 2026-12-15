@@ -670,4 +670,24 @@
     <string name="intro_a11y_not_yet">Još nije uključeno? Evo tačno gde:</string>
     <string name="intro_a11y_cta">Uključi pristupačnost</string>
     <string name="intro_a11y_later">Kasnije</string>
+    <string name="intro_ready_title">Radi.</string>
+    <string name="intro_ready_sub">Otvori čisti Instagram i probaj.</string>
+    <string name="intro_ready_sub_free">Sve je spremno. Pravila podešavaš na početnoj.</string>
+    <string name="intro_ready_almost_title">Skoro.</string>
+    <string name="intro_ready_almost_sub">Zaštita još nije uključena.</string>
+    <string name="intro_ready_row_clean">Čisti Instagram</string>
+    <plurals name="intro_ready_trial">
+        <item quantity="one">Proba %d dan</item>
+        <item quantity="few">Proba %d dana</item>
+        <item quantity="other">Proba %d dana</item>
+    </plurals>
+    <string name="intro_ready_active">Aktivan</string>
+    <string name="intro_ready_locked">Uz Premium</string>
+    <string name="intro_ready_row_goal">Tvoj cilj</string>
+    <string name="intro_ready_row_protection">Zaštita</string>
+    <string name="intro_ready_on">Uključena</string>
+    <string name="intro_ready_off">Nije uključena</string>
+    <string name="intro_ready_open">Otvori čisti Instagram</string>
+    <string name="intro_ready_enable">Uključi zaštitu</string>
+    <string name="intro_ready_home">Idi na početnu</string>
 </resources>

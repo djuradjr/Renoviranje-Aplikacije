@@ -709,4 +709,24 @@
     <string name="intro_a11y_not_yet">Not on yet? Here\'s exactly where:</string>
     <string name="intro_a11y_cta">Turn on accessibility</string>
     <string name="intro_a11y_later">Later</string>
+    <string name="intro_ready_title">It works.</string>
+    <string name="intro_ready_sub">Open the clean Instagram and try it.</string>
+    <string name="intro_ready_sub_free">All set. You set your rules on the home screen.</string>
+    <string name="intro_ready_almost_title">Almost.</string>
+    <string name="intro_ready_almost_sub">Protection isn\'t on yet.</string>
+    <string name="intro_ready_row_clean">Clean Instagram</string>
+    <plurals name="intro_ready_trial">
+        <item quantity="one">%d-day trial</item>
+        <item quantity="other">%d-day trial</item>
+    </plurals>
+    <string name="intro_ready_active">On</string>
+    <string name="intro_ready_locked">With Premium</string>
+    <string name="intro_ready_row_goal">Your goal</string>
+    <string name="intro_ready_no_goal" translatable="false">—</string>
+    <string name="intro_ready_row_protection">Protection</string>
+    <string name="intro_ready_on">On</string>
+    <string name="intro_ready_off">Not on yet</string>
+    <string name="intro_ready_open">Open clean Instagram</string>
+    <string name="intro_ready_enable">Turn on protection</string>
+    <string name="intro_ready_home">Go to home</string>
 </resources>

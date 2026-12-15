@@ -54,6 +54,8 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
     private val paywall: PaywallViewModel by viewModels()
     private var binding: FragmentIntroPaywallBinding? = null
     private var entered = false
+    /** Trial days of the plan this screen sent to Play; -1 until a purchase starts here. */
+    private var startedTrialDays = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +88,7 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
                 launch { paywall.purchasePending.collect { binding?.tvPending?.isVisible = it } }
                 launch {
                     paywall.premiumActive.first { it }
+                    if (startedTrialDays > 0) intro.noteTrialStarted(startedTrialDays)
                     Toast.makeText(requireContext(), R.string.paywall_welcome, Toast.LENGTH_SHORT).show()
                     moveOn()
                 }
@@ -110,6 +113,7 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
 
     private fun subscribe() {
         val plan = paywall.selectedPlan() ?: return
+        startedTrialDays = plan.trialDays
         if (!premium.launchPurchase(requireActivity(), plan)) {
             Toast.makeText(requireContext(), R.string.paywall_error_launch, Toast.LENGTH_SHORT).show()
         }

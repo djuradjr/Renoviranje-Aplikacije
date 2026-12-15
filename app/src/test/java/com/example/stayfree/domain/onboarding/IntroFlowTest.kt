@@ -63,7 +63,8 @@ class IntroFlowTest {
         assertEquals(IntroScreen.CLEAN_DEMO, IntroFlow.next(IntroScreen.GOAL, yes, accessWithData))
         assertEquals(IntroScreen.PAYWALL, IntroFlow.next(IntroScreen.CLEAN_DEMO, yes, accessWithData))
         assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.PAYWALL, yes, accessWithData))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.ACCESSIBILITY, yes, accessWithData))
+        assertEquals(IntroScreen.READY, IntroFlow.next(IntroScreen.ACCESSIBILITY, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.READY, yes, accessWithData))
     }
 
     @Test
@@ -75,8 +76,8 @@ class IntroFlowTest {
     @Test
     fun `accessibility already on skips its screen`() {
         val on = IntroFacts(accessibilityOn = true)
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.PAYWALL, no, on))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, on.copy(premium = true)))
+        assertEquals(IntroScreen.READY, IntroFlow.next(IntroScreen.PAYWALL, no, on))
+        assertEquals(IntroScreen.READY, IntroFlow.next(IntroScreen.CLEAN_DEMO, no, on.copy(premium = true)))
         assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.PAYWALL, no, IntroFacts()))
     }
 
@@ -89,6 +90,7 @@ class IntroFlowTest {
                 check(seen.add(screen)) { "$screen twice for $answers $facts" }
                 screen = IntroFlow.next(screen, answers, facts)
             }
+            check(IntroScreen.READY in seen) { "no READY for $answers $facts" }
         }
     }
 }

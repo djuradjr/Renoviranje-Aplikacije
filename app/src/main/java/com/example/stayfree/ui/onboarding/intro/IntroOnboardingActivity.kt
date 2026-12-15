@@ -18,7 +18,10 @@ import androidx.lifecycle.lifecycleScope
 import com.example.stayfree.domain.onboarding.IntroFacts
 import com.example.stayfree.domain.onboarding.IntroFlow
 import com.example.stayfree.domain.onboarding.IntroScreen
-import com.example.stayfree.ui.onboarding.OnboardingActivity
+import com.example.stayfree.domain.cleanfeed.InstagramNetwork
+import com.example.stayfree.service.TrackingScheduler
+import com.example.stayfree.ui.MainActivity
+import com.example.stayfree.ui.cleanfeed.CleanFeedActivity
 import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -94,16 +97,17 @@ class IntroOnboardingActivity : AppCompatActivity() {
 
     private fun show(screen: IntroScreen, from: IntroScreen) {
         when (screen) {
-            IntroScreen.REASON -> push(IntroReasonFragment(), fullPage = true)
-            IntroScreen.HOURS -> push(IntroHoursFragment(), fullPage = from == IntroScreen.ATTEMPT)
-            IntroScreen.YEAR -> push(IntroYearFragment(), fullPage = false)
-            IntroScreen.USAGE -> push(IntroUsageFragment(), fullPage = false)
-            IntroScreen.REPORT -> push(IntroReportFragment(), fullPage = false)
-            IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), fullPage = false)
-            IntroScreen.GOAL -> push(IntroGoalFragment(), fullPage = false)
-            IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), fullPage = false)
-            IntroScreen.PAYWALL -> push(IntroPaywallFragment(), fullPage = false)
-            IntroScreen.ACCESSIBILITY -> push(IntroAccessibilityFragment(), fullPage = false)
+            IntroScreen.REASON -> push(IntroReasonFragment(), screen, fullPage = true)
+            IntroScreen.HOURS -> push(IntroHoursFragment(), screen, fullPage = from == IntroScreen.ATTEMPT)
+            IntroScreen.YEAR -> push(IntroYearFragment(), screen, fullPage = false)
+            IntroScreen.USAGE -> push(IntroUsageFragment(), screen, fullPage = false)
+            IntroScreen.REPORT -> push(IntroReportFragment(), screen, fullPage = false)
+            IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), screen, fullPage = false)
+            IntroScreen.GOAL -> push(IntroGoalFragment(), screen, fullPage = false)
+            IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), screen, fullPage = false)
+            IntroScreen.PAYWALL -> push(IntroPaywallFragment(), screen, fullPage = false)
+            IntroScreen.ACCESSIBILITY -> push(IntroAccessibilityFragment(), screen, fullPage = false)
+            IntroScreen.READY -> push(IntroReadyFragment(), screen, fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -113,7 +117,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
      * Screen 1 hands over with a full-width slide (500 ms); later screens with the
      * shorter slide + fade.
      */
-    private fun push(fragment: Fragment, fullPage: Boolean) {
+    private fun push(fragment: Fragment, screen: IntroScreen, fullPage: Boolean) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
             if (fullPage) {
@@ -128,15 +132,53 @@ class IntroOnboardingActivity : AppCompatActivity() {
                 )
             }
             replace(R.id.intro_container, fragment)
-            addToBackStack(null)
+            addToBackStack(screen.name)
         }
     }
 
-    /** Both questions answered: continue with the permission steps. */
-    fun finishIntro() {
+    private var completion: Job? = null
+
+    /**
+     * The intro is done once its last screen shows: from now on the app opens on its home
+     * screen, and screen-time tracking starts, as the old onboarding's completion did.
+     */
+    fun completeOnboarding() {
+        if (completion != null) return
+        completion = lifecycleScope.launch {
+            val resetTime = viewModel.markComplete()
+            TrackingScheduler.ensureWorkScheduled(this@IntroOnboardingActivity, resetTime)
+            TrackingScheduler.ensureStarted(this@IntroOnboardingActivity)
+        }
+    }
+
+    /** "Go to home" (and Back on the last screen). */
+    fun finishIntro() = leaveTo()
+
+    /** Home underneath, the clean Instagram on top, so closing it lands on the app. */
+    fun openCleanInstagram() = leaveTo(CleanFeedActivity.newIntent(this, InstagramNetwork))
+
+    private fun leaveTo(extra: Intent? = null) {
         if (isFinishing) return
-        startActivity(Intent(this, OnboardingActivity::class.java))
-        finish()
+        completeOnboarding()
+        lifecycleScope.launch {
+            // MainActivity routes on the flag, so it must be stored first.
+            completion?.join()
+            val home = Intent(this@IntroOnboardingActivity, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            if (extra == null) startActivity(home) else startActivities(arrayOf(home, extra))
+            finish()
+        }
+    }
+
+    /** "Turn on protection" on the last screen: back to the accessibility step. */
+    fun backToProtection() {
+        val fm = supportFragmentManager
+        if (fm.isStateSaved) return
+        val inStack = (0 until fm.backStackEntryCount).any {
+            fm.getBackStackEntryAt(it).name == IntroScreen.ACCESSIBILITY.name
+        }
+        if (inStack) fm.popBackStack(IntroScreen.ACCESSIBILITY.name, 0)
+        else push(IntroAccessibilityFragment(), IntroScreen.ACCESSIBILITY, fullPage = false)
     }
 
     private fun screenOf(fragment: Fragment?): IntroScreen? = when (fragment) {
@@ -151,6 +193,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroCleanDemoFragment -> IntroScreen.CLEAN_DEMO
         is IntroPaywallFragment -> IntroScreen.PAYWALL
         is IntroAccessibilityFragment -> IntroScreen.ACCESSIBILITY
+        is IntroReadyFragment -> IntroScreen.READY
         else -> null
     }
 }

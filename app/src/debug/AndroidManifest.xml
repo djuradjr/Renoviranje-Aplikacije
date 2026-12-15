@@ -11,6 +11,13 @@
             android:exported="true"
             tools:replace="android:exported" />
 
+        <!-- Debug-only: forget just the onboarding keys and start the first run again:
+             adb shell am start -f 0x10008000 -n com.djuki.blockbrainrot.debug/com.example.stayfree.debug.ResetOnboardingActivity -->
+        <activity
+            android:name="com.example.stayfree.debug.ResetOnboardingActivity"
+            android:exported="true"
+            android:theme="@style/Theme.StayFree" />
+
         <activity
             android:name="com.example.stayfree.debug.ComponentsPreviewActivity"
             android:exported="true"
