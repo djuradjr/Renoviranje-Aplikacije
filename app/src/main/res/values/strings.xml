@@ -583,7 +583,7 @@
     <string name="intro_attempt_title">Have you ever tried to quit short-form videos?</string>
     <string name="intro_attempt_yes">Yes</string>
     <string name="intro_attempt_no">No</string>
-    <string name="intro_attempt_subtitle">Honestly. Your answer stays on your phone.</string>
+    <string name="intro_attempt_subtitle">This helps us set the app up for you.</string>
     <string name="intro_art_for_you">For you</string>
     <string name="intro_reason_title">Why do you think it didn\'t work?</string>
     <string name="intro_reason_subtitle">Pick the one that fits best.</string>
