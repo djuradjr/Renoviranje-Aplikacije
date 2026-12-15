@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intro onboarding answer: 60% glass with a hairline; once chosen a 1.5dp teal
+     edge over a 10% teal fill. The states cross-fade; ripple on top. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/skor_ripple">
+    <item>
+        <selector
+            android:enterFadeDuration="150"
+            android:exitFadeDuration="150">
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/radius_choice" />
+                    <solid android:color="@color/skor_choice_fill_selected" />
+                    <stroke android:width="1.5dp" android:color="@color/skor_focus" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/radius_choice" />
+                    <solid android:color="@color/skor_choice_fill" />
+                    <stroke android:width="1dp" android:color="@color/skor_stroke" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/radius_choice" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

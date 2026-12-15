@@ -8,6 +8,9 @@ import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
 import com.example.stayfree.domain.cleanfeed.ScrollSession
+import com.example.stayfree.domain.onboarding.IntroAnswers
+import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
+import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.score.AppCategory
 import com.example.stayfree.domain.strict.StrictAnchor
 import com.example.stayfree.domain.strict.StrictState
@@ -111,6 +114,32 @@ class AppPreferences @Inject constructor(
         // clean-feed suggestion was last shown on the unlock screen (once a day).
         val INSTAGRAM_UNLOCK_DAY = stringPreferencesKey("instagram_unlock_day_json")
         val CLEAN_FEED_NUDGE_DATE = stringPreferencesKey("clean_feed_nudge_date")
+        // Intro onboarding answers (IntroAnswers), local only. Enums are stored by their
+        // stable key, never by name.
+        val INTRO_TRIED_BEFORE = booleanPreferencesKey("intro_tried_before")
+        val INTRO_QUIT_REASON = stringPreferencesKey("intro_quit_reason")
+        val INTRO_PHONE_HOURS = stringPreferencesKey("intro_phone_hours")
+
+        /** A reason is only kept alongside "yes, I tried": a stray one reads as null. */
+        fun readIntroAnswers(prefs: Preferences): IntroAnswers {
+            val tried = prefs[INTRO_TRIED_BEFORE]
+            return IntroAnswers(
+                triedBefore = tried,
+                reason = if (tried == true) QuitReason.fromKey(prefs[INTRO_QUIT_REASON]) else null,
+                phoneHours = PhoneHoursEstimate.fromKey(prefs[INTRO_PHONE_HOURS])
+            )
+        }
+
+        /** "No" or a fresh "yes" clears any earlier reason. */
+        fun writeIntroAttempt(prefs: MutablePreferences, triedBefore: Boolean, reason: QuitReason?) {
+            prefs[INTRO_TRIED_BEFORE] = triedBefore
+            val kept = reason?.takeIf { triedBefore }
+            if (kept == null) prefs.remove(INTRO_QUIT_REASON) else prefs[INTRO_QUIT_REASON] = kept.key
+        }
+
+        fun writeIntroPhoneHours(prefs: MutablePreferences, hours: PhoneHoursEstimate) {
+            prefs[INTRO_PHONE_HOURS] = hours.key
+        }
     }
 
     /**
@@ -270,6 +299,16 @@ class AppPreferences @Inject constructor(
 
     suspend fun setOnboardingComplete(complete: Boolean) {
         dataStore.edit { it[ONBOARDING_COMPLETE] = complete }
+    }
+
+    val introAnswers: Flow<IntroAnswers> = dataStore.data.map(::readIntroAnswers)
+
+    suspend fun setIntroAttempt(triedBefore: Boolean, reason: QuitReason?) {
+        dataStore.edit { writeIntroAttempt(it, triedBefore, reason) }
+    }
+
+    suspend fun setIntroPhoneHours(hours: PhoneHoursEstimate) {
+        dataStore.edit { writeIntroPhoneHours(it, hours) }
     }
 
     suspend fun setNotificationsMaster(enabled: Boolean) {

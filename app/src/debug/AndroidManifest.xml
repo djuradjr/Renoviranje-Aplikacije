@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Debug-only: D4 component sheet, opened with
      adb shell am start -n com.djuki.blockbrainrot.debug/com.example.stayfree.debug.ComponentsPreviewActivity -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- Debug-only: reopen the intro onboarding without clearing app data:
+             adb shell am start -n com.djuki.blockbrainrot.debug/com.example.stayfree.ui.onboarding.intro.IntroOnboardingActivity -->
+        <activity
+            android:name="com.example.stayfree.ui.onboarding.intro.IntroOnboardingActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+
         <activity
             android:name="com.example.stayfree.debug.ComponentsPreviewActivity"
             android:exported="true"

@@ -18,6 +18,7 @@ import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityMainBinding
 import com.example.stayfree.service.TrackingScheduler
 import com.example.stayfree.ui.onboarding.OnboardingActivity
+import com.example.stayfree.ui.onboarding.intro.IntroOnboardingActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -79,7 +80,14 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             if (!prefs.onboardingComplete.first()) {
-                startActivity(Intent(this@MainActivity, OnboardingActivity::class.java))
+                // The intro questions come first; once answered, a restart resumes at
+                // the permission steps instead of asking them again.
+                val next = if (prefs.introAnswers.first().isComplete) {
+                    OnboardingActivity::class.java
+                } else {
+                    IntroOnboardingActivity::class.java
+                }
+                startActivity(Intent(this@MainActivity, next))
                 finish()
                 return@launch
             }

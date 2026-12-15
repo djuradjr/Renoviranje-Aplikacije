@@ -578,4 +578,22 @@
     <string name="dashboard_axis_12" translatable="false">12h</string>
     <string name="dashboard_axis_18" translatable="false">18h</string>
     <string name="dashboard_axis_24" translatable="false">24h</string>
+
+    <!-- Intro onboarding (screens 1–2) -->
+    <string name="intro_attempt_title">Have you ever tried to quit short-form videos?</string>
+    <string name="intro_attempt_yes">Yes</string>
+    <string name="intro_attempt_no">No</string>
+    <string name="intro_reason_title">Why do you think it didn\'t work?</string>
+    <string name="intro_reason_deleted">I deleted the app, but I need my messages</string>
+    <string name="intro_reason_limit">I turned the limit off with one tap</string>
+    <string name="intro_reason_habit">My hand opens it on its own, the habit is stronger</string>
+    <string name="intro_reason_relapse">I last a few days, then I go back</string>
+    <string name="intro_hours_title">How many hours do you think you spend on your phone?</string>
+    <string name="intro_hours_subtitle">Per day, roughly. There\'s no wrong answer.</string>
+    <string name="intro_hours_under_2">Less than 2 h</string>
+    <string name="intro_hours_2_4">2–4 h</string>
+    <string name="intro_hours_4_6">4–6 h</string>
+    <string name="intro_hours_6_8">6–8 h</string>
+    <string name="intro_hours_over_8">More than 8 h</string>
+    <string name="intro_tap_hint">Tap an answer</string>
 </resources>

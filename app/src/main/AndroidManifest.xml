@@ -57,7 +57,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Onboarding -->
+        <!-- Onboarding: the intro questions, then the permission steps. -->
+        <activity
+            android:name=".ui.onboarding.intro.IntroOnboardingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.StayFree" />
+
         <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false" />

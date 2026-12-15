@@ -387,4 +387,49 @@
         <item name="android:background">@drawable/bg_skor_dot</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
+
+    <!-- Intro onboarding: one big question per screen. -->
+    <style name="Skor.IntroTitle" parent="Skor.Text">
+        <item name="android:textSize">27sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+    </style>
+
+    <!-- Follow-up question under the first one. -->
+    <style name="Skor.IntroQuestion" parent="Skor.Text">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="Skor.IntroSubtitle" parent="Skor.Text">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:textColor">@color/skor_text_muted</item>
+    </style>
+
+    <!-- Text inside an answer card. -->
+    <style name="Skor.IntroAnswer" parent="Skor.Text">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textColor">@color/skor_text_secondary</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+    </style>
+
+    <!-- "Da" / "Ne" pill label. -->
+    <style name="Skor.IntroPill" parent="Skor.Text">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- "Tap an answer" at the foot of the screen. -->
+    <style name="Skor.IntroHint" parent="Skor.Text">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textColor">@color/skor_text_subtitle</item>
+    </style>
 </resources>

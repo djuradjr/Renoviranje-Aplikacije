@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Intro onboarding host: teal glow behind the status bar, one question per screen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/skor_ground">
+
+    <com.example.stayfree.ui.common.TopGlowView
+        android:layout_width="match_parent"
+        android:layout_height="300dp" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/intro_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

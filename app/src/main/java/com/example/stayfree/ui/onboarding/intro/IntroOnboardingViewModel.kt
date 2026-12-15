@@ -1,0 +1,67 @@
+package com.example.stayfree.ui.onboarding.intro
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.stayfree.data.local.preferences.AppPreferences
+import com.example.stayfree.domain.onboarding.IntroAnswers
+import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
+import com.example.stayfree.domain.onboarding.QuitReason
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * Answers of the intro screens. The screen state lives here (and in [SavedStateHandle],
+ * so going back or a process death keeps it); every answer is also written to
+ * [AppPreferences] for the later screens. Each answer returns the save's [Job], so a
+ * screen that leaves the activity can wait for it.
+ */
+@HiltViewModel
+class IntroOnboardingViewModel @Inject constructor(
+    private val prefs: AppPreferences,
+    private val handle: SavedStateHandle
+) : ViewModel() {
+
+    private val _answers = MutableStateFlow(
+        IntroAnswers(
+            triedBefore = handle[KEY_TRIED],
+            reason = QuitReason.fromKey(handle[KEY_REASON]),
+            phoneHours = PhoneHoursEstimate.fromKey(handle[KEY_HOURS])
+        )
+    )
+    val answers: StateFlow<IntroAnswers> = _answers.asStateFlow()
+
+    /** "Yes" opens the reasons with none chosen yet; "No" drops any earlier reason. */
+    fun answerTriedBefore(tried: Boolean): Job {
+        update(_answers.value.copy(triedBefore = tried, reason = null))
+        return viewModelScope.launch { prefs.setIntroAttempt(tried, null) }
+    }
+
+    fun answerReason(reason: QuitReason): Job {
+        update(_answers.value.copy(triedBefore = true, reason = reason))
+        return viewModelScope.launch { prefs.setIntroAttempt(true, reason) }
+    }
+
+    fun answerPhoneHours(hours: PhoneHoursEstimate): Job {
+        update(_answers.value.copy(phoneHours = hours))
+        return viewModelScope.launch { prefs.setIntroPhoneHours(hours) }
+    }
+
+    private fun update(answers: IntroAnswers) {
+        _answers.value = answers
+        handle[KEY_TRIED] = answers.triedBefore
+        handle[KEY_REASON] = answers.reason?.key
+        handle[KEY_HOURS] = answers.phoneHours?.key
+    }
+
+    private companion object {
+        const val KEY_TRIED = "intro_tried"
+        const val KEY_REASON = "intro_reason"
+        const val KEY_HOURS = "intro_hours"
+    }
+}

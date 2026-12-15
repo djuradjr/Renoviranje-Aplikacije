@@ -42,4 +42,7 @@
     <dimen name="elevation_card_hi">6dp</dimen>
     <dimen name="premium_lock_size">14dp</dimen>
     <dimen name="premium_lock_gap">6dp</dimen>
+    <!-- Intro onboarding answer cards -->
+    <dimen name="radius_choice">18dp</dimen>
+    <dimen name="intro_margin">24dp</dimen>
 </resources>

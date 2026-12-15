@@ -108,4 +108,10 @@
     <color name="skor_on_night">#1A1026</color>
     <color name="skor_ripple">#1FFFFFFF</color>
     <color name="skor_scrim">#B3000000</color>
+
+    <!-- Onboarding answer cards and pills: 60% glass, teal 10% once chosen,
+         an empty grey ring for an answer not chosen. -->
+    <color name="skor_choice_fill">#99181818</color>
+    <color name="skor_choice_fill_selected">#1A3FBFA3</color>
+    <color name="skor_choice_ring">#3A3A3A</color>
 </resources>
