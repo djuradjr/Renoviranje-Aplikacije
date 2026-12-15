@@ -1,6 +1,7 @@
 package com.example.stayfree.ui.onboarding.intro
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -14,11 +15,15 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import com.example.stayfree.R
 import com.example.stayfree.databinding.ActivityIntroOnboardingBinding
+import androidx.lifecycle.lifecycleScope
+import com.example.stayfree.domain.onboarding.IntroFacts
 import com.example.stayfree.domain.onboarding.IntroFlow
 import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.ui.onboarding.OnboardingActivity
 import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * The questions that open onboarding, one per screen, before the permission steps of
@@ -58,18 +63,49 @@ class IntroOnboardingActivity : AppCompatActivity() {
                 replace(R.id.intro_container, IntroAttemptFragment())
             }
         }
+        // Debuggable (debug) builds only: release ignores the extra.
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            intent.getIntExtra(EXTRA_DEMO_WEEK, 0).takeIf { it > 0 }?.let(viewModel::useDemoWeek)
+        }
     }
 
-    /** Moves on from [from] to whatever [IntroFlow] says comes next. */
+    companion object {
+        /**
+         * Debug builds only: minutes a day for a made-up usage week, e.g.
+         * `adb shell am start -n …/…IntroOnboardingActivity --ei demo_week_minutes 292`.
+         */
+        const val EXTRA_DEMO_WEEK = "demo_week_minutes"
+    }
+
+    private var advancing: Job? = null
+
+    /**
+     * Moves on from [from] to whatever [IntroFlow] says comes next. Past "Your year" that
+     * depends on the real usage week, read off the main thread first.
+     */
     fun advance(from: IntroScreen) {
+        if (advancing?.isActive == true || !isCurrent(from)) return
+        advancing = lifecycleScope.launch {
+            val granted = PermissionUtils.hasUsageStatsPermission(this@IntroOnboardingActivity)
+            val needsWeek = granted && (from == IntroScreen.YEAR || from == IntroScreen.USAGE)
+            val facts = IntroFacts(granted, needsWeek && viewModel.weekReport().hasData)
+            // The user may have gone back, or left, while the week was read.
+            if (isCurrent(from)) show(IntroFlow.next(from, viewModel.answers.value, facts), from)
+        }
+    }
+
+    private fun isCurrent(from: IntroScreen): Boolean {
         val fm = supportFragmentManager
-        if (fm.isStateSaved || isFinishing || screenOf(fm.findFragmentById(R.id.intro_container)) != from) return
-        val usageGranted = PermissionUtils.hasUsageStatsPermission(this)
-        when (IntroFlow.next(from, viewModel.answers.value, usageGranted)) {
+        return !fm.isStateSaved && !isFinishing && screenOf(fm.findFragmentById(R.id.intro_container)) == from
+    }
+
+    private fun show(screen: IntroScreen, from: IntroScreen) {
+        when (screen) {
             IntroScreen.REASON -> push(IntroReasonFragment(), fullPage = true)
             IntroScreen.HOURS -> push(IntroHoursFragment(), fullPage = from == IntroScreen.ATTEMPT)
             IntroScreen.YEAR -> push(IntroYearFragment(), fullPage = false)
             IntroScreen.USAGE -> push(IntroUsageFragment(), fullPage = false)
+            IntroScreen.REPORT -> push(IntroReportFragment(), fullPage = false)
             IntroScreen.DONE -> finishIntro()
             IntroScreen.ATTEMPT -> Unit
         }
@@ -111,6 +147,7 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroHoursFragment -> IntroScreen.HOURS
         is IntroYearFragment -> IntroScreen.YEAR
         is IntroUsageFragment -> IntroScreen.USAGE
+        is IntroReportFragment -> IntroScreen.REPORT
         else -> null
     }
 }

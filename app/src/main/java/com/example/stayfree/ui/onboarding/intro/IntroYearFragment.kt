@@ -6,8 +6,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
-import android.graphics.Typeface
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
@@ -55,7 +53,7 @@ class IntroYearFragment : Fragment(R.layout.fragment_intro_year) {
 
         if (played) {
             b.tvHours.text = hoursText(hours)
-            b.tvDays.text = daysText(days)
+            b.tvDays.text = IntroText.daysLine(requireContext(), days)
             b.grid.show(days)
         } else {
             played = true
@@ -84,10 +82,10 @@ class IntroYearFragment : Fragment(R.layout.fragment_intro_year) {
         }
 
         b.grid.show(0)
-        b.tvDays.text = daysText(0, finalDays = days)
+        b.tvDays.text = IntroText.daysLine(requireContext(), 0, finalDays = days)
         rise(b.tvDays, GRID_DELAY_MS - 150)
         b.grid.animateTo(days, GRID_MS, startDelayMs = GRID_DELAY_MS) { count ->
-            binding?.tvDays?.text = daysText(count, finalDays = days)
+            binding?.let { it.tvDays.text = IntroText.daysLine(it.root.context, count, finalDays = days) }
         }
         rise(b.tvEvery, GRID_DELAY_MS + GRID_MS)
         rise(b.btnContinue, GRID_DELAY_MS + GRID_MS + 200)
@@ -115,28 +113,6 @@ class IntroYearFragment : Fragment(R.layout.fragment_intro_year) {
             append(getString(R.string.intro_year_per_day))
             setSpan(AbsoluteSizeSpan(22, true), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(ForegroundColorSpan(color(R.color.skor_text_muted)), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
-
-    /**
-     * "= 46 days a year", the number in orange. The words follow [finalDays] so they
-     * don't flicker between singular and plural while counting.
-     */
-    private fun daysText(count: Int, finalDays: Int = count): CharSequence {
-        val phrase = resources.getQuantityString(R.plurals.intro_year_days, finalDays, finalDays)
-        val target = finalDays.toString()
-        val at = phrase.indexOf(target)
-        val shown = if (at >= 0) phrase.replaceRange(at, at + target.length, count.toString()) else phrase
-        return SpannableStringBuilder("= ").apply {
-            setSpan(ForegroundColorSpan(color(R.color.skor_text_muted)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            val base = length
-            append(shown)
-            if (at >= 0) {
-                val end = base + at + count.toString().length
-                setSpan(ForegroundColorSpan(color(R.color.skor_distraction)), base + at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(AbsoluteSizeSpan(48, true), base + at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(StyleSpan(Typeface.BOLD), base + at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
         }
     }
 

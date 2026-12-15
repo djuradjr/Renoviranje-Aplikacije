@@ -577,9 +577,21 @@
     <string name="intro_usage_card_label">Ova nedelja</string>
     <string name="intro_usage_title">Hajde da proverimo.</string>
     <string name="intro_usage_subtitle">Tvoja procena je %1$s. Android već beleži pravo vreme, mi ga samo saberemo.</string>
-    <string name="intro_usage_point_local">Ostaje samo na tvom telefonu</string>
+    <string name="intro_usage_point_local">Podaci se ne šalju nigde</string>
     <string name="intro_usage_point_totals">Vidimo zbir vremena, ne šta radiš u aplikaciji</string>
     <string name="intro_usage_cta">Proveri</string>
     <string name="intro_usage_cta_granted">Dalje</string>
     <string name="intro_usage_skip">Preskoči, koristi moju procenu</string>
+    <string name="intro_report_title">Evo prave brojke.</string>
+    <string name="intro_report_guess">Tvoja procena</string>
+    <plurals name="intro_report_real">
+        <item quantity="one">Stvarno, prosek %1$d dana</item>
+        <item quantity="few">Stvarno, prosek %1$d dana</item>
+        <item quantity="other">Stvarno, prosek %1$d dana</item>
+    </plurals>
+    <string name="intro_report_less">Manje nego što si mislio, dobar početak.</string>
+    <string name="intro_report_about">Skoro tačno koliko si i mislio.</string>
+    <string name="intro_report_more">Oko %1$s dnevno više nego što si mislio.</string>
+    <string name="intro_report_top">Najviše vremena, dnevno</string>
+    <string name="intro_report_cta">Dalje</string>
 </resources>

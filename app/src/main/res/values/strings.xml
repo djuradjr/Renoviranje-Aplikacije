@@ -612,9 +612,23 @@
     <string name="intro_usage_unknown" translatable="false">\? h \? min</string>
     <string name="intro_usage_title">Let\'s check.</string>
     <string name="intro_usage_subtitle">You guessed %1$s. Android already records the real time, we just add it up.</string>
-    <string name="intro_usage_point_local">It stays on your phone</string>
+    <string name="intro_usage_point_local">Your data isn\'t sent anywhere</string>
     <string name="intro_usage_point_totals">We see total time, not what you do in an app</string>
     <string name="intro_usage_cta">Check</string>
     <string name="intro_usage_cta_granted">Continue</string>
     <string name="intro_usage_skip">Skip, use my guess</string>
+    <string name="intro_duration_hm" translatable="false">%1$d h %2$d min</string>
+    <string name="intro_duration_h" translatable="false">%1$d h</string>
+    <string name="intro_duration_m" translatable="false">%1$d min</string>
+    <string name="intro_report_title">Here\'s the real number.</string>
+    <string name="intro_report_guess">Your guess</string>
+    <plurals name="intro_report_real">
+        <item quantity="one">Actually, last day</item>
+        <item quantity="other">Actually, %1$d-day average</item>
+    </plurals>
+    <string name="intro_report_less">Less than you thought, a good start.</string>
+    <string name="intro_report_about">Almost exactly what you guessed.</string>
+    <string name="intro_report_more">About %1$s more a day than you thought.</string>
+    <string name="intro_report_top">Most of your time, per day</string>
+    <string name="intro_report_cta">Continue</string>
 </resources>

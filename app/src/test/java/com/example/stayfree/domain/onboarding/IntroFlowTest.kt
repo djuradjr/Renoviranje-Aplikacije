@@ -1,13 +1,15 @@
 package com.example.stayfree.domain.onboarding
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class IntroFlowTest {
 
     private val yes = IntroAnswers(triedBefore = true)
     private val no = IntroAnswers(triedBefore = false)
+    private val noAccess = IntroFacts(usageGranted = false, hasUsageData = false)
+    private val accessNoData = IntroFacts(usageGranted = true, hasUsageData = false)
+    private val accessWithData = IntroFacts(usageGranted = true, hasUsageData = true)
 
     @Test
     fun `yes asks why before the hours`() {
@@ -27,38 +29,31 @@ class IntroFlowTest {
     fun `the hours lead to your year`() {
         assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, no))
         assertEquals(IntroScreen.YEAR, IntroFlow.next(IntroScreen.HOURS, yes))
-        assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, yes))
-        assertEquals(IntroScreen.HOURS, IntroFlow.previous(IntroScreen.YEAR, no))
     }
 
     @Test
-    fun `back from the hours returns to the reasons after yes, to screen 1 after no`() {
-        assertEquals(IntroScreen.REASON, IntroFlow.previous(IntroScreen.HOURS, yes))
-        assertEquals(IntroScreen.ATTEMPT, IntroFlow.previous(IntroScreen.HOURS, no))
+    fun `your year asks for usage access only when it is missing`() {
+        assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, no, noAccess))
+        assertEquals(IntroScreen.REPORT, IntroFlow.next(IntroScreen.YEAR, no, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, no, accessNoData))
     }
 
     @Test
-    fun `back from the reasons returns to screen 1, and screen 1 has no back`() {
-        assertEquals(IntroScreen.ATTEMPT, IntroFlow.previous(IntroScreen.REASON, yes))
-        assertNull(IntroFlow.previous(IntroScreen.ATTEMPT, yes))
+    fun `the real number shows only with access and data`() {
+        assertEquals(IntroScreen.REPORT, IntroFlow.next(IntroScreen.USAGE, yes, accessWithData))
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes, accessNoData))
+        // Skipped or refused: carry on with the guess.
+        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes, noAccess))
     }
 
     @Test
-    fun `your year asks for usage access unless it is already granted`() {
-        assertEquals(IntroScreen.USAGE, IntroFlow.next(IntroScreen.YEAR, no, usageGranted = false))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.YEAR, no, usageGranted = true))
-        assertEquals(IntroScreen.DONE, IntroFlow.next(IntroScreen.USAGE, yes))
-        assertEquals(IntroScreen.YEAR, IntroFlow.previous(IntroScreen.USAGE, yes))
-    }
-
-    @Test
-    fun `previous undoes next on every path`() {
-        for (answers in listOf(yes, no)) for (granted in listOf(true, false)) {
+    fun `every path reaches the end without repeating a screen`() {
+        for (answers in listOf(yes, no)) for (facts in listOf(noAccess, accessNoData, accessWithData)) {
+            val seen = mutableSetOf<IntroScreen>()
             var screen = IntroScreen.ATTEMPT
             while (screen != IntroScreen.DONE) {
-                val next = IntroFlow.next(screen, answers, granted)
-                assertEquals(screen, IntroFlow.previous(next, answers, granted))
-                screen = next
+                check(seen.add(screen)) { "$screen twice for $answers $facts" }
+                screen = IntroFlow.next(screen, answers, facts)
             }
         }
     }

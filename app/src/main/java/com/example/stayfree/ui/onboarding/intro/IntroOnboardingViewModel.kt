@@ -7,6 +7,9 @@ import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.domain.onboarding.IntroAnswers
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
+import com.example.stayfree.domain.onboarding.UsageHistory
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class IntroOnboardingViewModel @Inject constructor(
     private val prefs: AppPreferences,
+    private val usageHistory: UsageHistory,
     private val handle: SavedStateHandle
 ) : ViewModel() {
 
@@ -50,6 +54,38 @@ class IntroOnboardingViewModel @Inject constructor(
     fun answerPhoneHours(hours: PhoneHoursEstimate): Job {
         update(_answers.value.copy(phoneHours = hours))
         return viewModelScope.launch { prefs.setIntroPhoneHours(hours) }
+    }
+
+    private val reportLock = Mutex()
+    private var report: UsageHistory.Report? = null
+
+    /**
+     * The last week of real usage, read once and kept. An empty week is not kept, so a
+     * grant made after the first look is seen on the next one.
+     */
+    suspend fun weekReport(): UsageHistory.Report = reportLock.withLock {
+        report ?: usageHistory.lastWeek().also { if (it.hasData) report = it }
+    }
+
+    /**
+     * Debug builds only (see [IntroOnboardingActivity.EXTRA_DEMO_WEEK]): a made-up week of
+     * [minutesPerDay], so "The real number" can be checked on an emulator with no history.
+     */
+    fun useDemoWeek(minutesPerDay: Int) {
+        val day = minutesPerDay * 60_000L
+        val days = listOf(0.8, 1.1, 0.9, 1.25, 0.95, 1.05, 0.95).map { (day * it).toLong() }
+        val total = day * days.size
+        report = UsageHistory.Report(
+            dailyTotals = days,
+            totalMs = total,
+            topApps = listOf(
+                UsageHistory.AppTotal("com.google.android.youtube", "YouTube", total * 45 / 100),
+                UsageHistory.AppTotal("com.android.chrome", "Chrome", total * 24 / 100),
+                UsageHistory.AppTotal("com.google.android.apps.youtube.music", "YouTube Music", total * 11 / 100)
+            ),
+            measuredDays = days.size,
+            measuredMs = total
+        )
     }
 
     private fun update(answers: IntroAnswers) {
