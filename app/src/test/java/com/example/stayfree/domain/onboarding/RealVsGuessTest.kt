@@ -20,11 +20,4 @@ class RealVsGuessTest {
         assertEquals(Verdict.MORE, RealVsGuess.verdict(180, 201))
         assertEquals(Verdict.LESS, RealVsGuess.verdict(180, 159))
     }
-
-    @Test
-    fun `gap rounds to five minutes`() {
-        assertEquals(110, RealVsGuess.gapMinutes(180, 292))
-        assertEquals(100, RealVsGuess.gapMinutes(300, 200))
-        assertEquals(25, RealVsGuess.gapMinutes(180, 203))
-    }
 }

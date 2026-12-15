@@ -607,7 +607,11 @@
         <item quantity="other">%1$d days a year</item>
     </plurals>
     <string name="intro_year_every">That\'s one day in every %1$d of your year.</string>
-    <string name="intro_year_cta">Let\'s check</string>
+    <string name="intro_year_cta">Continue</string>
+    <string name="intro_year_label_real">Your real time</string>
+    <string name="intro_year_guess_more">You guessed %1$s.</string>
+    <string name="intro_year_guess_about">You guessed %1$s. Good guess.</string>
+    <string name="intro_year_guess_less">You guessed %1$s. It\'s less, a good start.</string>
     <string name="intro_usage_card_label">This week</string>
     <string name="intro_usage_unknown" translatable="false">\? h \? min</string>
     <string name="intro_usage_title">Let\'s check.</string>
@@ -620,17 +624,8 @@
     <string name="intro_duration_hm" translatable="false">%1$d h %2$d min</string>
     <string name="intro_duration_h" translatable="false">%1$d h</string>
     <string name="intro_duration_m" translatable="false">%1$d min</string>
-    <string name="intro_report_title">Here\'s the real number.</string>
-    <string name="intro_report_guess">Your guess</string>
-    <plurals name="intro_report_real">
-        <item quantity="one">Actually, last day</item>
-        <item quantity="other">Actually, %1$d-day average</item>
-    </plurals>
-    <string name="intro_report_less">Less than you thought, a good start.</string>
-    <string name="intro_report_about">Almost exactly what you guessed.</string>
-    <string name="intro_report_more">About %1$s more a day than you thought.</string>
-    <string name="intro_report_top">Most of your time, per day</string>
-    <string name="intro_report_cta">Continue</string>
+    <string name="intro_unit_h" translatable="false">h</string>
+    <string name="intro_unit_min" translatable="false">min</string>
     <string name="intro_notyou_title">It\'s not you.</string>
     <string name="intro_notyou_algorithm">The algorithm is built to keep you there.</string>
     <string name="intro_notyou_together">Now you\'re fighting back, and you\'re not alone.</string>

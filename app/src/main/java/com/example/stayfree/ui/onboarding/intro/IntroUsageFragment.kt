@@ -55,7 +55,7 @@ class IntroUsageFragment : Fragment(R.layout.fragment_intro_usage) {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
         val guess = viewModel.answers.value.phoneHours ?: PhoneHoursEstimate.FROM_2_TO_4
-        val label = getString(guessLabel(guess))
+        val label = getString(IntroText.guessLabel(guess))
             .replaceFirstChar { it.lowercase(resources.configuration.locales[0]) }
         b.tvSubtitle.text = getString(R.string.intro_usage_subtitle, label)
 
@@ -167,13 +167,5 @@ class IntroUsageFragment : Fragment(R.layout.fragment_intro_usage) {
         const val POLL_ATTEMPTS = 12
         const val POLL_MS = 500L
         const val UNLOCK_PAUSE_MS = 650L
-
-        fun guessLabel(guess: PhoneHoursEstimate) = when (guess) {
-            PhoneHoursEstimate.UNDER_2 -> R.string.intro_hours_under_2
-            PhoneHoursEstimate.FROM_2_TO_4 -> R.string.intro_hours_2_4
-            PhoneHoursEstimate.FROM_4_TO_6 -> R.string.intro_hours_4_6
-            PhoneHoursEstimate.FROM_6_TO_8 -> R.string.intro_hours_6_8
-            PhoneHoursEstimate.OVER_8 -> R.string.intro_hours_over_8
-        }
     }
 }

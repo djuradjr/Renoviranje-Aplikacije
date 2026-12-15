@@ -9,9 +9,19 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import androidx.core.content.ContextCompat
 import com.example.stayfree.R
+import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 
 /** Text pieces the intro screens share. */
 internal object IntroText {
+
+    /** The hours answer as the user picked it: "2–4 h". */
+    fun guessLabel(guess: PhoneHoursEstimate) = when (guess) {
+        PhoneHoursEstimate.UNDER_2 -> R.string.intro_hours_under_2
+        PhoneHoursEstimate.FROM_2_TO_4 -> R.string.intro_hours_2_4
+        PhoneHoursEstimate.FROM_4_TO_6 -> R.string.intro_hours_4_6
+        PhoneHoursEstimate.FROM_6_TO_8 -> R.string.intro_hours_6_8
+        PhoneHoursEstimate.OVER_8 -> R.string.intro_hours_over_8
+    }
 
     /** "4 h 52 min", "3 h" or "45 min". */
     fun duration(context: Context, minutes: Int): String {

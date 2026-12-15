@@ -78,14 +78,12 @@ class IntroOnboardingActivity : AppCompatActivity() {
         if (advancing?.isActive == true || !isCurrent(from)) return
         advancing = lifecycleScope.launch {
             val granted = PermissionUtils.hasUsageStatsPermission(this@IntroOnboardingActivity)
-            val needsWeek = granted && (from == IntroScreen.YEAR || from == IntroScreen.USAGE)
             val facts = IntroFacts(
                 usageGranted = granted,
-                hasUsageData = needsWeek && viewModel.weekReport().hasData,
                 premium = from == IntroScreen.CLEAN_DEMO && viewModel.premiumActive(),
                 accessibilityOn = PermissionUtils.hasAccessibilityServiceEnabled(this@IntroOnboardingActivity)
             )
-            // The user may have gone back, or left, while the week was read.
+            // The user may have gone back, or left, while premium was read.
             if (isCurrent(from)) show(IntroFlow.next(from, viewModel.answers.value, facts), from)
         }
     }
@@ -101,7 +99,6 @@ class IntroOnboardingActivity : AppCompatActivity() {
             IntroScreen.HOURS -> push(IntroHoursFragment(), screen, fullPage = from == IntroScreen.ATTEMPT)
             IntroScreen.YEAR -> push(IntroYearFragment(), screen, fullPage = false)
             IntroScreen.USAGE -> push(IntroUsageFragment(), screen, fullPage = false)
-            IntroScreen.REPORT -> push(IntroReportFragment(), screen, fullPage = false)
             IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), screen, fullPage = false)
             IntroScreen.GOAL -> push(IntroGoalFragment(), screen, fullPage = false)
             IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), screen, fullPage = false)
@@ -187,7 +184,6 @@ class IntroOnboardingActivity : AppCompatActivity() {
         is IntroHoursFragment -> IntroScreen.HOURS
         is IntroYearFragment -> IntroScreen.YEAR
         is IntroUsageFragment -> IntroScreen.USAGE
-        is IntroReportFragment -> IntroScreen.REPORT
         is IntroNotYouFragment -> IntroScreen.NOT_YOU
         is IntroGoalFragment -> IntroScreen.GOAL
         is IntroCleanDemoFragment -> IntroScreen.CLEAN_DEMO

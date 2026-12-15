@@ -2,7 +2,7 @@ package com.example.stayfree.domain.onboarding
 
 import kotlin.math.abs
 
-/** How the measured daily average compares with the guess from screen 2. */
+/** How the measured daily average compares with the guess ("Your year"'s small line). */
 object RealVsGuess {
 
     enum class Verdict { LESS, ABOUT, MORE }
@@ -15,8 +15,4 @@ object RealVsGuess {
         realMinutes < guessMinutes -> Verdict.LESS
         else -> Verdict.MORE
     }
-
-    /** How far apart the two are, rounded to 5 minutes for the "about … more" line. */
-    fun gapMinutes(guessMinutes: Int, realMinutes: Int): Int =
-        ((abs(realMinutes - guessMinutes) + 2) / 5) * 5
 }

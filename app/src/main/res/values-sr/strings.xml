@@ -573,7 +573,11 @@
         <item quantity="other">%1$d dana godišnje</item>
     </plurals>
     <string name="intro_year_every">To je svaki %1$d. dan tvoje godine.</string>
-    <string name="intro_year_cta">Hajde da proverimo</string>
+    <string name="intro_year_cta">Dalje</string>
+    <string name="intro_year_label_real">Tvoje stvarno vreme</string>
+    <string name="intro_year_guess_more">Mislio si %1$s.</string>
+    <string name="intro_year_guess_about">Mislio si %1$s. Dobro procenjeno.</string>
+    <string name="intro_year_guess_less">Mislio si %1$s. Manje je, dobar početak.</string>
     <string name="intro_usage_card_label">Ova nedelja</string>
     <string name="intro_usage_title">Hajde da proverimo.</string>
     <string name="intro_usage_subtitle">Tvoja procena je %1$s. Android već beleži pravo vreme, mi ga samo saberemo.</string>
@@ -582,18 +586,6 @@
     <string name="intro_usage_cta">Proveri</string>
     <string name="intro_usage_cta_granted">Dalje</string>
     <string name="intro_usage_skip">Preskoči, koristi moju procenu</string>
-    <string name="intro_report_title">Evo prave brojke.</string>
-    <string name="intro_report_guess">Tvoja procena</string>
-    <plurals name="intro_report_real">
-        <item quantity="one">Stvarno, prosek %1$d dana</item>
-        <item quantity="few">Stvarno, prosek %1$d dana</item>
-        <item quantity="other">Stvarno, prosek %1$d dana</item>
-    </plurals>
-    <string name="intro_report_less">Manje nego što si mislio, dobar početak.</string>
-    <string name="intro_report_about">Skoro tačno koliko si i mislio.</string>
-    <string name="intro_report_more">Oko %1$s dnevno više nego što si mislio.</string>
-    <string name="intro_report_top">Najviše vremena, dnevno</string>
-    <string name="intro_report_cta">Dalje</string>
     <string name="intro_notyou_title">Nije do tebe.</string>
     <string name="intro_notyou_algorithm">Algoritam je napravljen da te zadrži.</string>
     <string name="intro_notyou_together">Sada se boriš protiv njega, i nisi sam.</string>

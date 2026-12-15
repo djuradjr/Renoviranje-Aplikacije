@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Intro screen 3, "Your year": the guessed hours a day, counted up, become lit days
+<!-- Intro "Your year": the real hours a day (or the guess, without usage access), counted up, become lit days
      in a 365-square year. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -32,9 +32,22 @@
         <TextView
             android:id="@+id/tv_hours"
             style="@style/Skor.IntroBigNumber"
+            android:layout_width="match_parent"
             android:layout_marginTop="10dp"
+            android:autoSizeMaxTextSize="64sp"
+            android:autoSizeMinTextSize="36sp"
+            android:autoSizeTextType="uniform"
             android:gravity="center"
             android:maxLines="1" />
+
+        <!-- Real time only: the guess, small and muted, for comparison. -->
+        <TextView
+            android:id="@+id/tv_guess"
+            style="@style/Skor.IntroSubtitle"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:textColor="@color/skor_text_muted"
+            android:visibility="gone" />
 
         <com.example.stayfree.ui.common.YearGridView
             android:id="@+id/grid"
