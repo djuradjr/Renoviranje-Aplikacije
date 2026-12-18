@@ -5,6 +5,10 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -105,6 +109,16 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     // Main-frame loads that failed, by URL: retried a couple of times, then left.
     private val failedLoads = mutableMapOf<String, Int>()
+    // The feed's current main-frame load failed (its onPageFinished is the error page).
+    private var feedLoadFailed = false
+    // The page behind the offline cover, loaded again once the network is back.
+    private var offlineUrl: String? = null
+    private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
+    private val networkBack = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(net: Network) {
+            runOnUiThread { if (!isDestroyed && offlineUrl != null) reloadOffline() }
+        }
+    }
     private val emptyFeed = EmptyFeedWatch()
 
     /** Photos for DMs and posts: the page's file input opens the system picker. */
@@ -162,6 +176,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             binding.webView.loadUrl(network.inboxUrl)
         }
         binding.btnPostLimitBack.setOnClickListener { leavePost() }
+        binding.btnOfflineReload.setOnClickListener { reloadOffline() }
         binding.btnEmptyFeedReload.setOnClickListener {
             emptyFeed.reset()
             binding.emptyFeed.isVisible = false
@@ -184,6 +199,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             }
             loadRules()
             setUpWebView()
+            connectivity?.registerDefaultNetworkCallback(networkBack)
             // Rotation or a process restore keeps the page the user was on.
             if (savedInstanceState?.let { binding.webView.restoreState(it) } == null) {
                 binding.webView.loadUrl(startUrl())
@@ -258,7 +274,15 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 render()
             }
 
+            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                feedLoadFailed = false
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
+                if (!feedLoadFailed) {
+                    failedLoads.clear()
+                    showOffline(null)
+                }
                 // A login can finish on the very URL it started on (Instagram's "Continue
                 // as" page is the feed URL), so the URL change alone does not catch it.
                 syncTray()
@@ -268,7 +292,11 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) retryLoad(view, request.url.toString())
+                if (!request.isForMainFrame) return
+                feedLoadFailed = true
+                val url = request.url.toString()
+                // Offline a retry only fails again: the cover waits for the network instead.
+                if (!online()) showOffline(url) else retryLoad(view, url) { showOffline(url) }
             }
 
             @RequiresApi(Build.VERSION_CODES.O)
@@ -461,11 +489,34 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * Instagram sometimes refuses a load once (seen on a story opened by URL) and
      * WebView would show its bare error page. Try again shortly, a couple of times.
      */
-    private fun retryLoad(view: WebView, url: String) {
+    private fun retryLoad(view: WebView, url: String, giveUp: () -> Unit = {}) {
         val attempt = (failedLoads[url] ?: 0) + 1
-        if (attempt > LOAD_RETRIES) return
+        if (attempt > LOAD_RETRIES) {
+            giveUp()
+            return
+        }
         failedLoads[url] = attempt
         view.postDelayed({ if (!isDestroyed) view.loadUrl(url) }, 1_000L * attempt)
+    }
+
+    private fun online(): Boolean {
+        val active = connectivity?.activeNetwork ?: return false
+        return connectivity?.getNetworkCapabilities(active)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
+
+    /** The offline cover over a page that failed to load ([url]); null lifts it. */
+    private fun showOffline(url: String?) {
+        offlineUrl = url
+        binding.offline.isVisible = url != null
+    }
+
+    private fun reloadOffline() {
+        val url = offlineUrl ?: return
+        failedLoads.clear()
+        binding.webView.loadUrl(url)
+        // The tray failed with the feed and was put away as missing.
+        syncTray(refresh = true)
     }
 
     private fun close() {
@@ -666,7 +717,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         if (!network.watchesEmptyFeed) return
         val now = now()
         val watched = webReady && !messagesOnly && !loggedOut() && network.isFeed(binding.webView.url) &&
-            !binding.progress.isVisible && !binding.postLimit.isVisible && !session.isLocked(now) &&
+            !binding.progress.isVisible && !binding.postLimit.isVisible && !binding.offline.isVisible &&
+            !session.isLocked(now) &&
             ScrollBudget.remaining(session, rules, day(now), now) > 0
         if (!watched) {
             showEmptyFeed(emptyFeed.update(false, -1, now))
@@ -730,6 +782,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         unlockJob?.cancel()
+        // Never registered when the paywall closed the screen first.
+        runCatching { connectivity?.unregisterNetworkCallback(networkBack) }
         fileCallback?.onReceiveValue(null)
         binding.webView.apply {
             stopLoading()
@@ -818,7 +872,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private fun tickFeedTime() {
         val now = now()
         val counting = rules.dailyMinutes > 0 && !messagesOnly && !binding.postLimit.isVisible &&
-            !network.isMessages(binding.webView.url) && !loggedOut()
+            !binding.offline.isVisible && !network.isMessages(binding.webView.url) && !loggedOut()
         if (counting && lastTickAt > 0L) pendingFeedMs += (now - lastTickAt).coerceIn(0L, ScrollBudget.MAX_TICK_MS)
         lastTickAt = now
         val left = (ScrollBudget.timeLeftMs(session, rules) ?: Long.MAX_VALUE) - pendingFeedMs

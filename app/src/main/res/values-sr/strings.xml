@@ -483,6 +483,8 @@
     <string name="clean_feed_empty_title">Instagram trenutno ne prikazuje objave</string>
     <string name="clean_feed_empty_message">Probaj ponovo malo kasnije.</string>
     <string name="clean_feed_empty_reload">Učitaj ponovo</string>
+    <string name="clean_feed_offline_title">Nema interneta</string>
+    <string name="clean_feed_offline_message">Proveri vezu. Strana se sama učitava čim se veza vrati.</string>
     <string name="cd_clean_pause_decrease">Kraća pauza</string>
     <string name="cd_clean_pause_increase">Duža pauza</string>
     <string name="cd_clean_sessions_decrease">Manje sesija dnevno</string>

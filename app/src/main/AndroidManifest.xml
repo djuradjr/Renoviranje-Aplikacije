@@ -8,6 +8,9 @@
          Play Billing's datatransport telemetry, which this permission now lets
          through (it was stripped while the app was fully offline). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Clean feeds reload a page that failed offline once the network is back. Already
+         merged in from Play Billing; declared here because we use it ourselves. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
