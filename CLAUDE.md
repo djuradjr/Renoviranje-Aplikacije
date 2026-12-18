@@ -14,9 +14,9 @@ or manifest/permission change), **bb-billing** (payments/premium work).
   from `main`, the user merges. Remote: `https://github.com/djuradjr/Milioni-Kamioni.git`.
   Privacy URL (already wired in `SettingsFragment`):
   `https://djuradjr.github.io/Milioni-Kamioni/privacy.html`.
-- Public app name **"Block Doomscroll"** (release) / **"Block Doomscroll Test"** (debug) —
-  renamed from "Block Brainrot" on 2026-09-29; package ids and repo paths keep the old name,
-  set via `resValue` in `app/build.gradle.kts`.
+- Public app name **"CleanSocial"** (release) / **"CleanSocial Test"** (debug) —
+  renamed from "Block Doomscroll" on 2026-12-18 (and from "Block Brainrot" on 2026-09-29); package ids
+  and repo paths keep the old name, set via `resValue` in `app/build.gradle.kts`.
 - Package rebrand is **partial by design**: `namespace = com.example.stayfree` stays
   (never rename packages); `applicationId = com.djuki.blockbrainrot` (debug adds
   `.debug`, installs alongside release). applicationId is locked (1.0.0 is on Play).

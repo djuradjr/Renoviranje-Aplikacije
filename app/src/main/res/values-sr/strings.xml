@@ -7,11 +7,11 @@
     <string name="nav_settings">Podešavanja</string>
 
     <!-- Accessibility Service -->
-    <string name="accessibility_service_description">Block Doomscroll koristi uslugu pristupačnosti da prepozna koja je aplikacija ili sajt trenutno otvoren i primeni tvoja pravila blokiranja.</string>
+    <string name="accessibility_service_description">CleanSocial koristi uslugu pristupačnosti da prepozna koja je aplikacija ili sajt trenutno otvoren i primeni tvoja pravila blokiranja.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_usage_title">Pristup korišćenju</string>
-    <string name="onboarding_usage_desc">Block Doomscroll treba dozvolu da vidi statistiku korišćenja aplikacija. Tako ti pokazujemo tačno koliko vremena provodiš u svakoj aplikaciji.</string>
+    <string name="onboarding_usage_desc">CleanSocial treba dozvolu da vidi statistiku korišćenja aplikacija. Tako ti pokazujemo tačno koliko vremena provodiš u svakoj aplikaciji.</string>
     <string name="onboarding_accessibility_title">Uključi blokiranje</string>
     <string name="onboarding_accessibility_desc">Blokiranje radi preko Androidove usluge pristupačnosti, koju uključuješ u podešavanjima. Dodirni dugme ispod, pa prati ova tri koraka.</string>
     <string name="onboarding_accessibility_title_free">Uključi zaštitu</string>
@@ -20,7 +20,7 @@
 
     <!-- Prominent disclosure (Play policy) -->
     <string name="disclosure_title">Dozvola za pristupačnost</string>
-    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. Block Doomscroll nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
+    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. CleanSocial nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
     <string name="disclosure_accept">Prihvati i nastavi</string>
     <string name="disclosure_decline">Ne sada</string>
 
@@ -247,7 +247,7 @@
 
     <!-- Notifications -->
     <string name="notif_channel_foreground_name">Praćenje korišćenja</string>
-    <string name="notif_channel_foreground_desc">Block Doomscroll prati tvoje vreme korišćenja</string>
+    <string name="notif_channel_foreground_desc">CleanSocial prati tvoje vreme korišćenja</string>
     <string name="notif_channel_alerts_name">Upozorenja o korišćenju</string>
     <string name="notif_channel_alerts_desc">Upozorenja kada dostigneš limite korišćenja</string>
     <string name="notif_channel_summary_name">Dnevni pregled</string>
@@ -265,7 +265,7 @@
     <string name="dashboard_score_waiting">Skor stiže večeras</string>
     <string name="blocking_tools_section">Alati</string>
     <string name="content_block_count">%1$d.</string>
-    <string name="content_block_count_caption">put danas da te je Block Doomscroll zaustavio</string>
+    <string name="content_block_count_caption">put danas da te je CleanSocial zaustavio</string>
     <string name="focus_minutes_label">minuta</string>
     <string name="focus_drag_hint">Prevuci po prstenu za tačan broj minuta</string>
     <string name="focus_whitelist_desc">Prolaze samo aplikacije koje dozvoliš</string>
@@ -283,7 +283,7 @@
     <string name="category_distraction">Distrakcija</string>
     <string name="category_neutral">Neutralno</string>
     <string name="category_productive">Produktivno</string>
-    <string name="onboarding_privacy_note">Block Doomscroll nikome ne šalje ono što vidi. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
+    <string name="onboarding_privacy_note">CleanSocial nikome ne šalje ono što vidi. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
     <string name="onboarding_report_label">Tvojih poslednjih 7 dana</string>
     <string name="onboarding_report_total_label">Ukupno</string>
     <string name="onboarding_report_daily_label">Dnevno u proseku</string>
@@ -402,16 +402,16 @@
     <string name="a11y_guide_label">U podešavanjima koja se otvore</string>
     <string name="a11y_guide_step1">Preuzete aplikacije</string>
     <string name="a11y_guide_step1_hint">Na nekim telefonima: Instalirane aplikacije ili Instalirane usluge</string>
-    <string name="a11y_guide_step3">Koristi Block Doomscroll Screen Monitor</string>
+    <string name="a11y_guide_step3">Koristi CleanSocial Screen Monitor</string>
     <string name="a11y_guide_step3_hint">Uključi, pa dodirni Dozvoli</string>
 
     <!-- Baner na kontrolnoj tabli: sistem je ugasio uslugu pristupačnosti -->
     <string name="protection_stopped_title">Blokiranje je stalo</string>
-    <string name="protection_stopped_desc">Android je ugasio Block Doomscroll u pozadini, pa se trenutno ništa ne blokira. To obično uradi štednja baterije.</string>
+    <string name="protection_stopped_desc">Android je ugasio CleanSocial u pozadini, pa se trenutno ništa ne blokira. To obično uradi štednja baterije.</string>
     <string name="protection_stopped_cta">Ponovo uključi blokiranje</string>
     <string name="protection_battery_cta">Ne daj štednji baterije da ga gasi</string>
     <string name="battery_dialog_title">Neka blokiranje radi bez prekida</string>
-    <string name="battery_dialog_message">Na listi koja se otvori prikaži sve aplikacije, nađi Block Doomscroll i izaberi Ne optimizuj (na nekim telefonima: Bez ograničenja).</string>
+    <string name="battery_dialog_message">Na listi koja se otvori prikaži sve aplikacije, nađi CleanSocial i izaberi Ne optimizuj (na nekim telefonima: Bez ograničenja).</string>
     <string name="battery_dialog_open">Otvori podešavanja</string>
 
     <!-- Kratko otključavanje -->
