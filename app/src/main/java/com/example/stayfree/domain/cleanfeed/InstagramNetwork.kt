@@ -205,8 +205,11 @@ data object InstagramNetwork : CleanNetwork {
         """
         // The Explore tab stays: it is the only way to search, and the grid it would
         // open is redirected to plain search by decide().
+        // The header is fixed; the nav around it holds its place with a 45px spacer.
+        // Its own rule: an engine without :has() drops only this one.
         var CSS = 'a[href="/reels/"],a[href^="/reels/"]{display:none!important}' +
-          '[data-bb-home] header{display:none!important}';
+          '[data-bb-home] header{display:none!important}' +
+          '[data-bb-home] nav:has(header){display:none!important}';
         var INBOX = '/direct/inbox/';
         var KEYWORD = '$KEYWORD_PATH';
         var labels = [$labels];
@@ -331,18 +334,41 @@ data object InstagramNetwork : CleanNetwork {
      * tab bar, "Use the app") and everything else beside the tray hidden, the tray
      * pinned to the top. The tray
      * is found as the horizontal scroller around a story ring (a canvas inside a
-     * button), never by label, so it works in any language. Evaluates to the tray
+     * button), or around "Your story" when no ring is there, never by label, so it
+     * works in any language. Evaluates to the tray
      * height in CSS px (= dp), 0 while the tray has not rendered yet, -1 logged out.
      */
     override val trayJs = """
         (function(){
-          function tray(){
-            var ring = document.querySelector('[role="button"] canvas');
-            for (var n = ring; n && n !== document.body; n = n.parentElement) {
+          function scroller(el){
+            for (var n = el; n && n !== document.body; n = n.parentElement) {
               var ox = getComputedStyle(n).overflowX;
               if (ox === 'auto' || ox === 'scroll') return n;
             }
             return null;
+          }
+          function tray(){
+            // Posts carry rings too: only rings outside an article are stories.
+            var rings = document.querySelectorAll('[role="button"] canvas');
+            for (var i = 0; i < rings.length; i++) {
+              if (rings[i].closest('article')) continue;
+              var s = scroller(rings[i]);
+              if (s) return s;
+            }
+            // No unseen story: the tray holds only "Your story", a picture without a
+            // ring. It is then the topmost visible horizontal scroller around a picture,
+            // one row high (the tray WebView is only as tall as the tray, so no viewport
+            // fraction works here).
+            var best = null, top = 0, imgs = document.querySelectorAll('img');
+            for (var j = 0; j < imgs.length; j++) {
+              if (imgs[j].closest('article')) continue;
+              var c = scroller(imgs[j]);
+              if (!c) continue;
+              var r = c.getBoundingClientRect();
+              if (r.height <= 0 || r.height > 300) continue;
+              if (!best || r.top < top) { best = c; top = r.top; }
+            }
+            return best;
           }
           function fit(){
             if (!document.getElementById('bb-tray')) {
