@@ -93,11 +93,13 @@
         <!-- Clean Instagram / Facebook / YouTube (premium): the site on a feed of followed
              accounts, with a scroll limit. One activity per network, singleTask: the
              block screen and Block Apps reopen the same page instead of stacking
-             copies. configChanges: a rotation must not reload the feed. -->
+             copies. configChanges: a rotation must not reload the feed. Instagram is
+             portrait only: in landscape the page is wide enough for its desktop layout. -->
         <activity
             android:name=".ui.cleanfeed.CleanInstagramActivity"
             android:exported="false"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.StayFree"
             android:windowSoftInputMode="adjustResize" />
