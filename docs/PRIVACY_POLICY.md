@@ -1,13 +1,13 @@
-# Block Doomscroll — Privacy Policy
+# CleanSocial — Privacy Policy
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-18_
 
-Block Doomscroll is a screen-time tracking and app-blocking application. This policy
+CleanSocial (formerly CleanSocial) is a screen-time tracking and app-blocking application. This policy
 explains what data the app handles and where it goes.
 
 ## The short version
 
-**Your data stays on your device.** Block Doomscroll has no servers: it never sends
+**Your data stays on your device.** CleanSocial has no servers: it never sends
 your usage, your rules or what its Accessibility Service sees to us or to anyone
 else. There are no accounts, no analytics and no ads.
 
@@ -29,7 +29,7 @@ handled by Google Play.
   open, messages, comments — is exchanged between you and Meta, Google or TikTok
   under their own privacy policies, exactly as in a browser.
 - Your sign-in is kept as that website's cookies, stored only in the app's web
-  storage on your device. Block Doomscroll never reads your password, your cookies
+  storage on your device. CleanSocial never reads your password, your cookies
   or the content of these pages, and never sends them anywhere.
 - To enforce your post and video limits, the app counts on your device how many
   posts or videos you opened in the current session (by their public id, e.g. a
@@ -37,7 +37,7 @@ handled by Google Play.
   session.
 - Clean Facebook and Clean TikTok show the desktop versions of facebook.com and
   tiktok.com, so those sites see the app as a desktop browser.
-- Block Doomscroll is not affiliated with or endorsed by Meta, Google or TikTok.
+- CleanSocial is not affiliated with, endorsed by or sponsored by Meta, Google or TikTok.
 - Uninstalling the app or clearing its storage deletes these sign-ins from your
   phone.
 
@@ -55,7 +55,7 @@ handled by Google Play.
 
 ## Accessibility Service disclosure
 
-Block Doomscroll uses Android's Accessibility Service to detect which app is in the
+CleanSocial uses Android's Accessibility Service to detect which app is in the
 foreground and, when you have configured website blocking, to read the browser
 address bar. This is the only mechanism Android provides to block an app or
 website at the moment it is opened. The information read this way is:
@@ -66,7 +66,7 @@ website at the moment it is opened. The information read this way is:
 
 ## Purchases and subscriptions
 
-Subscriptions are sold and processed by Google Play. Block Doomscroll never sees
+Subscriptions are sold and processed by Google Play. CleanSocial never sees
 your card, billing address, or Google account details. The app asks Google Play
 only one question — whether this Google account currently has an active
 subscription — and stores only the yes/no answer on your device. Cancel anytime
@@ -88,7 +88,7 @@ in your accounts there.)
 
 ## Children
 
-Block Doomscroll does not collect personal data from anyone, including children.
+CleanSocial does not collect personal data from anyone, including children.
 
 ## Changes
 
