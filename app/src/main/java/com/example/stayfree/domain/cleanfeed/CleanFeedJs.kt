@@ -150,13 +150,6 @@ object CleanFeedJs {
           unclip();
           hide();
         }
-        // A post opened outside the feed (search, a profile, notifications): the app
-        // counts it only if the feed has not already.
-        window.__bbMarkSeen = function(id){
-          if (seen[id]) return 0;
-          seen[id] = 1;
-          return 1;
-        };
         // Polled every second: also the safety net that re-applies the end state and
         // counts posts already on screen without a scroll. Returns the new posts' ids.
         window.__bbTake = function(){

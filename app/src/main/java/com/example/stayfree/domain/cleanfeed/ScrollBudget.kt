@@ -104,12 +104,13 @@ object ScrollBudget {
     }
 
     /**
-     * A single post or video opened by id: counted once per session. One already
-     * counted stays open even past the limit, so the video that spent it can be finished.
+     * A single post or video opened by id: counted once per session, and never when the
+     * feed already counted it. One already counted stays open even past the limit, so
+     * the video that spent it can be finished.
      */
     fun openPost(s: ScrollSession, id: String, rules: Rules, day: Day, now: Long): ScrollSession {
         val c = current(s, rules, day, now)
-        if (id in c.opened || c.isLocked(now)) return c
+        if (id in c.opened || id in c.seen || c.isLocked(now)) return c
         return addPosts(c, 1, rules, day, now).copy(opened = (c.opened + id).takeLast(MAX_OPENED))
     }
 

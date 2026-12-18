@@ -146,6 +146,13 @@ class ScrollBudgetTest {
         assertEquals(1, ScrollBudget.seePosts(opened, listOf("a"), rules, today, t0).posts)
     }
 
+    @Test fun `a post seen in the feed opens on its own without counting again`() {
+        val s = ScrollBudget.seePosts(session(), listOf("a"), rules, today, t0)
+        val opened = ScrollBudget.openPost(s, "a", rules, today, t0 + min)
+        assertEquals(1, opened.posts)
+        assertTrue("a" !in opened.opened)
+    }
+
     @Test fun `seen feed posts outlive the session`() {
         var s = ScrollBudget.seePosts(session(posts = 19, last = t0, n = 1), listOf("a"), rules, today, t0)
         assertTrue(s.isLocked(t0))

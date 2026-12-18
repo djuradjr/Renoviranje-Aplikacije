@@ -249,7 +249,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 logNav("feed at $url -> $nav")
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
                 injectPageJs(view)
-                gatePost(view, url, previous = lastFeedUrl)
+                gatePost(url, previous = lastFeedUrl)
                 // Back from a story or a profile: the tray's rings are stale. Not on the
                 // first page: setUpStories has just loaded the tray.
                 syncTray(refresh = lastFeedUrl != null && network.isFeed(url) && !network.isFeed(lastFeedUrl))
@@ -576,7 +576,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
      * from messages is always shown and never counted; where the user goes from it
      * follows the normal rule.
      */
-    private fun gatePost(view: WebView, url: String, previous: String?) {
+    private fun gatePost(url: String, previous: String?) {
         if (messagesOnly) {
             if (!timeUpShown) showPostLimit(false)
             return
@@ -588,8 +588,9 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             return
         }
         if (network.isMessages(previous)) postFromMessages = id
-        // Already counted this session (also the one that spent the limit): free to finish.
-        if (id == postFromMessages || id in session.opened) {
+        // Already counted (opened this session, or seen in the feed; also the one that spent
+        // the limit): free to finish, its comments included.
+        if (id == postFromMessages || id in session.opened || id in session.seen) {
             showPostLimit(false)
             return
         }
@@ -598,14 +599,9 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             return
         }
         showPostLimit(false)
-        val markJs = "(function(id){if(window.__bbMarkSeen)return window.__bbMarkSeen(id);return 1;})(" +
-            JSONObject.quote(id) + ")"
-        view.evaluateJavascript(markJs) { result ->
-            if (result != "1") return@evaluateJavascript
-            lifecycleScope.launch {
-                session = prefs.updateCleanFeedSession(network.id) { ScrollBudget.openPost(it, id, rules, day(), now()) }
-                render()
-            }
+        lifecycleScope.launch {
+            session = prefs.updateCleanFeedSession(network.id) { ScrollBudget.openPost(it, id, rules, day(), now()) }
+            render()
         }
     }
 
