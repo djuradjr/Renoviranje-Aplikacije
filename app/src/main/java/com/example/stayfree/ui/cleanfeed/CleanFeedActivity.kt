@@ -208,6 +208,8 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             // Rotation or a process restore keeps the page the user was on.
             if (savedInstanceState?.let { binding.webView.restoreState(it) } == null) {
                 binding.webView.loadUrl(startUrl())
+                // Offline WebView takes ~10 s to give up on the page: say so at once.
+                if (!online()) showOffline(startUrl())
             }
             render()
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
