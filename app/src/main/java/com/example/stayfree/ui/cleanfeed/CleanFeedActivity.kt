@@ -746,7 +746,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        binding.btnActivity.isVisible = !network.keepsSiteHeader && !messagesOnly
+        // Logged out the site shows only its login: no budget or notifications to show.
+        val out = loggedOut()
+        binding.btnActivity.isVisible = !network.keepsSiteHeader && !messagesOnly && !out
+        binding.tvCounter.isVisible = !out
         if (messagesOnly) {
             // No budget here: the counter becomes a "Messages only" label.
             binding.tvCounter.setText(R.string.clean_feed_messages_only)
@@ -816,7 +819,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
     private fun tickFeedTime() {
         val now = now()
         val counting = rules.dailyMinutes > 0 && !messagesOnly && !binding.postLimit.isVisible &&
-            !network.isMessages(binding.webView.url)
+            !network.isMessages(binding.webView.url) && !loggedOut()
         if (counting && lastTickAt > 0L) pendingFeedMs += (now - lastTickAt).coerceIn(0L, ScrollBudget.MAX_TICK_MS)
         lastTickAt = now
         val left = (ScrollBudget.timeLeftMs(session, rules) ?: Long.MAX_VALUE) - pendingFeedMs
@@ -839,7 +842,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
 
     /** The timer chip: time left on the feed today. Hidden without a limit or in "messages only". */
     private fun renderTimeLeft(leftMs: Long = (ScrollBudget.timeLeftMs(session, rules) ?: Long.MAX_VALUE) - pendingFeedMs) {
-        val show = rules.dailyMinutes > 0 && !messagesOnly
+        val show = rules.dailyMinutes > 0 && !messagesOnly && !loggedOut()
         binding.tvTimeLeft.isVisible = show
         if (!show) return
         val s = (leftMs.coerceAtLeast(0L) + 999) / 1000
