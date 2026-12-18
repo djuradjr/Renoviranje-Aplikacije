@@ -13,8 +13,9 @@ package com.example.stayfree.domain.cleanfeed
  * The adapter may use the core's `off(el)`, `on(el)`, `shown(el)` and `ended`.
  *
  * Idempotent: safe to run on every page load and in-site navigation. No JavaScript
- * interface is exposed to the page: the app pulls the count with `__bbTake()` (and
- * the posts on screen with `__bbShown()`) and pushes what is left with `__bbSet()`.
+ * interface is exposed to the page: the app pulls the ids of newly seen posts with
+ * `__bbTake()` (and the posts on screen with `__bbShown()`) and pushes what is left,
+ * with the posts already counted, through `__bbSet()`.
  */
 object CleanFeedJs {
 
@@ -48,30 +49,22 @@ object CleanFeedJs {
           for (var i = 0; i < OFF.length; i++) el.style.removeProperty(OFF[i]);
         }
 
-        var seen = {}, seenList = [], fresh = 0, budget = -1, ended = false, cfg = {};
-        // Kept for the tab's life: opening a story or a profile reloads the feed, and
-        // the posts on top must not be counted again each time.
-        try {
-          seenList = (sessionStorage.getItem('bb-seen') || '').split(',').filter(Boolean);
-          for (var k = 0; k < seenList.length; k++) seen[seenList[k]] = 1;
-        } catch (e) {}
-        function markSeen(id){
-          seen[id] = 1; seenList.push(id);
-          if (seenList.length > 500) seenList = seenList.slice(-500);
-          try { sessionStorage.setItem('bb-seen', seenList.join(',')); } catch (e) {}
-        }
+        // Posts already counted come from the app with __bbSet (they outlive this page:
+        // reopening the screen must not count the posts on top again); fresh holds the
+        // ids counted here since the app last took them.
+        var seen = {}, fresh = [], budget = -1, ended = false, cfg = {};
         function shown(a){ return !a.hasAttribute('data-bb-off'); }
         function track(){
           if (!counts() || budget < 0 || ended) return;
           hide();
           var arts = posts(), line = window.innerHeight * 0.5;
-          for (var i = 0; i < arts.length && fresh < budget; i++) {
+          for (var i = 0; i < arts.length && fresh.length < budget; i++) {
             if (!shown(arts[i]) || arts[i].getBoundingClientRect().top > line) continue;
             var id = postId(arts[i]);
             if (!id || seen[id]) continue;
-            markSeen(id); fresh++;
+            seen[id] = 1; fresh.push(id);
           }
-          if (fresh >= budget) end();
+          if (fresh.length >= budget) end();
         }
         function card(){
           var c = document.getElementById('bb-end');
@@ -161,16 +154,16 @@ object CleanFeedJs {
         // counts it only if the feed has not already.
         window.__bbMarkSeen = function(id){
           if (seen[id]) return 0;
-          markSeen(id);
+          seen[id] = 1;
           return 1;
         };
         // Polled every second: also the safety net that re-applies the end state and
-        // counts posts already on screen without a scroll.
+        // counts posts already on screen without a scroll. Returns the new posts' ids.
         window.__bbTake = function(){
           if (ended) { if (counts()) endPass(); } else track();
-          var n = fresh; fresh = 0;
-          if (budget > 0) budget = Math.max(budget - n, 0);
-          return n;
+          var ids = fresh; fresh = [];
+          if (budget > 0) budget = Math.max(budget - ids.length, 0);
+          return ids;
         };
         // Posts shown on the feed; -1 off the feed or once it ends in the card.
         window.__bbShown = function(){
@@ -180,6 +173,8 @@ object CleanFeedJs {
           return n;
         };
         window.__bbSet = function(remaining, c){
+          var known = c.seen || [];
+          for (var k = 0; k < known.length; k++) seen[known[k]] = 1;
           cfg = c; budget = remaining;
           if (remaining <= 0) end();
           else if (ended) reopen();

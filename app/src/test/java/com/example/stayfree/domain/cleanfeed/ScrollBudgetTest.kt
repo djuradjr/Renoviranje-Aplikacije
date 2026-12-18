@@ -132,6 +132,33 @@ class ScrollBudgetTest {
         assertEquals(3, after.posts)
     }
 
+    @Test fun `feed posts count once by id, also when the screen reopens`() {
+        var s = ScrollBudget.seePosts(session(), listOf("a", "b"), rules, today, t0)
+        assertEquals(2, s.posts)
+        // Reopened: the page reports the same posts on top again.
+        s = ScrollBudget.seePosts(s, listOf("a", "b", "c"), rules, today, t0 + min)
+        assertEquals(3, s.posts)
+        assertEquals(listOf("a", "b", "c"), s.seen)
+    }
+
+    @Test fun `a post opened on its own is not counted again in the feed`() {
+        val opened = ScrollBudget.openPost(session(), "a", rules, today, t0)
+        assertEquals(1, ScrollBudget.seePosts(opened, listOf("a"), rules, today, t0).posts)
+    }
+
+    @Test fun `seen feed posts outlive the session`() {
+        var s = ScrollBudget.seePosts(session(posts = 19, last = t0, n = 1), listOf("a"), rules, today, t0)
+        assertTrue(s.isLocked(t0))
+        s = ScrollBudget.seePosts(s, listOf("a", "b"), rules, today, t0 + pause)
+        assertEquals(1, s.posts)
+        assertEquals(listOf("a", "b"), s.seen)
+    }
+
+    @Test fun `nothing is counted or remembered while locked`() {
+        val locked = session(20, t0, t0 + pause, n = 1)
+        assertEquals(locked, ScrollBudget.seePosts(locked, listOf("a"), rules, today, t0 + min))
+    }
+
     @Test fun `opened videos are forgotten when the next session starts`() {
         var s = session()
         for (id in listOf("a", "b", "c")) s = ScrollBudget.openPost(s, id, videos, today, t0)

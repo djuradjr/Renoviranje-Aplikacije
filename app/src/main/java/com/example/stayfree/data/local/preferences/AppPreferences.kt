@@ -433,6 +433,7 @@ class AppPreferences @Inject constructor(
                 .put("dayLock", result.dayLocked)
                 .put("opened", result.opened.joinToString(","))
                 .put("used", result.usedMs)
+                .put("seen", result.seen.joinToString(","))
                 .toString()
         }
         return result
@@ -444,7 +445,8 @@ class AppPreferences @Inject constructor(
             val o = JSONObject(json)
             ScrollSession(o.optInt("posts"), o.optLong("last"), o.optLong("until"),
                 o.optString("day"), o.optInt("n"), o.optBoolean("dayLock"),
-                o.optString("opened").split(',').filter { it.isNotEmpty() }, o.optLong("used"))
+                o.optString("opened").split(',').filter { it.isNotEmpty() }, o.optLong("used"),
+                o.optString("seen").split(',').filter { it.isNotEmpty() })
         } catch (e: Exception) {
             ScrollSession()
         }

@@ -20,7 +20,12 @@ data class ScrollSession(
     /** Single posts/videos already counted this session: reopening one costs nothing. */
     val opened: List<String> = emptyList(),
     /** Time spent on the feed on [day] (messages don't count), for [ScrollBudget.Rules.dailyMinutes]. */
-    val usedMs: Long = 0L
+    val usedMs: Long = 0L,
+    /**
+     * Feed posts already counted, kept across sessions: the screen reopens on the same
+     * posts on top, and they must not count again ([ScrollBudget.seePosts]).
+     */
+    val seen: List<String> = emptyList()
 ) {
     fun isLocked(now: Long): Boolean = lockedUntil > now
 }
@@ -110,6 +115,20 @@ object ScrollBudget {
 
     private const val MAX_OPENED = 100
 
+    /**
+     * Feed posts that scrolled into view, by id: each counts once, and a post already
+     * counted (in the feed or opened on its own) never again.
+     */
+    fun seePosts(s: ScrollSession, ids: List<String>, rules: Rules, day: Day, now: Long): ScrollSession {
+        val c = current(s, rules, day, now)
+        if (c.isLocked(now)) return c
+        val new = ids.distinct().filter { it !in c.seen && it !in c.opened }
+        if (new.isEmpty()) return c
+        return addPosts(c, new.size, rules, day, now).copy(seen = (c.seen + new).takeLast(MAX_SEEN))
+    }
+
+    private const val MAX_SEEN = 300
+
     /** Remaining posts this session (0 while locked). */
     fun remaining(s: ScrollSession, rules: Rules, day: Day, now: Long): Int {
         val c = current(s, rules, day, now)
@@ -133,7 +152,8 @@ object ScrollBudget {
     /** Today's feed time is used up: only messages until the next day. */
     fun timeSpent(s: ScrollSession, rules: Rules): Boolean = timeLeftMs(s, rules) == 0L
 
-    private fun fresh(s: ScrollSession) = ScrollSession(day = s.day, sessionsToday = s.sessionsToday, usedMs = s.usedMs)
+    private fun fresh(s: ScrollSession) =
+        ScrollSession(day = s.day, sessionsToday = s.sessionsToday, usedMs = s.usedMs, seen = s.seen)
 
     private fun usedUp(s: ScrollSession, rules: Rules) =
         rules.sessionsPerDay > 0 && s.sessionsToday >= rules.sessionsPerDay

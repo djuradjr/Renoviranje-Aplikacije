@@ -49,6 +49,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Date
 import java.util.Locale
@@ -120,7 +121,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val TRAY_SLIDE_MS = 180L
         private const val BLANK_URL = "about:blank"
         private const val LOAD_RETRIES = 2
-        private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : 0"
+        private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : []"
         private const val SHOWN_JS = "window.__bbShown ? window.__bbShown() : -1"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
         private const val PAUSE_MEDIA_JS =
@@ -652,13 +653,14 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         else getString(texts.endMessage,
             DateFormat.getTimeFormat(this).format(Date(session.lockedUntil)))
 
-    /** The page counts friends' posts as they scroll into view; we persist them. */
+    /** The page reports friends' posts (by id) as they scroll into view; we persist them. */
     private fun pollSeenPosts() {
         binding.webView.evaluateJavascript(TAKE_JS) { result ->
-            val posts = result?.toIntOrNull() ?: 0
-            if (posts <= 0) return@evaluateJavascript
+            val array = runCatching { JSONArray(result) }.getOrNull() ?: return@evaluateJavascript
+            val ids = (0 until array.length()).mapNotNull { array.optString(it).ifEmpty { null } }
+            if (ids.isEmpty()) return@evaluateJavascript
             lifecycleScope.launch {
-                session = prefs.updateCleanFeedSession(network.id) { ScrollBudget.addPosts(it, posts, rules, day(), now()) }
+                session = prefs.updateCleanFeedSession(network.id) { ScrollBudget.seePosts(it, ids, rules, day(), now()) }
                 render()
             }
         }
@@ -779,6 +781,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             .put("messages", getString(texts.cardLink))
             .put("stories", getString(texts.cardTop))
             .put("accent", String.format("#%06X", 0xFFFFFF and ContextCompat.getColor(this, R.color.skor_focus)))
+            .put("seen", JSONArray(session.seen + session.opened))
         binding.webView.evaluateJavascript("window.__bbSet && window.__bbSet($remaining, $card)", null)
         if (locked) scheduleUnlock(session.lockedUntil - now)
         else if (binding.postLimit.isVisible) showPostLimit(false)
