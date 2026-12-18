@@ -137,6 +137,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
         private const val LOAD_RETRIES = 2
         private const val TAKE_JS = "window.__bbTake ? window.__bbTake() : []"
         private const val SHOWN_JS = "window.__bbShown ? window.__bbShown() : -1"
+        private const val CLOSE_LAYER_JS = "window.__bbCloseLayer ? window.__bbCloseLayer() : 0"
         private const val EXTRA_HOME_ON_CLOSE = "home_on_close"
         private const val PAUSE_MEDIA_JS =
             "document.querySelectorAll('video,audio').forEach(function(m){if(!m.paused)m.pause();})"
@@ -186,7 +187,11 @@ abstract class CleanFeedActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 val web = binding.webView
                 if (binding.postLimit.isVisible) leavePost()
-                else if (webReady && web.canGoBack()) web.goBack() else close()
+                else if (!webReady) close()
+                // An overlay the page opened without a history entry closes first.
+                else web.evaluateJavascript(CLOSE_LAYER_JS) { closed ->
+                    if (closed != "1") { if (web.canGoBack()) web.goBack() else close() }
+                }
             }
         })
 

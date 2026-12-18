@@ -277,6 +277,31 @@ data object InstagramNetwork : CleanNetwork {
             }
           }
         }
+        // A reel opened in a conversation plays in an overlay with no history entry, so
+        // Back went past the conversation to the inbox. Back closes the overlay first,
+        // through its own close button: the small top-left button with an icon that is
+        // not covered (the conversation's own one lies underneath). Position, not label.
+        window.__bbCloseLayer = function(){
+          if (location.pathname.indexOf('/direct/') !== 0) return 0;
+          var open = false, vs = document.querySelectorAll('video');
+          for (var i = 0; i < vs.length && !open; i++) {
+            var v = vs[i].getBoundingClientRect();
+            open = v.width >= innerWidth * 0.9 && v.height >= innerHeight * 0.6 && v.top < innerHeight && v.bottom > 0;
+          }
+          if (!open) return 0;
+          var best = null, score = 0, bs = document.querySelectorAll('[role="button"],button');
+          for (var j = 0; j < bs.length; j++) {
+            var r = bs[j].getBoundingClientRect();
+            if (!r.width || r.width > 80 || r.height > 80 || r.left > innerWidth / 4 ||
+              r.top < 0 || r.top > innerHeight / 6 || !bs[j].querySelector('svg')) continue;
+            var hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (!hit || !bs[j].contains(hit)) continue;
+            if (!best || r.left + r.top < score) { best = bs[j]; score = r.left + r.top; }
+          }
+          if (!best) return 0;
+          best.click();
+          return 1;
+        };
         function pin(s){
           s.setAttribute('data-bb-pin', String(s.scrollTop));
           s.style.setProperty('overflow-y', 'hidden', 'important');
