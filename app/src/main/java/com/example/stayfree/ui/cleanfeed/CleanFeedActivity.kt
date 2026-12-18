@@ -249,8 +249,9 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 if (nav is Nav.Redirect && nav.url != url) view.loadUrl(nav.url)
                 injectPageJs(view)
                 gatePost(view, url, previous = lastFeedUrl)
-                // Back from a story or a profile: the tray's rings are stale.
-                syncTray(refresh = network.isFeed(url) && !network.isFeed(lastFeedUrl))
+                // Back from a story or a profile: the tray's rings are stale. Not on the
+                // first page: setUpStories has just loaded the tray.
+                syncTray(refresh = lastFeedUrl != null && network.isFeed(url) && !network.isFeed(lastFeedUrl))
                 lastFeedUrl = url
                 updateTray()
                 render()
