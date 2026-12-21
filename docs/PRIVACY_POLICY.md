@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-18_
 
-CleanSocial (formerly CleanSocial) is a screen-time tracking and app-blocking application. This policy
+CleanSocial (formerly Block Doomscroll) is a screen-time tracking and app-blocking application. This policy
 explains what data the app handles and where it goes.
 
 ## The short version
