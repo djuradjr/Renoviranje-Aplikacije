@@ -32,6 +32,11 @@ active window info).
 >    the browser's address bar, to read the current URL and match it against
 >    the user's blocklist.
 >
+> When a blocked app has just been opened, the service holds a plain cover with that
+> app's icon and a lock over it for about two seconds (five at most) while the block
+> screen opens. It covers only the blocked app and is removed as soon as the user
+> leaves; Home and Back keep working.
+>
 > The service never reads, stores, or transmits general screen text, messages,
 > or content beyond the URL described above. The user selects every blocked
 > target, except strict mode: once the user enables the service (explained on the

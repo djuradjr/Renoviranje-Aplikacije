@@ -13,6 +13,14 @@ import kotlinx.coroutines.launch
 /** "Open clean <network>" on a block screen: premium opens it, free sees PRO and the paywall. */
 object CleanFeedEntry {
 
+    /**
+     * The clean feed offered in place of a blocked app, or null. Focus, Sleep and schedules
+     * mean "not this app at all", so there it is not offered; every other block of an app
+     * with one (strict mode included) offers it.
+     */
+    fun standIn(packageName: String, blockReason: String): CleanNetwork? =
+        CleanNetwork.forPackage(packageName)?.takeIf { blockReason !in setOf("FOCUS", "SLEEP", "SCHEDULED") }
+
     fun bind(
         activity: Activity,
         entry: ViewCleanFeedButtonBinding,

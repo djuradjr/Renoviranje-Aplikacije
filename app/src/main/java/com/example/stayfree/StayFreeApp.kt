@@ -15,6 +15,7 @@ import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.data.repository.BlockingRepository
 import com.example.stayfree.service.TrackingScheduler
+import com.example.stayfree.ui.common.OwnScreen
 import com.example.stayfree.util.AppearanceModes
 import com.example.stayfree.util.NotificationUtils
 import com.example.stayfree.util.PinHasher
@@ -39,6 +40,7 @@ class StayFreeApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(OwnScreen)
         // Synchronous read on purpose: an async apply would flash the wrong
         // theme on cold start, then visibly recreate the first activity.
         val appearance = runBlocking { prefs.appearanceMode.first() }

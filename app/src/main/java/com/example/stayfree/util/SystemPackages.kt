@@ -20,11 +20,15 @@ object SystemPackages {
         val pm = context.packageManager
         val set = mutableSetOf(context.packageName)
         set.addAll(STATIC_EXEMPT)
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName?.let { set.add(it) }
+        launcher(context)?.let { set.add(it) }
         val dial = Intent(Intent.ACTION_DIAL)
         pm.resolveActivity(dial, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName?.let { set.add(it) }
         return set
+    }
+
+    fun launcher(context: Context): String? {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
     }
 
     fun keyboards(context: Context): Set<String> {

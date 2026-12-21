@@ -77,6 +77,11 @@ bug. Check every item before submit.
   (verified 3/3 on the emulator with the op denied). Unverified on MIUI, whose own
   "background pop-ups" switch may still block them — check on a real Xiaomi before
   calling it done there; the fallback is a TYPE_ACCESSIBILITY_OVERLAY window.
+- **Start-up cover** (`service/HostCover`, 2026-12-21): a TYPE_ACCESSIBILITY_OVERLAY window
+  over a just-opened blocked app, so its own start-up screens don't flicker through ours.
+  Keep it unfocusable, time-bounded (`HostSettle.MAX_MS`) and dropped the moment any other
+  app is in front: over Settings or an uninstall dialog it would break §6. Google's a11y
+  policy doesn't mention overlays, but changed API use means resubmitting the declaration.
 - **No `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`**: Play allows the direct exemption
   prompt only for narrow use cases. The dashboard banner (shown when the system
   killed the service) opens the system list instead

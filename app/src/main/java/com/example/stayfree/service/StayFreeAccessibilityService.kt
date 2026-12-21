@@ -21,6 +21,9 @@ import com.example.stayfree.domain.strict.StrictSocialApps
 import com.example.stayfree.domain.unlock.ShortUnlock
 import com.example.stayfree.domain.unlock.UnlockGrant
 import com.example.stayfree.ui.blocking.FocusModeState
+import com.example.stayfree.ui.cleanfeed.CleanFeedActivity
+import com.example.stayfree.ui.cleanfeed.CleanFeedEntry
+import com.example.stayfree.ui.common.OwnScreen
 import com.example.stayfree.ui.content.ContentBlockActivity
 import com.example.stayfree.ui.overlay.BlockOverlayActivity
 import com.example.stayfree.ui.unlock.ShortUnlockActivity
@@ -56,6 +59,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
     @Volatile private var blockedPackagesCache = emptySet<String>()
     // Packages never blocked by global modes (focus/sleep): self, launcher, systemui, dialer, settings
     @Volatile private var exemptPackages = emptySet<String>()
+    @Volatile private var launcherPackage = ""
     // Keyboards. Their window events would read as an app switch — Focus blocking the
     // keyboard itself, session timers reset mid-typing — so they are ignored like our own.
     @Volatile private var imePackages = emptySet<String>()
@@ -105,6 +109,8 @@ class StayFreeAccessibilityService : AccessibilityService() {
     private var bootCount = 0
     // Main thread only: per key, the grant being counted down and its notification job.
     private val unlockJobs = mutableMapOf<String, Pair<UnlockGrant, Job>>()
+    private val hostCover = HostCover(this, serviceScope)
+    private var coveredRecheckJob: Job? = null
 
     companion object {
         private const val TAG = "MoreMoneyA11y"
@@ -114,6 +120,12 @@ class StayFreeAccessibilityService : AccessibilityService() {
         private const val UNBIND_WRITE_TIMEOUT_MS = 500L
         private const val CACHE_REFRESH_INTERVAL_MS = 30_000L
         private const val INAPP_CHECK_DEBOUNCE_MS = 500L
+        // An event skipped because our screen was in front is looked at again after this.
+        private const val COVERED_RECHECK_MS = 700L
+        private const val COVERED_RECHECKS = 5
+        // Only an app that has just been opened still brings up screens of its own; a block
+        // in the middle of a session needs no cover.
+        private const val HOST_STARTUP_MS = 10_000L
         // How often to sample the foreground browser's URL bar (website blocking).
         private const val BROWSER_POLL_MS = 700L
         // Min gap between two block-screen launches (covers CONTENT_CHANGED bursts).
@@ -143,6 +155,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         exemptPackages = computeExemptPackages()
+        launcherPackage = SystemPackages.launcher(this).orEmpty()
         imePackages = computeImePackages()
         bootCount = unlockGate.bootCount
         serviceScope.launch(Dispatchers.Main) { prefs.shortUnlocks.distinctUntilChanged().collect { onUnlocksChanged(it) } }
@@ -160,6 +173,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
      * uses the difference to offer the battery exemption only when the system stopped us.
      */
     override fun onUnbind(intent: Intent?): Boolean {
+        hostCover.hide()
         runBlocking {
             withTimeoutOrNull(UNBIND_WRITE_TIMEOUT_MS) {
                 prefs.setAccessibilityState(AppPreferences.A11Y_UNBOUND)
@@ -200,6 +214,8 @@ class StayFreeAccessibilityService : AccessibilityService() {
         val now = System.currentTimeMillis()
 
         if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            // Anything but the covered app (launcher, a call, Settings) is never held back.
+            if (pkg == hostCover.pkg) hostCover.onHostScreen() else hostCover.hide()
             // New foreground window — reset session tracking on app switch
             if (currentForegroundPackage != pkg) {
                 currentForegroundPackage = pkg
@@ -219,7 +235,16 @@ class StayFreeAccessibilityService : AccessibilityService() {
     }
 
     private suspend fun evaluateForeground(pkg: String, now: Long) {
-        if (isUnlocked(ShortUnlock.appKey(pkg))) return
+        if (isUnlocked(ShortUnlock.appKey(pkg))) {
+            if (hostCover.pkg == pkg) hostCover.hide()
+            return
+        }
+        // The app behind our screen, or behind the launcher right after Home, keeps emitting
+        // events; reacting to them restarted the block over itself or over the launcher.
+        if (OwnScreen.inFrontSince() != null || (pkg != launcherPackage && frontPackage() == launcherPackage)) {
+            recheckUnderUs(pkg)
+            return
+        }
 
         if (StrictSocialApps.isSocial(pkg) && pkg !in exemptPackages && pkg !in imePackages) {
             // The app behind the block keeps emitting events; count one block per open.
@@ -273,6 +298,32 @@ class StayFreeAccessibilityService : AccessibilityService() {
 
         // 5) Per-content overlay blocking (Reels/Shorts)
         handleContentBlock(pkg)
+    }
+
+    /**
+     * [pkg] may have come over our screen in the same instant and emit nothing more, so a
+     * skipped event is evaluated once more if that app turns out to be in front. The window
+     * itself is asked: right after Home, [currentForegroundPackage] still names the app, and
+     * the block came back over the launcher. No window yet = the app is still drawing it.
+     */
+    private fun recheckUnderUs(pkg: String) {
+        coveredRecheckJob?.cancel()
+        coveredRecheckJob = serviceScope.launch(Dispatchers.Main) {
+            repeat(COVERED_RECHECKS) {
+                delay(COVERED_RECHECK_MS)
+                if (OwnScreen.inFrontSince() != null) return@launch
+                val front = frontPackage() ?: return@repeat
+                if (front == pkg) evaluateForeground(pkg, System.currentTimeMillis())
+                return@launch
+            }
+        }
+    }
+
+    private fun frontPackage(): String? {
+        val root = rootInActiveWindow ?: return null
+        val front = root.packageName?.toString()
+        root.recycle()
+        return front
     }
 
     private fun isUnlocked(key: String): Boolean =
@@ -544,12 +595,23 @@ class StayFreeAccessibilityService : AccessibilityService() {
         )
     }
 
+    /** Main thread only. */
     private fun showBlockOverlay(pkg: String, reason: String) {
         if ((!premiumActive && reason != REASON_STRICT_SOCIAL) || isUnlocked(ShortUnlock.appKey(pkg))) return
-        val intent = Intent(this, BlockOverlayActivity::class.java).apply {
+        if (OwnScreen.inFrontSince() != null) return
+        // Premium goes straight to the clean feed instead of a closed door; the short unlock
+        // stays on the Blocking tab.
+        val network = if (premiumActive) CleanFeedEntry.standIn(pkg, reason) else null
+        if (network != null && hostCover.pkg != pkg) serviceScope.launch { prefs.incrementBlocksShown() }
+        if (System.currentTimeMillis() - foregroundSince < HOST_STARTUP_MS) hostCover.show(pkg)
+        val intent = if (network != null) {
+            CleanFeedActivity.newIntent(this, network, homeOnClose = true)
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        } else Intent(this, BlockOverlayActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
             putExtra(BlockOverlayActivity.EXTRA_PACKAGE_NAME, pkg)
             putExtra(BlockOverlayActivity.EXTRA_BLOCK_REASON, reason)
         }
@@ -622,13 +684,13 @@ class StayFreeAccessibilityService : AccessibilityService() {
         // Log only the user's own rule, never the visited host.
         if (websiteBlock.dailyCapMs == null) {
             Log.d(TAG, "Website blocked (rule ${websiteBlock.domain})")
-            showBlockOverlay(browserPkg, "WEBSITE_BLOCKED")
+            withContext(Dispatchers.Main) { showBlockOverlay(browserPkg, "WEBSITE_BLOCKED") }
         } else {
             // A stale row from a previous day counts from zero.
             val usedToday = if (websiteBlock.date == date) websiteBlock.timeUsedTodayMs else 0L
             if (usedToday + (now - domainStartTime) >= websiteBlock.dailyCapMs) {
                 Log.d(TAG, "Website cap reached (rule ${websiteBlock.domain})")
-                showBlockOverlay(browserPkg, "WEBSITE_CAP_REACHED")
+                withContext(Dispatchers.Main) { showBlockOverlay(browserPkg, "WEBSITE_CAP_REACHED") }
             }
         }
     }
@@ -730,6 +792,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
                     val rules = blockingRepository.getActiveRulesOnce()
                     blockedPackagesCache = rules.map { it.packageName }.toSet()
                     exemptPackages = computeExemptPackages()
+                    launcherPackage = SystemPackages.launcher(this@StayFreeAccessibilityService).orEmpty()
                     imePackages = computeImePackages()
                 } catch (e: Exception) { /* continue */ }
                 // A time limit must also fire while the user idles inside the app
@@ -776,6 +839,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        hostCover.hide()
         serviceScope.cancel()
     }
 }

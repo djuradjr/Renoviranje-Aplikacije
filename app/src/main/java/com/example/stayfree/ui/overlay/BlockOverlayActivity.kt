@@ -10,7 +10,6 @@ import androidx.lifecycle.lifecycleScope
 import com.example.stayfree.R
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityBlockOverlayBinding
-import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.service.StayFreeAccessibilityService
 import com.example.stayfree.ui.cleanfeed.CleanFeedEntry
 import com.example.stayfree.ui.cleanfeed.CleanFeedTexts
@@ -110,17 +109,14 @@ class BlockOverlayActivity : AppCompatActivity() {
         val appIcon = AppInfoUtils.getAppIcon(this, packageName_)
 
         binding.tvAppName.text = appName
-        // Focus, Sleep and schedules mean "not this app at all", so the clean feed is not
-        // offered there; every other block of an app with one (strict mode included) offers it.
-        val network = CleanNetwork.forPackage(packageName_)
-            ?.takeIf { blockReason !in setOf("FOCUS", "SLEEP", "SCHEDULED") }
+        val network = CleanFeedEntry.standIn(packageName_, blockReason)
         binding.cleanFeed.root.isVisible = network != null
         binding.tvCleanCaption.isVisible = network != null
         if (network != null) {
             binding.tvCleanCaption.setText(CleanFeedTexts.of(network).caption)
             lifecycleScope.launch {
-                // Premium goes straight to the clean feed instead of a closed door; the
-                // short unlock stays on the Blocking tab. Free users still see the PRO button.
+                // The service sends premium straight to the clean feed; this catches a block
+                // fired before it had read the premium state. Free users see the PRO button.
                 if (prefs.premiumActive.first()) {
                     startActivity(CleanFeedActivity.newIntent(this@BlockOverlayActivity, network, homeOnClose = true))
                     finish()
