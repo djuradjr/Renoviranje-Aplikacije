@@ -91,8 +91,9 @@ Flow: **`ContentSignatures.kt` → `StayFreeAccessibilityService.handleContentBl
 Until `cisti-instagram` the app had no `INTERNET` (Data Safety = "no data collected").
 Now `INTERNET` exists ONLY for the clean feeds' WebViews (`ui/cleanfeed/CleanFeedActivity`,
 one subclass per network; rules per network in `domain/cleanfeed/*Network.kt`), which talk
-to instagram.com / facebook.com / youtube.com directly — nothing goes to our servers. Clean Facebook runs
-the desktop site (the mobile one has no chronological feed and no messages). That also lets Play Billing's
+to instagram.com / facebook.com / youtube.com / tiktok.com directly — nothing goes to our servers. Clean
+Facebook and Clean TikTok run the desktop site (mobile Facebook has no chronological feed and no
+messages; mobile TikTok pushes the app and has no messages). That also lets Play Billing's
 datatransport telemetry through (it used to be stripped). Before release, Data Safety,
 the privacy policy and every "no internet" claim (disclosure, a11y declaration) must be
 re-checked — open items in `docs/PLAY_RELEASE_CHECKLIST.md`. Add no other egress.
@@ -101,7 +102,7 @@ re-checked — open items in `docs/PLAY_RELEASE_CHECKLIST.md`. Add no other egre
 - `keystore.properties` (repo root, gitignored) drives release signing; absent →
   release stays unsigned. See `docs/PLAY_RELEASE_CHECKLIST.md` + `docs/PRIVACY_POLICY.md`
   + `docs/MANUAL_TEST_SCRIPT.md`.
-- `versionCode=15`, `versionName=1.1.1` (production candidate; 3–14 were used earlier), `targetSdk=36`; release has R8 minify + shrink — test minified
+- `versionCode=17`, `versionName=1.1.3` (16 / 1.1.2 is on Play internal testing; 3–15 were used earlier), `targetSdk=36`; release has R8 minify + shrink — test minified
   builds on a real device (R8 bugs only show there).
 - Privacy policy URL is DONE (GitHub Pages, wired in Settings).
 

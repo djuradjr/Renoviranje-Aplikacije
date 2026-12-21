@@ -22,8 +22,27 @@ sealed interface CleanNetwork {
      * notifications), so the screen adds no notifications button of its own.
      */
     val keepsSiteHeader: Boolean
-    /** Cuts [storiesUrl] down to the tray; evaluates to its height in dp, 0 until it renders. */
+    /** Cuts [storiesUrl] down to the tray; evaluates to its height in dp, 0 until it renders, -1 logged out. */
     val trayJs: String?
+    /**
+     * The cookie holding the logged-in user's id, or null. With one, the site's login is
+     * left alone while it is missing (no redirect, no page script) and the tray follows
+     * it; a network with a tray must have one.
+     */
+    val sessionCookie: String? get() = null
+
+    /** A feed left with no post gets our own message ([EmptyFeedWatch]). */
+    val watchesEmptyFeed: Boolean get() = false
+
+    /** Offers the "messages only" mode ([ScrollBudget.Rules.messagesOnly]). */
+    val supportsMessagesOnly: Boolean get() = false
+
+    /**
+     * In "messages only" mode: may [url] load on its own, with no post opened from
+     * messages involved? Messages and the sign-in flow only; everything else goes
+     * back to [inboxUrl].
+     */
+    fun allowedMessagesOnly(url: String): Boolean = isMessages(url)
 
     /** Limit choices offered in the app (per session) and the starting one. */
     val limitSteps: List<Int> get() = ScrollBudget.LIMIT_STEPS
@@ -39,14 +58,23 @@ sealed interface CleanNetwork {
     fun isMessages(url: String?): Boolean
     /** The feed page, where the stories tray belongs above the posts. */
     fun isFeed(url: String?): Boolean
+    /** A login / account-switch page: the tray never hands one to the feed. */
+    fun isAuth(url: String?): Boolean = false
 
     companion object {
-        val ALL: List<CleanNetwork> get() = listOf(InstagramNetwork, FacebookNetwork, YouTubeNetwork)
+        val ALL: List<CleanNetwork> get() = listOf(InstagramNetwork, FacebookNetwork, YouTubeNetwork, TikTokNetwork)
 
         /** The clean feed that stands in for [packageName], or null if it has none. */
         fun forPackage(packageName: String?): CleanNetwork? = ALL.firstOrNull { packageName in it.packages }
 
         fun forId(id: String): CleanNetwork? = ALL.firstOrNull { it.id == id }
+
+        /** The value of cookie [name] in a `Cookie` header ("a=1; b=2"), or null if absent or empty. */
+        fun cookieValue(cookieHeader: String?, name: String): String? =
+            cookieHeader.orEmpty().split(';').firstNotNullOfOrNull { part ->
+                val pair = part.trim()
+                if (pair.substringBefore('=') == name) pair.substringAfter('=', "").ifEmpty { null } else null
+            }
     }
 
     sealed interface Nav {

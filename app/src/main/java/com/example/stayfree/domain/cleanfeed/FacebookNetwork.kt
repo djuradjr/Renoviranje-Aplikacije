@@ -42,12 +42,14 @@ data object FacebookNetwork : CleanNetwork {
     override val inboxUrl = INBOX_URL
     override val activityUrl = ACTIVITY_URL
     override val keepsSiteHeader = true
+    override val sessionCookie = "c_user"
+    override val supportsMessagesOnly = true
     /**
      * For the stories WebView: the desktop page fitted to the phone, page scrolling
-     * off, every fixed or sticky bar hidden, the tray pinned to the top. The tray is
-     * found as the horizontal scroller around a story link, never by label, so it
-     * works in any language. Evaluates to the tray height in CSS px (= dp), or 0
-     * while the tray has not rendered yet.
+     * off, every fixed or sticky bar and everything else beside the tray hidden, the
+     * tray pinned to the top. The tray is found as the horizontal scroller around a
+     * story link, never by label, so it works in any language. Evaluates to the tray
+     * height in CSS px (= dp), 0 while the tray has not rendered yet, -1 logged out.
      */
     override val trayJs: String by lazy {
         "(function(){\n" + FIT_JS + "\n" + """
@@ -66,6 +68,8 @@ data object FacebookNetwork : CleanNetwork {
               s.textContent = 'html,body{overflow:hidden!important}';
               (document.head || document.documentElement).appendChild(s);
             }
+            // Logged out: home is the login form, and no tray will come.
+            if (document.querySelector('input[type="password"]')) return -1;
             var t = tray();
             var all = document.body ? document.body.getElementsByTagName('*') : [];
             for (var i = 0; i < all.length; i++) {
@@ -74,6 +78,13 @@ data object FacebookNetwork : CleanNetwork {
               if (p === 'fixed' || p === 'sticky') all[i].style.setProperty('display', 'none', 'important');
             }
             if (!t) return 0;
+            // Only the tray: every branch beside its own line of ancestors goes, so a
+            // prompt Facebook opens on its home page can never sit over the stories.
+            for (var n = t; n.parentElement && n !== document.body; n = n.parentElement) {
+              for (var c = n.parentElement.firstElementChild; c; c = c.nextElementSibling) {
+                if (c !== n && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important');
+              }
+            }
             if (!t.hasAttribute('data-bb-pinned')) {
               t.setAttribute('data-bb-pinned', '1');
               var bg = getComputedStyle(document.body).backgroundColor;
@@ -184,10 +195,47 @@ data object FacebookNetwork : CleanNetwork {
         return isFacebookHost(uri.host) && uri.path.orEmpty().startsWith("/messages/")
     }
 
+    override fun allowedMessagesOnly(url: String): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase()
+        if (scheme == "about" || scheme == "data" || scheme == "blob") return true
+        return isFacebookHost(uri.host) && uri.host?.lowercase() !in LINK_SHIM_HOSTS &&
+            allowedMessagesOnlyPath(uri.path.orEmpty())
+    }
+
+    /** Messages and the sign-in pages; path-only so it is unit-testable. */
+    fun allowedMessagesOnlyPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase().let { if (it.endsWith("/")) it else "$it/" }
+        if (path.startsWith("/messages/")) return true
+        return MESSAGES_ONLY_AUTH_PATHS.any { path.startsWith(it) }
+    }
+
+    // Sign-in, two-factor, checkpoint and cookie-consent pages: never feed content.
+    private val MESSAGES_ONLY_AUTH_PATHS = listOf(
+        "/login/", "/login.php/", "/checkpoint/", "/two_step_verification/", "/recover/",
+        "/auth_platform/", "/privacy/consent/", "/logout.php/"
+    )
+
     override fun isFeed(url: String?): Boolean {
         val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
         return isFacebookHost(uri.host) && uri.path.orEmpty().let { it == "" || it == "/" }
     }
+
+    override fun isAuth(url: String?): Boolean {
+        val uri = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return false
+        return isFacebookHost(uri.host) && isAuthPath(uri.path.orEmpty())
+    }
+
+    /** Login, logout, two-factor, checkpoint and recovery pages; path-only so it is unit-testable. */
+    fun isAuthPath(rawPath: String): Boolean {
+        val path = rawPath.lowercase().let { if (it.endsWith("/")) it else "$it/" }
+        return AUTH_PATHS.any { path.startsWith(it) }
+    }
+
+    private val AUTH_PATHS = listOf(
+        "/login/", "/login.php/", "/logout.php/", "/checkpoint/", "/two_step_verification/",
+        "/recover/", "/auth_platform/"
+    )
 
     /**
      * Visible labels of suggestion blocks in the feed, in the languages we ship (EN +

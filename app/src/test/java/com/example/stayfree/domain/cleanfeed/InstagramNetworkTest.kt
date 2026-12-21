@@ -20,6 +20,15 @@ class InstagramNetworkTest {
         assertEquals(home, InstagramNetwork.decidePath("", null))
     }
 
+    @Test fun `home redirect keeps instagram's login state`() {
+        val following = InstagramNetwork.HOME_URL
+        assertEquals("$following&e=1348020", InstagramNetwork.homeKeeping("e=1348020"))
+        assertEquals("$following&flo=true", InstagramNetwork.homeKeeping("variant=foryou&flo=true"))
+        assertEquals("$following&deoia=1&a=b%20c", InstagramNetwork.homeKeeping("deoia=1&&a=b%20c"))
+        assertEquals(following, InstagramNetwork.homeKeeping(null))
+        assertEquals(following, InstagramNetwork.homeKeeping("variant=foryou"))
+    }
+
     @Test fun `reels feed goes to following`() {
         assertEquals(home, InstagramNetwork.decidePath("/reels/", null))
         assertEquals(home, InstagramNetwork.decidePath("/reels/C123abc/", null))
@@ -29,11 +38,30 @@ class InstagramNetworkTest {
     @Test fun `a single reel from a followed account stays`() =
         assertEquals(Nav.Allow, InstagramNetwork.decidePath("/reel/C123abc/", null))
 
-    @Test fun `explore goes to search, search stays`() {
+    @Test fun `the explore grid goes to search`() {
         val search = Nav.Redirect(InstagramNetwork.SEARCH_URL)
         assertEquals(search, InstagramNetwork.decidePath("/explore/", null))
-        assertEquals(search, InstagramNetwork.decidePath("/explore/tags/cats/", null))
-        assertEquals(Nav.Allow, InstagramNetwork.decidePath("/explore/search/", null))
+        assertEquals(search, InstagramNetwork.decidePath("/explore", null))
+        assertEquals(search, InstagramNetwork.decidePath("/explore/grid/", null))
+    }
+
+    @Test fun `search, its results, hashtags and places stay`() {
+        for (path in listOf("/explore/search/", "/explore/search/keyword/", "/explore/tags/cats/",
+                "/explore/tags/beograd", "/explore/locations/", "/explore/locations/RS/serbia/",
+                "/explore/locations/123456/belgrade-serbia/", "/EXPLORE/TAGS/Cats/")) {
+            assertEquals(path, Nav.Allow, InstagramNetwork.decidePath(path, null))
+        }
+    }
+
+    @Test fun `search grids open, the search key leads to them, the reels feed stays shut`() {
+        for (prefix in InstagramNetwork.GRID_PATHS) {
+            assertEquals(prefix, Nav.Allow, InstagramNetwork.decidePath(prefix + "x/", null))
+        }
+        assert(InstagramNetwork.injectedJs.contains(InstagramNetwork.KEYWORD_PATH))
+        // A reel opened from a grid is one page; scrolling on to the next is the Reels feed.
+        assertEquals("C9x", InstagramNetwork.postIdOfPath("/p/C9x/"))
+        assertEquals("C9x", InstagramNetwork.postIdOfPath("/reel/C9x/"))
+        assertEquals(Nav.Redirect(InstagramNetwork.HOME_URL), InstagramNetwork.decidePath("/reels/C9y/", null))
     }
 
     @Test fun `post and reel pages give their id, case kept`() {
@@ -43,6 +71,14 @@ class InstagramNetworkTest {
         assertEquals(null, InstagramNetwork.postIdOfPath("/some.friend/"))
         assertEquals(null, InstagramNetwork.postIdOfPath("/reels/"))
         assertEquals(null, InstagramNetwork.postIdOfPath("/direct/inbox/"))
+    }
+
+    @Test fun `login and account pages are auth, feed and notifications are not`() {
+        listOf("/accounts/login/", "/accounts/onetap/", "/accounts/password/reset/",
+            "/challenge/action/", "/auth_platform/codeentry/", "/Accounts/Login/")
+            .forEach { assertEquals(it, true, InstagramNetwork.isAuthPath(it)) }
+        listOf("/", "", "/accounts/activity/", "/direct/inbox/", "/some.friend/", "/p/C1/")
+            .forEach { assertEquals(it, false, InstagramNetwork.isAuthPath(it)) }
     }
 
     @Test fun `profiles, posts and messages stay`() {

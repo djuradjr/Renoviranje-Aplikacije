@@ -12,31 +12,32 @@ your usage, your rules or what its Accessibility Service sees to us or to anyone
 else. There are no accounts, no analytics and no ads.
 
 The app's only internet connection is the optional **Clean Instagram, Clean
-Facebook and Clean YouTube** screens (premium). Each one is a web view inside the
-app that shows the network's own website — instagram.com, facebook.com or
-youtube.com — and talks to that website directly, the same way a browser would.
+Facebook, Clean YouTube and Clean TikTok** screens (premium). Each one is a web view
+inside the app that shows the network's own website — instagram.com, facebook.com,
+youtube.com or tiktok.com — and talks to that website directly, the same way a
+browser would.
 Nothing passes through us.
 
 The app also includes Google Play Billing so you can subscribe. Purchases are
 handled by Google Play.
 
-## Clean Instagram, Clean Facebook and Clean YouTube
+## Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok
 
-- These screens load instagram.com, facebook.com and youtube.com (with the content
-  servers those sites use, such as Google's video servers for YouTube) directly
-  from your phone. What you do there — signing in, the posts and videos you open,
-  messages, comments — is exchanged between you and Meta or Google under their own
-  privacy policies, exactly as in a browser.
+- These screens load instagram.com, facebook.com, youtube.com and tiktok.com (with
+  the content servers those sites use, such as Google's video servers for YouTube)
+  directly from your phone. What you do there — signing in, the posts and videos you
+  open, messages, comments — is exchanged between you and Meta, Google or TikTok
+  under their own privacy policies, exactly as in a browser.
 - Your sign-in is kept as that website's cookies, stored only in the app's web
   storage on your device. Block Doomscroll never reads your password, your cookies
   or the content of these pages, and never sends them anywhere.
 - To enforce your post and video limits, the app counts on your device how many
   posts or videos you opened in the current session (by their public id, e.g. a
-  YouTube video id). This count stays on your device and is reset after each
+  YouTube or TikTok video id). This count stays on your device and is reset after each
   session.
-- Clean Facebook shows the desktop version of facebook.com, so Facebook sees the
-  app as a desktop browser.
-- Block Doomscroll is not affiliated with or endorsed by Meta or Google.
+- Clean Facebook and Clean TikTok show the desktop versions of facebook.com and
+  tiktok.com, so those sites see the app as a desktop browser.
+- Block Doomscroll is not affiliated with or endorsed by Meta, Google or TikTok.
 - Uninstalling the app or clearing its storage deletes these sign-ins from your
   phone.
 
@@ -50,7 +51,7 @@ handled by Google Play.
 | Optional PIN (stored only as a salted PBKDF2 hash, never in plain text) | To protect your blocking rules from being bypassed | Local app storage on your device |
 | Name of the app currently on screen, and (only if you block specific websites) the browser address bar text | Read via Android's Accessibility Service, solely to decide whether to show the block screen | Processed in memory; only aggregate usage time is stored |
 | Clean feed session (posts/videos opened this session, pause end time) | To enforce your post and video limits | Local app storage on your device |
-| Sign-in cookies of instagram.com, facebook.com, youtube.com (only if you use the clean feeds) | Set by those websites so you stay signed in | The app's web storage on your device |
+| Sign-in cookies of instagram.com, facebook.com, youtube.com, tiktok.com (only if you use the clean feeds) | Set by those websites so you stay signed in | The app's web storage on your device |
 
 ## Accessibility Service disclosure
 
@@ -82,7 +83,7 @@ hash are excluded from Google cloud backup and device-to-device transfer.
 Usage history older than 90 days is deleted automatically. You can delete all
 data at any time by clearing the app's storage in Android Settings or
 uninstalling the app — there is no server-side copy to delete. (Anything you posted
-or sent on Instagram, Facebook or YouTube lives with those services and is managed
+or sent on Instagram, Facebook, YouTube or TikTok lives with those services and is managed
 in your accounts there.)
 
 ## Children

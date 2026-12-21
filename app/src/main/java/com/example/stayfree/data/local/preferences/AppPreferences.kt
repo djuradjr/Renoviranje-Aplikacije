@@ -159,6 +159,8 @@ class AppPreferences @Inject constructor(
         val limit = intPreferencesKey("clean_feed_limit_posts$suffix")
         val pause = intPreferencesKey("clean_feed_pause_minutes$suffix")
         val sessions = intPreferencesKey("clean_feed_sessions_per_day$suffix")
+        val messagesOnly = booleanPreferencesKey("clean_feed_messages_only$suffix")
+        val dailyMinutes = intPreferencesKey("clean_feed_daily_minutes$suffix")
         val session = stringPreferencesKey("clean_feed_session_json$suffix")
     }
 
@@ -220,7 +222,11 @@ class AppPreferences @Inject constructor(
                 // A value stored before this network's ladder got shorter is cut to its top.
                 limit = (it[keys.limit] ?: net?.defaultLimit ?: ScrollBudget.DEFAULT_LIMIT).coerceAtMost(maxLimit),
                 pauseMinutes = it[keys.pause] ?: ScrollBudget.DEFAULT_PAUSE_MINUTES,
-                sessionsPerDay = it[keys.sessions] ?: ScrollBudget.DEFAULT_SESSIONS_PER_DAY
+                sessionsPerDay = it[keys.sessions] ?: ScrollBudget.DEFAULT_SESSIONS_PER_DAY,
+                messagesOnly = net?.supportsMessagesOnly == true && (it[keys.messagesOnly] ?: false),
+                // The daily time limit ends in "messages only", so only those networks get it.
+                dailyMinutes = if (net?.supportsMessagesOnly == true)
+                    it[keys.dailyMinutes] ?: ScrollBudget.DEFAULT_DAILY_MINUTES else 0
             )
         }
     }
@@ -468,6 +474,16 @@ class AppPreferences @Inject constructor(
         dataStore.edit { it[CleanFeedKeys(network).sessions] = sessions.coerceAtLeast(0) }
     }
 
+    /** "Messages only" for a network that offers it; turning it off is loosening. */
+    suspend fun setCleanFeedMessagesOnly(network: String, on: Boolean) {
+        dataStore.edit { it[CleanFeedKeys(network).messagesOnly] = on }
+    }
+
+    /** Daily time limit in minutes; 0 = none. A higher value (or 0) is loosening. */
+    suspend fun setCleanFeedDailyMinutes(network: String, minutes: Int) {
+        dataStore.edit { it[CleanFeedKeys(network).dailyMinutes] = minutes.coerceAtLeast(0) }
+    }
+
     /** Atomic read-modify-write of a network's clean-feed session; returns the stored result. */
     suspend fun updateCleanFeedSession(network: String, transform: (ScrollSession) -> ScrollSession): ScrollSession {
         val key = CleanFeedKeys(network).session
@@ -482,6 +498,8 @@ class AppPreferences @Inject constructor(
                 .put("n", result.sessionsToday)
                 .put("dayLock", result.dayLocked)
                 .put("opened", result.opened.joinToString(","))
+                .put("used", result.usedMs)
+                .put("seen", result.seen.joinToString(","))
                 .toString()
         }
         return result
@@ -493,7 +511,8 @@ class AppPreferences @Inject constructor(
             val o = JSONObject(json)
             ScrollSession(o.optInt("posts"), o.optLong("last"), o.optLong("until"),
                 o.optString("day"), o.optInt("n"), o.optBoolean("dayLock"),
-                o.optString("opened").split(',').filter { it.isNotEmpty() })
+                o.optString("opened").split(',').filter { it.isNotEmpty() }, o.optLong("used"),
+                o.optString("seen").split(',').filter { it.isNotEmpty() })
         } catch (e: Exception) {
             ScrollSession()
         }

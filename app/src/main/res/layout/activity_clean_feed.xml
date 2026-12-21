@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Clean feed (one per network): a slim Skor header (title + posts-left counter),
-     then the network's stories tray above the feed. At the post limit the feed
+     then the feed with the network's stories tray floating over its top. At the
+     post limit the feed
      itself ends in a card drawn by CleanFeedJs. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -39,6 +40,18 @@
             android:text="@string/clean_feed_title"
             android:textSize="16sp" />
 
+        <!-- Daily time left on the feed; only with a daily time limit. -->
+        <TextView
+            android:id="@+id/tv_time_left"
+            style="@style/Skor.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:fontFeatureSettings="tnum"
+            android:visibility="gone"
+            tools:text="14:32 today"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/tv_counter"
             style="@style/Skor.Chip"
@@ -69,13 +82,6 @@
         app:trackColor="@android:color/transparent"
         app:trackThickness="2dp" />
 
-    <!-- The stories tray, cut out of the network's home page; height set once measured. -->
-    <WebView
-        android:id="@+id/web_stories"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:visibility="gone" />
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -85,6 +91,61 @@
             android:id="@+id/web_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <!-- The site sent the feed with no post at all (EmptyFeedWatch). Under the
+             stories tray, and clear of Instagram's ~50dp tab bar at the bottom, so
+             stories, search and messages stay reachable. -->
+        <LinearLayout
+            android:id="@+id/empty_feed"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="52dp"
+            android:background="@color/skor_ground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/Skor.Text"
+                android:gravity="center"
+                android:text="@string/clean_feed_empty_title"
+                android:textFontWeight="700"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Skor.Text"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.3"
+                android:text="@string/clean_feed_empty_message"
+                android:textColor="@color/skor_text_dim"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_empty_feed_reload"
+                style="@style/Skor.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/clean_feed_empty_reload" />
+        </LinearLayout>
+
+        <!-- The stories tray, cut out of the network's home page; height set once
+             measured. It floats over the feed and slides away while reading down, so
+             the feed never changes size under the finger; the feed page gets an empty
+             band on top as tall as the tray instead. -->
+        <WebView
+            android:id="@+id/web_stories"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_gravity="top"
+            android:visibility="gone" />
 
         <!-- A post or reel opened outside the feed once the session's posts are
              spent. Clickable so no touch reaches the page underneath. -->
@@ -164,6 +225,48 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/clean_feed_back" />
+        </LinearLayout>
+
+        <!-- A page that could not load (no network): in place of WebView's bare error
+             page. Reloads on its own when the network returns. -->
+        <LinearLayout
+            android:id="@+id/offline"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/skor_ground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                style="@style/Skor.Text"
+                android:gravity="center"
+                android:text="@string/clean_feed_offline_title"
+                android:textFontWeight="700"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Skor.Text"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.3"
+                android:text="@string/clean_feed_offline_message"
+                android:textColor="@color/skor_text_dim"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_offline_reload"
+                style="@style/Skor.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/clean_feed_empty_reload" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

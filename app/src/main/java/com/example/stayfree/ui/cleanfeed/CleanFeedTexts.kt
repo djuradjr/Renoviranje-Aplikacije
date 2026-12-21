@@ -5,6 +5,7 @@ import com.example.stayfree.R
 import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.domain.cleanfeed.FacebookNetwork
 import com.example.stayfree.domain.cleanfeed.InstagramNetwork
+import com.example.stayfree.domain.cleanfeed.TikTokNetwork
 import com.example.stayfree.domain.cleanfeed.YouTubeNetwork
 
 /** The words each network's clean feed goes by in the app. */
@@ -41,6 +42,14 @@ data class CleanFeedTexts(
                 R.string.clean_youtube_note, R.string.clean_youtube_open,
                 cardLink = R.string.clean_youtube_library, cardTop = R.string.clean_feed_to_top,
                 toLink = R.string.clean_youtube_to_library, caption = R.string.clean_youtube_caption,
+                limitLabel = R.string.clean_youtube_limit_label,
+                limitDownCd = R.string.cd_clean_youtube_limit_decrease,
+                limitUpCd = R.string.cd_clean_youtube_limit_increase, counterCd = R.string.clean_youtube_counter_cd,
+                limitTitle = R.string.clean_youtube_limit_title, endMessage = R.string.clean_youtube_end_message)
+            TikTokNetwork -> CleanFeedTexts(
+                R.string.clean_tiktok_title, R.string.clean_tiktok_subtitle,
+                R.string.clean_tiktok_note, R.string.clean_tiktok_open,
+                cardTop = R.string.clean_feed_to_top, caption = R.string.clean_tiktok_caption,
                 limitLabel = R.string.clean_youtube_limit_label,
                 limitDownCd = R.string.cd_clean_youtube_limit_decrease,
                 limitUpCd = R.string.cd_clean_youtube_limit_increase, counterCd = R.string.clean_youtube_counter_cd,

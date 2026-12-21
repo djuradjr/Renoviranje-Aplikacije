@@ -18,7 +18,14 @@ data class ScrollSession(
     val sessionsToday: Int = 0,
     val dayLocked: Boolean = false,
     /** Single posts/videos already counted this session: reopening one costs nothing. */
-    val opened: List<String> = emptyList()
+    val opened: List<String> = emptyList(),
+    /** Time spent on the feed on [day] (messages don't count), for [ScrollBudget.Rules.dailyMinutes]. */
+    val usedMs: Long = 0L,
+    /**
+     * Feed posts already counted, kept across sessions: the screen reopens on the same
+     * posts on top, and they must not count again ([ScrollBudget.seePosts]).
+     */
+    val seen: List<String> = emptyList()
 ) {
     fun isLocked(now: Long): Boolean = lockedUntil > now
 }
@@ -34,14 +41,27 @@ object ScrollBudget {
     /** Sessions per day; 0 means no daily maximum. */
     val SESSIONS_STEPS = listOf(1, 2, 3, 5, 0)
     const val DEFAULT_SESSIONS_PER_DAY = 0
+    /** Daily time limit in minutes, strict to "no limit" (0). */
+    val DAILY_MINUTES_STEPS = listOf(10, 20, 30, 45, 60, 0)
+    const val DEFAULT_DAILY_MINUTES = 0
+    /** One tick of feed time never counts more than this (a sleeping phone, a clock jump). */
+    const val MAX_TICK_MS = 5_000L
 
     /** The user's settings. */
     data class Rules(
         val limit: Int = DEFAULT_LIMIT,
         val pauseMinutes: Int = DEFAULT_PAUSE_MINUTES,
-        val sessionsPerDay: Int = DEFAULT_SESSIONS_PER_DAY
+        val sessionsPerDay: Int = DEFAULT_SESSIONS_PER_DAY,
+        /**
+         * "Messages only": the clean feed opens on messages and stays there; no feed,
+         * no stories, and the post budget does not apply ([CleanNetwork.supportsMessagesOnly]).
+         */
+        val messagesOnly: Boolean = false,
+        /** Daily time on the feed in minutes; 0 = no daily time limit. */
+        val dailyMinutes: Int = DEFAULT_DAILY_MINUTES
     ) {
         val pauseMs: Long get() = pauseMinutes.coerceAtLeast(PAUSE_STEPS.first()) * 60_000L
+        val dailyMs: Long get() = dailyMinutes.coerceAtLeast(0) * 60_000L
     }
 
     /** The app's current day (it starts at the user's reset time) and when the next one starts. */
@@ -53,7 +73,7 @@ object ScrollBudget {
         if (c.day != day.key) {
             // A new day: the daily count starts over and a day lock is lifted. A normal
             // pause running across the day boundary still runs out on its own.
-            c = c.copy(day = day.key, sessionsToday = 0,
+            c = c.copy(day = day.key, sessionsToday = 0, usedMs = 0L,
                 lockedUntil = if (c.dayLocked) 0L else c.lockedUntil, dayLocked = false)
         }
         // The daily maximum was raised (a loosening the app gates): the day lock goes.
@@ -84,16 +104,31 @@ object ScrollBudget {
     }
 
     /**
-     * A single post or video opened by id: counted once per session. One already
-     * counted stays open even past the limit, so the video that spent it can be finished.
+     * A single post or video opened by id: counted once per session, and never when the
+     * feed already counted it. One already counted stays open even past the limit, so
+     * the video that spent it can be finished.
      */
     fun openPost(s: ScrollSession, id: String, rules: Rules, day: Day, now: Long): ScrollSession {
         val c = current(s, rules, day, now)
-        if (id in c.opened || c.isLocked(now)) return c
+        if (id in c.opened || id in c.seen || c.isLocked(now)) return c
         return addPosts(c, 1, rules, day, now).copy(opened = (c.opened + id).takeLast(MAX_OPENED))
     }
 
     private const val MAX_OPENED = 100
+
+    /**
+     * Feed posts that scrolled into view, by id: each counts once, and a post already
+     * counted (in the feed or opened on its own) never again.
+     */
+    fun seePosts(s: ScrollSession, ids: List<String>, rules: Rules, day: Day, now: Long): ScrollSession {
+        val c = current(s, rules, day, now)
+        if (c.isLocked(now)) return c
+        val new = ids.distinct().filter { it !in c.seen && it !in c.opened }
+        if (new.isEmpty()) return c
+        return addPosts(c, new.size, rules, day, now).copy(seen = (c.seen + new).takeLast(MAX_SEEN))
+    }
+
+    private const val MAX_SEEN = 300
 
     /** Remaining posts this session (0 while locked). */
     fun remaining(s: ScrollSession, rules: Rules, day: Day, now: Long): Int {
@@ -101,7 +136,25 @@ object ScrollBudget {
         return if (c.isLocked(now)) 0 else (rules.limit - c.posts).coerceAtLeast(0)
     }
 
-    private fun fresh(s: ScrollSession) = ScrollSession(day = s.day, sessionsToday = s.sessionsToday)
+    /**
+     * [ms] more of feed time today. Once the daily time is spent the feed turns into
+     * "messages only" until the next day ([timeSpent]).
+     */
+    fun addTime(s: ScrollSession, ms: Long, rules: Rules, day: Day, now: Long): ScrollSession {
+        val c = current(s, rules, day, now)
+        if (rules.dailyMinutes <= 0 || ms <= 0L) return c
+        return c.copy(usedMs = (c.usedMs + ms.coerceAtMost(MAX_TICK_MS)).coerceAtMost(rules.dailyMs))
+    }
+
+    /** Feed time left today, or null when there is no daily time limit. */
+    fun timeLeftMs(s: ScrollSession, rules: Rules): Long? =
+        if (rules.dailyMinutes <= 0) null else (rules.dailyMs - s.usedMs).coerceAtLeast(0L)
+
+    /** Today's feed time is used up: only messages until the next day. */
+    fun timeSpent(s: ScrollSession, rules: Rules): Boolean = timeLeftMs(s, rules) == 0L
+
+    private fun fresh(s: ScrollSession) =
+        ScrollSession(day = s.day, sessionsToday = s.sessionsToday, usedMs = s.usedMs, seen = s.seen)
 
     private fun usedUp(s: ScrollSession, rules: Rules) =
         rules.sessionsPerDay > 0 && s.sessionsToday >= rules.sessionsPerDay

@@ -92,6 +92,17 @@ class BlockAppsFragment : Fragment() {
             onCleanFeedSessionsChange = { network, sessions, loosen ->
                 if (!loosen) viewModel.setCleanFeedSessionsPerDay(network, sessions)
                 else loosenGate.run { viewModel.setCleanFeedSessionsPerDay(network, sessions) }
+            },
+            // "Messages only" ON is stricter; OFF brings the feed back, so it is loosening.
+            onCleanFeedMessagesOnlyChange = { network, on ->
+                if (on) {
+                    if (requirePremium(premium)) viewModel.setCleanFeedMessagesOnly(network, true)
+                } else loosenGate.run { viewModel.setCleanFeedMessagesOnly(network, false) }
+            },
+            // More daily time (or none) is loosening.
+            onCleanFeedDailyChange = { network, minutes, loosen ->
+                if (!loosen) viewModel.setCleanFeedDailyMinutes(network, minutes)
+                else loosenGate.run { viewModel.setCleanFeedDailyMinutes(network, minutes) }
             }
         )
         binding.rvBlockApps.apply {

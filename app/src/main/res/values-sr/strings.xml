@@ -20,7 +20,7 @@
 
     <!-- Prominent disclosure (Play policy) -->
     <string name="disclosure_title">Dozvola za pristupačnost</string>
-    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. Block Doomscroll nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook i Čisti YouTube, koji se direktno povezuju na instagram.com, facebook.com i youtube.com.</string>
+    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. Block Doomscroll nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
     <string name="disclosure_accept">Prihvati i nastavi</string>
     <string name="disclosure_decline">Ne sada</string>
 
@@ -283,7 +283,7 @@
     <string name="category_distraction">Distrakcija</string>
     <string name="category_neutral">Neutralno</string>
     <string name="category_productive">Produktivno</string>
-    <string name="onboarding_privacy_note">Block Doomscroll nikome ne šalje ono što vidi. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook i Čisti YouTube, koji se direktno povezuju na instagram.com, facebook.com i youtube.com.</string>
+    <string name="onboarding_privacy_note">Block Doomscroll nikome ne šalje ono što vidi. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
     <string name="onboarding_report_label">Tvojih poslednjih 7 dana</string>
     <string name="onboarding_report_total_label">Ukupno</string>
     <string name="onboarding_report_daily_label">Dnevno u proseku</string>
@@ -310,7 +310,7 @@
     <string name="paywall_feature_sites">Blokiranje sajtova u browseru</string>
     <string name="paywall_feature_modes">Focus i Sleep mode, PIN zaštita</string>
     <string name="paywall_feature_strict">Strogi režim: zaključaj svoja pravila</string>
-    <string name="paywall_feature_clean">Čisti Instagram, Facebook i YouTube: bez Reels-a, Shorts-a i beskonačnog feeda</string>
+    <string name="paywall_feature_clean">Čisti Instagram, Facebook, YouTube i TikTok: bez Reels-a, Shorts-a, For You i beskonačnog feeda</string>
 
     <!-- Strict mode -->
     <string name="strict_title">Strogi režim</string>
@@ -442,6 +442,11 @@
     <string name="clean_youtube_counter_cd">%1$d od %2$d videa u ovoj sesiji</string>
     <string name="clean_youtube_limit_title">Potrošio si videa za ovu sesiju</string>
     <string name="clean_youtube_end_message">Nova videa stižu u %1$s.</string>
+    <string name="clean_tiktok_title">Čisti TikTok</string>
+    <string name="clean_tiktok_subtitle">Poruke i profili koje potražiš. Bez For You, bez skrolovanja, uz limit videa.</string>
+    <string name="clean_tiktok_note">Radi preko tiktok.com. Prijaviš se jednom, a prijava ostaje samo na ovom telefonu.</string>
+    <string name="clean_tiktok_open">Otvori čisti TikTok</string>
+    <string name="clean_tiktok_caption">Samo poruke i profili, bez For You</string>
     <string name="clean_feed_countdown">Sledeća sesija za</string>
     <string name="clean_feed_session_of">Sesija %1$d od %2$d danas</string>
     <string name="clean_feed_session_n">Sesija %1$d danas</string>
@@ -465,6 +470,21 @@
     <string name="clean_feed_pause_label">Pauza između sesija</string>
     <string name="clean_feed_sessions_label">Sesija dnevno</string>
     <string name="clean_feed_sessions_unlimited">Bez limita</string>
+    <string name="clean_feed_messages_only">Samo poruke</string>
+    <string name="clean_feed_messages_only_desc">Otvara se pravo na poruke. Bez feeda i storija.</string>
+    <string name="clean_feed_open_messages">Otvori poruke</string>
+    <string name="clean_feed_daily_label">Dnevni limit vremena</string>
+    <string name="cd_clean_daily_decrease">Manje vremena dnevno</string>
+    <string name="cd_clean_daily_increase">Više vremena dnevno</string>
+    <string name="clean_feed_time_left">%1$s danas</string>
+    <string name="clean_feed_time_left_cd">Ostalo je oko %1$d min danas</string>
+    <string name="clean_feed_time_up_title">Današnjih %1$d min je iskorišćeno</string>
+    <string name="clean_feed_time_up_message">Feed se otvara sutra. Poruke ostaju otvorene.</string>
+    <string name="clean_feed_empty_title">Instagram trenutno ne prikazuje objave</string>
+    <string name="clean_feed_empty_message">Probaj ponovo malo kasnije.</string>
+    <string name="clean_feed_empty_reload">Učitaj ponovo</string>
+    <string name="clean_feed_offline_title">Nema interneta</string>
+    <string name="clean_feed_offline_message">Proveri vezu. Strana se sama učitava čim se veza vrati.</string>
     <string name="cd_clean_pause_decrease">Kraća pauza</string>
     <string name="cd_clean_pause_increase">Duža pauza</string>
     <string name="cd_clean_sessions_decrease">Manje sesija dnevno</string>
@@ -506,7 +526,7 @@
 
     <!-- D4 protection tab -->
     <string name="blocking_pro_card_title">Čisti feedovi</string>
-    <string name="blocking_pro_card_desc">Instagram, Facebook i YouTube bez Reels-a i Shorts-a</string>
+    <string name="blocking_pro_card_desc">Instagram, Facebook, YouTube i TikTok bez Reels-a, Shorts-a i For You</string>
 
     <!-- D4 block + unlock screens -->
     <string name="overlay_strict_social_app">Strogi režim drži %1$s zatvorenim</string>
