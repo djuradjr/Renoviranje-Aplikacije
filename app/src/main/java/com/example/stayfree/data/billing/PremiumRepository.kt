@@ -19,6 +19,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.example.stayfree.data.local.preferences.AppPreferences
+import com.example.stayfree.worker.TrialReminderWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +61,8 @@ class PremiumRepository @Inject constructor(
     private val acknowledging: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     @Volatile private var connected = false
+    /** Whether the subscription will charge again; null until Play has said. */
+    @Volatile private var renews: Boolean? = null
     // Needed to launch the purchase sheet for a plan picked from the last loadPlans().
     @Volatile private var premiumDetails: ProductDetails? = null
 
@@ -105,11 +108,17 @@ class PremiumRepository @Inject constructor(
 
     /** Main thread only. False when the Play purchase sheet could not open. */
     fun launchPurchase(activity: Activity, plan: PremiumPlan): Boolean {
-        if (DebugPremium.fakePurchase(context)) {
-            refresh()
+        DebugPremium.fakePurchase(context)?.let { boughtAt ->
+            scope.launch {
+                prefs.setTrialOffer(trialOffer(plan, boughtAt))
+                noteTrialStart(boughtAt)
+                refreshNow()
+            }
             return true
         }
         val details = premiumDetails ?: return false
+        // Stored before the sheet opens: the app may not live to see the purchase come back.
+        scope.launch { prefs.setTrialOffer(trialOffer(plan, System.currentTimeMillis())) }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
@@ -155,6 +164,30 @@ class PremiumRepository @Inject constructor(
         }
     }
 
+    // ---- Trial reminder ------------------------------------------------------------
+
+    suspend fun trial(): Trial? = prefs.trial.first()
+
+    /** The trial to remind about now, or null: not due, already done, or cancelled in Play. */
+    suspend fun trialToRemind(): Trial? = withContext(Dispatchers.IO) {
+        val trial = trial()?.takeIf { it.isReminderDue(System.currentTimeMillis()) } ?: return@withContext null
+        // Without an answer from Play the promise still holds: better one reminder too many.
+        refreshNow()
+        trial.takeIf { renews != false }
+    }
+
+    suspend fun markTrialReminded() = prefs.setTrialReminded()
+
+    private fun trialOffer(plan: PremiumPlan, launchedAt: Long): TrialOffer? =
+        if (plan.trialDays <= 0) null else TrialOffer(plan.trialDays, plan.price, plan.months, launchedAt)
+
+    private suspend fun noteTrialStart(purchaseTime: Long) {
+        val trial = prefs.startTrial(purchaseTime) ?: return
+        if (Trial.reminderDay(((trial.endsAt - purchaseTime) / Trial.DAY_MS).toInt()) != null) {
+            TrialReminderWorker.schedule(context, trial)
+        }
+    }
+
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
         // Only carries the purchases just made; a full query keeps one code path.
         if (result.responseCode == BillingResponseCode.OK) refresh()
@@ -180,14 +213,20 @@ class PremiumRepository @Inject constructor(
         _purchasePending.value = subscriptions.any {
             PREMIUM_PRODUCT_ID in it.products && it.purchaseState == Purchase.PurchaseState.PENDING
         }
-        if (grantsPremium(subscriptions, PREMIUM_PRODUCT_ID)) return true
+        val subscription = owned(subscriptions, PREMIUM_PRODUCT_ID)
+        renews = subscription?.isAutoRenewing ?: false
+        if (subscription != null) {
+            noteTrialStart(subscription.purchaseTime)
+            return true
+        }
         // Google's reviewers won't take a free trial, and a subscription promo code is one.
         // This one-time product is never offered in the app; only a Play promo code grants it.
         val oneTime = queryPurchases(BillingClient.ProductType.INAPP) ?: return null
-        return grantsPremium(oneTime, REVIEW_PRODUCT_ID)
+        return owned(oneTime, REVIEW_PRODUCT_ID) != null
     }
 
-    private fun grantsPremium(purchases: List<Purchase>, productId: String): Boolean {
+    /** The paid, genuine purchase of [productId], or null. Acknowledges what still needs it. */
+    private fun owned(purchases: List<Purchase>, productId: String): Purchase? {
         val purchased = purchases.filter {
             productId in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
         }
@@ -197,7 +236,7 @@ class PremiumRepository @Inject constructor(
         }
         // In the background: a slow acknowledgement must not keep premium from a payer.
         genuine.filterNot { it.isAcknowledged }.forEach(::acknowledgeInBackground)
-        return genuine.isNotEmpty()
+        return genuine.firstOrNull()
     }
 
     private suspend fun queryPlans(): List<PremiumPlan>? {

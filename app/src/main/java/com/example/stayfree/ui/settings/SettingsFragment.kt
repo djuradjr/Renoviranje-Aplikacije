@@ -28,6 +28,7 @@ import com.example.stayfree.databinding.DialogAccountEditBinding
 import com.example.stayfree.databinding.FragmentSettingsBinding
 import androidx.core.view.isVisible
 import com.example.stayfree.ui.premium.PaywallActivity
+import com.example.stayfree.ui.premium.PlaySubscriptions
 import com.example.stayfree.ui.premium.requirePremium
 import com.example.stayfree.util.AppearanceModes
 import com.example.stayfree.util.PermissionUtils
@@ -105,13 +106,7 @@ class SettingsFragment : Fragment() {
                 return@setOnClickListener
             }
             // Cancelling or switching plans happens in Play; there is no in-app path.
-            val manage = "https://play.google.com/store/account/subscriptions" +
-                "?sku=${PremiumRepository.PREMIUM_PRODUCT_ID}&package=${requireContext().packageName}"
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(manage)))
-            } catch (e: Exception) {
-                // Neither Play Store nor a browser — nothing to open.
-            }
+            PlaySubscriptions.openManage(requireContext())
         }
 
         binding.switchNotifMaster.setOnCheckedChangeListener { btn, checked ->

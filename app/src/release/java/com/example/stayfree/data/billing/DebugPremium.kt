@@ -6,5 +6,5 @@ import android.content.Context
 internal object DebugPremium {
     fun override(context: Context): Boolean? = null
     fun fakePlans(context: Context): List<PremiumPlan>? = null
-    fun fakePurchase(context: Context): Boolean = false
+    fun fakePurchase(context: Context): Long? = null
 }

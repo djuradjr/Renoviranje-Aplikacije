@@ -48,6 +48,7 @@ import com.example.stayfree.domain.cleanfeed.ScrollSession
 import com.example.stayfree.domain.cleanfeed.TikTokNetwork
 import com.example.stayfree.domain.cleanfeed.YouTubeNetwork
 import com.example.stayfree.ui.premium.PaywallActivity
+import com.example.stayfree.ui.premium.TrialReminderDialog
 import com.example.stayfree.util.TimeUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -204,7 +205,10 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 finish()
                 return@launch
             }
-            launch { premium.showPaymentProblem(this@CleanFeedActivity) }
+            launch {
+                TrialReminderDialog.showIfDue(this@CleanFeedActivity, premium)
+                premium.showPaymentProblem(this@CleanFeedActivity)
+            }
             loadRules()
             setUpWebView()
             connectivity?.registerDefaultNetworkCallback(networkBack)

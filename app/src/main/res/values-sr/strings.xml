@@ -612,7 +612,7 @@
     <string name="intro_goal_people">Više vremena sa ljudima</string>
     <string name="intro_goal_calm">Mirnija glava</string>
     <string name="intro_goal_training">Vreme za trening ili hobi</string>
-    <string name="intro_demo_title">Ovako izgleda čisti Instagram.</string>
+    <string name="intro_demo_title">Ovako izgleda čisti %1$s.</string>
     <string name="intro_demo_subtitle">Ostaje ono dobro. Beskonačni Reels feed nestaje.</string>
     <string name="intro_demo_caption_people">Samo ljudi koje pratiš</string>
     <string name="intro_demo_caption_end">Feed ima kraj posle 20 objava</string>
@@ -635,9 +635,9 @@
     <string name="intro_paywall_first_label">Prvi pokušaj</string>
     <string name="intro_paywall_quote">„%1$s“</string>
     <string name="intro_paywall_why_deleted">Ne moraš ništa da brišeš. Čisti Instagram i Facebook: poruke ostaju, beskonačni Reels feed nestaje.</string>
-    <string name="intro_paywall_why_limit">Ovde se ne oslanjaš na limit. Čisti Instagram nema beskonačni Reels feed u koji upadneš.</string>
-    <string name="intro_paywall_why_habit">Ruka otvori Instagram, a uz uključenu zaštitu dočeka te čisti, bez beskonačnog Reels feeda.</string>
-    <string name="intro_paywall_why_relapse">Ne moraš da izdržiš bez Instagrama. Zadržiš ono dobro, pa nema od čega da pukneš.</string>
+    <string name="intro_paywall_why_limit">Ovde se ne oslanjaš na limit. Čisti %1$s nema %2$s u koji upadneš.</string>
+    <string name="intro_paywall_why_habit">Ruka otvori %1$s, a uz uključenu zaštitu dočeka te čisti, bez %2$s.</string>
+    <string name="intro_paywall_why_relapse">Ne moraš da izdržiš bez %1$s. Zadržiš ono dobro, pa nema od čega da pukneš.</string>
     <string name="intro_paywall_why_first">Prvi put je lakše kad algoritam ne može ni da počne.</string>
     <string name="intro_paywall_plan_monthly">Mesečno</string>
     <string name="intro_paywall_plan_yearly">Godišnje</string>
@@ -676,12 +676,11 @@
     <string name="intro_a11y_cta">Uključi pristupačnost</string>
     <string name="intro_a11y_later">Kasnije</string>
     <string name="intro_ready_title">Radi.</string>
-    <string name="intro_ready_sub">Otvori čisti Instagram i probaj.</string>
-    <string name="intro_ready_sub_unprotected">Otvori čisti Instagram. Uključi i zaštitu, da te i pravi Instagram vodi ovde.</string>
+    <string name="intro_ready_sub">Otvori čisti %1$s i probaj.</string>
+    <string name="intro_ready_sub_unprotected">Otvori čisti %1$s. Uključi i zaštitu, da te i pravi %1$s vodi ovde.</string>
     <string name="intro_ready_sub_free">Sve je spremno. Blokade dodaješ na kartici Blokiranje.</string>
     <string name="intro_ready_almost_title">Skoro.</string>
     <string name="intro_ready_almost_sub">Zaštita još nije uključena.</string>
-    <string name="intro_ready_row_clean">Čisti Instagram</string>
     <plurals name="intro_ready_trial">
         <item quantity="one">Proba %d dan</item>
         <item quantity="few">Proba %d dana</item>
@@ -693,7 +692,43 @@
     <string name="intro_ready_row_protection">Zaštita</string>
     <string name="intro_ready_on">Uključena</string>
     <string name="intro_ready_off">Nije uključena</string>
-    <string name="intro_ready_open">Otvori čisti Instagram</string>
     <string name="intro_ready_enable">Uključi zaštitu</string>
     <string name="intro_ready_home">Idi na početnu</string>
+
+    <!-- Uvod: ime svake mreže u obliku posle „bez“ -->
+    <string name="network_instagram_without">Instagrama</string>
+    <string name="network_facebook_without">Facebook-a</string>
+    <string name="network_youtube_without">YouTube-a</string>
+    <string name="network_tiktok_without">TikTok-a</string>
+    <string name="intro_gone_reels">beskonačni Reels feed</string>
+    <string name="intro_gone_reels_without">beskonačnog Reels feeda</string>
+    <string name="intro_gone_shorts">Shorts</string>
+    <string name="intro_gone_shorts_without">Shorts-a</string>
+    <string name="intro_demo_subtitle_youtube">Kanali koje pratiš ostaju. Shorts nestaje.</string>
+    <string name="intro_demo_subtitle_tiktok">Poruke i profili ostaju. For You nestaje.</string>
+    <string name="intro_demo_caption_channels">Samo kanali koje pratiš</string>
+    <string name="intro_demo_caption_videos">Do 3 videa po sesiji</string>
+    <string name="intro_demo_caption_messages_tiktok">Poruke rade, poslat snimak se gleda</string>
+    <string name="intro_demo_end_subtitle_youtube">Nova videa opet za 30 min</string>
+    <string name="intro_demo_toast_tiktok">Samo ovaj snimak. Dalje se ne skroluje.</string>
+    <string name="intro_demo_no_recommendations">Predlozi</string>
+    <string name="intro_paywall_why_deleted_youtube">Ne moraš ništa da brišeš. Čisti YouTube: kanali koje pratiš ostaju, Shorts nestaje.</string>
+    <string name="intro_paywall_why_deleted_tiktok">Ne moraš ništa da brišeš. Čisti TikTok: poruke ostaju, For You nestaje.</string>
+
+    <!-- Besplatna proba: šta se kada dešava i podsetnik pre naplate -->
+    <string name="trial_timeline_today">Danas</string>
+    <string name="trial_timeline_unlocked">Sve je otključano</string>
+    <string name="trial_timeline_day">Dan %1$d</string>
+    <string name="trial_timeline_reminder">Stiže ti podsetnik</string>
+    <string name="trial_timeline_charge">Počinje naplata</string>
+    <plurals name="trial_ending_title">
+        <item quantity="one">Proba se završava za %d dan</item>
+        <item quantity="few">Proba se završava za %d dana</item>
+        <item quantity="other">Proba se završava za %d dana</item>
+    </plurals>
+    <string name="trial_ending_text">Zatim %1$s %2$s. Ako ti ne treba, otkaži u Google Play-u i ništa ne plaćaš.</string>
+    <string name="trial_ending_manage">Upravljaj pretplatom</string>
+    <string name="trial_ending_ok">U redu</string>
+    <string name="notif_channel_subscription_name">Pretplata</string>
+    <string name="notif_channel_subscription_desc">Podseća te pre nego što se besplatna proba naplati</string>
 </resources>

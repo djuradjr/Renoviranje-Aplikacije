@@ -42,7 +42,8 @@ font Archivo, tamna tema podrazumevana. Pravila i komponente: `bb-ui` skill.
   (the a11y setup screen if access is missing), one that turns a premium feature ON calls
   `requirePremium()`; turning one OFF calls neither. Onboarding: questions → usage →
   paywall (skipped with premium) → a11y step for everyone (skippable, disclosure first); a
-  closed intro resumes where it was (`IntroFlow.resumePath`). No overlay, battery or
+  closed intro resumes where it was (`IntroFlow.resumePath`). Its demo, paywall answer and last
+  button speak about the user's own top network (`TopNetwork`, texts in `IntroNetworkTexts`). No overlay, battery or
   notification step — see `bb-play-policy` §7. Details, debug flags and tests: `bb-billing`.
 - **Strict mode** (2026-11-10, `util/StrictGate` + `domain/strict/StrictLock`): a
   self-chosen lock with no early exit. Every UI path that LOOSENS protection (block off,

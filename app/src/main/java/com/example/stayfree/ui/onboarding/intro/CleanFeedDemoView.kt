@@ -24,13 +24,29 @@ import kotlin.math.min
  *  1. the following-only feed scrolls down to its end card ("That's it for now"),
  *  2. it crossfades into a chat where bubbles arrive, one of them a sent Reel,
  *  3. a toast says only that Reel plays, then it all starts over.
+ * A network without a feed or without messages plays only its own [scene].
  * [onCaption] reports which of the three captions belongs under the phone. Taps don't
- * stop it. With system animations off it shows one still frame: the feed's end.
+ * stop it. With system animations off it shows one still frame.
  */
 class CleanFeedDemoView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
+
+    enum class Scene(val from: Float, val to: Float, val still: Float) {
+        FEED_THEN_CHAT(0f, 8000f, 3000f),
+        FEED(0f, 5000f, 3000f),
+        /** From the crossfade into the chat to the one out of it. */
+        CHAT(3400f, 8000f, 7000f)
+    }
+
+    /** What the loop acts out; changing it starts the loop over. */
+    var scene = Scene.FEED_THEN_CHAT
+        set(value) {
+            if (field == value) return
+            field = value
+            if (isAttachedToWindow) play()
+        }
 
     /** 0 = only people you follow, 1 = the feed ends, 2 = messages work. */
     var onCaption: ((Int) -> Unit)? = null
@@ -73,13 +89,21 @@ class CleanFeedDemoView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        play()
+    }
+
+    private fun play() {
+        animator?.cancel()
+        animator = null
+        t = scene.from
         if (!ValueAnimator.areAnimatorsEnabled()) {
-            t = STILL_FRAME_MS
-            report(1)
+            t = scene.still
+            report(captionAt(t))
+            invalidate()
             return
         }
-        animator = ValueAnimator.ofFloat(0f, LOOP_MS).apply {
-            duration = LOOP_MS.toLong()
+        animator = ValueAnimator.ofFloat(scene.from, scene.to).apply {
+            duration = (scene.to - scene.from).toLong()
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener {
@@ -111,8 +135,9 @@ class CleanFeedDemoView @JvmOverloads constructor(
     }
 
     private fun captionAt(t: Float) = when {
+        scene == Scene.CHAT -> 2
         t < 1900f -> 0
-        t < 3600f -> 1
+        t < 3600f || scene == Scene.FEED -> 1
         t < 7600f -> 2
         else -> 0
     }
@@ -143,8 +168,15 @@ class CleanFeedDemoView @JvmOverloads constructor(
             t < 7400f -> 0f
             else -> (t - 7400f) / 600f
         }
-        if (feedAlpha > 0f) drawFeed(canvas, feedAlpha)
-        if (feedAlpha < 1f) drawChat(canvas, 1f - feedAlpha)
+        when (scene) {
+            Scene.FEED_THEN_CHAT -> {
+                if (feedAlpha > 0f) drawFeed(canvas, feedAlpha)
+                if (feedAlpha < 1f) drawChat(canvas, 1f - feedAlpha)
+            }
+            // Alone, each fades in and out where the crossfades would be.
+            Scene.FEED -> drawFeed(canvas, min(1f, min(t, scene.to - t) / 400f))
+            Scene.CHAT -> drawChat(canvas, 1f - feedAlpha)
+        }
 
         canvas.restore()
         // Camera pill over everything.
@@ -157,7 +189,7 @@ class CleanFeedDemoView @JvmOverloads constructor(
     // ---- Feed -------------------------------------------------------------------
 
     private fun drawFeed(canvas: Canvas, alpha: Float) {
-        val scroll = if (t >= 7400f) 0f else ease(((t - 500f) / 2200f).coerceIn(0f, 1f)) * FEED_SCROLL
+        val scroll = if (t >= 7400f) 0f else ease(((t - 500f) / 2200f).coerceIn(0f, 1f)) * (FEED_SCROLL - if (scene == Scene.FEED) 48f else 0f)
         canvas.save()
         canvas.translate(INSET, INSET - scroll)
         val w = SCREEN_W
@@ -165,8 +197,9 @@ class CleanFeedDemoView @JvmOverloads constructor(
         // Top bar: a title placeholder.
         bar(canvas, 14f, 30f, 56f, 7f, 0xFF3A3A3A.toInt(), alpha)
 
-        // Stories: neutral rings, the first two teal.
-        for (i in 0 until 5) {
+        // Stories: neutral rings, the first two teal. The feed on its own (YouTube) has none.
+        val stories = if (scene == Scene.FEED) 0 else 5
+        for (i in 0 until stories) {
             val cx = 26f + i * 37f
             val cy = 66f
             stroke.strokeWidth = 2f
@@ -176,7 +209,7 @@ class CleanFeedDemoView @JvmOverloads constructor(
             canvas.drawCircle(cx, cy, 12f, fill)
         }
 
-        var y = 96f
+        var y = if (stories > 0) 96f else 48f
         for (p in 0 until POSTS) {
             fill.color = withAlpha(0xFF2E2E2E.toInt(), alpha)
             canvas.drawCircle(18f, y + 12f, 8f, fill)
@@ -401,8 +434,6 @@ class CleanFeedDemoView @JvmOverloads constructor(
         if (x < 0.5f) 4 * x * x * x else 1 - (-2 * x + 2).let { it * it * it } / 2
 
     private companion object {
-        const val LOOP_MS = 8000f
-        const val STILL_FRAME_MS = 3000f
         const val PHONE_W = 210f
         const val PHONE_H = 450f
         const val INSET = 7f

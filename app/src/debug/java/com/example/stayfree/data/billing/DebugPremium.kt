@@ -11,11 +11,14 @@ import java.util.Currency
  *   `adb shell run-as <pkg> sh -c 'echo 1 > files/premium_override'`.
  * - `files/fake_plans` (any content) makes the paywall show sample plans, and "buying"
  *   one writes the override — the paywall can be exercised before Play has products.
+ * - `files/fake_trial_age` holding minutes backdates that purchase: 7198 (5 days less two
+ *   minutes) brings the trial reminder two minutes later.
  */
 internal object DebugPremium {
 
     private const val OVERRIDE = "premium_override"
     private const val FAKE_PLANS = "fake_plans"
+    private const val FAKE_TRIAL_AGE = "fake_trial_age"
 
     fun override(context: Context): Boolean? =
         File(context.filesDir, OVERRIDE).takeIf { it.isFile }
@@ -40,9 +43,12 @@ internal object DebugPremium {
         offerToken = "fake-${months}m"
     )
 
-    fun fakePurchase(context: Context): Boolean {
-        if (!File(context.filesDir, FAKE_PLANS).isFile) return false
+    /** The time of the made-up purchase, or null when purchases are real. */
+    fun fakePurchase(context: Context): Long? {
+        if (!File(context.filesDir, FAKE_PLANS).isFile) return null
         File(context.filesDir, OVERRIDE).writeText("1")
-        return true
+        val ageMinutes = File(context.filesDir, FAKE_TRIAL_AGE).takeIf { it.isFile }
+            ?.readText()?.trim()?.toLongOrNull() ?: 0L
+        return System.currentTimeMillis() - ageMinutes * 60_000L
     }
 }

@@ -140,6 +140,8 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
 - Play Billing ne menja ovaj odgovor — Google procesira te podatke. Provereno
   2026-09-23 na pravoj kupovini: u aplikaciji se čuva samo `premium_active`
   (boolean), bez tokena, broja porudžbine i mejla; u logovima nema ničega od toga.
+  Od 2026-12-22 čuva se i kraj besplatne probe i cena posle nje (`trial_*`), samo na
+  uređaju, za podsetnik dva dana pre naplate.
 - Posle svake nadogradnje Billing-a ili WebView-a proveri `aapt2 dump permissions`
   na release APK-u: INTERNET je očekivan, ništa drugo novo.
 
@@ -149,8 +151,8 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
 
 - Category: **Tools** (ili Health & Fitness). **NIKAD Parenting/Families.**
 - Target audience: **NOT children.** Self-blocking alat za vlasnika uređaja.
-- Listing mora da kaže da je blokiranje deo pretplate (merenje vremena i
-  statistika ostaju besplatni) — opis koji to prećuti je obmanjujuć.
+- Listing mora da kaže šta je deo pretplate: čiste mreže, strogi režim i PIN
+  (blokiranje, Fokus, San i statistika su besplatni) — opis koji to prećuti je obmanjujuć.
 - Screenshot-ovi moraju da prikažu i ekran sa pretplatom.
 
 ---
@@ -168,5 +170,9 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
   plan je unapred izabran, nijedan skuplji nije.
 - Otkazivanje ide kroz Play (Podešavanja → Premium → upravljanje pretplatom).
   U aplikaciji nema zasebnog toka otkazivanja.
-- Kad pretplata istekne ili bude povučena, blokade se GASE i korisnik ih uvek
-  može isključiti bez plaćanja — aplikacija nikad ne drži uređaj zaključan.
+- Podsetnik pre naplate: dva dana pre kraja probe stiže obaveštenje sa cenom i
+  linkom ka pretplati u Play-u; bez dozvole za obaveštenja isto piše u aplikaciji
+  kad se otvori. Ne šalje se ako je pretplata već otkazana.
+- Kad pretplata istekne ili bude povučena, gase se čiste mreže i strogi režim;
+  blokade su besplatne i korisnik ih uvek može isključiti bez plaćanja —
+  aplikacija nikad ne drži uređaj zaključan.

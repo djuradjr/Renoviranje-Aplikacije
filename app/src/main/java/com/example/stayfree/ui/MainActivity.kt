@@ -18,6 +18,7 @@ import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityMainBinding
 import com.example.stayfree.service.TrackingScheduler
 import com.example.stayfree.ui.onboarding.intro.IntroOnboardingActivity
+import com.example.stayfree.ui.premium.TrialReminderDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -90,6 +91,7 @@ class MainActivity : AppCompatActivity() {
             val resetTime = prefs.dailyResetTimeMinutes.first()
             TrackingScheduler.ensureWorkScheduled(this@MainActivity, resetTime)
             TrackingScheduler.ensureStarted(this@MainActivity)
+            TrialReminderDialog.showIfDue(this@MainActivity, premiumRepository)
             premiumRepository.showPaymentProblem(this@MainActivity)
         }
     }

@@ -14,19 +14,22 @@ import androidx.lifecycle.lifecycleScope
 import com.example.stayfree.R
 import com.example.stayfree.databinding.FragmentIntroReadyBinding
 import com.example.stayfree.databinding.ItemIntroReadyRowBinding
+import com.example.stayfree.domain.cleanfeed.CleanNetwork
+import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.onboarding.CleanStatus
 import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.IntroReady
+import com.example.stayfree.ui.cleanfeed.CleanFeedTexts
 import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 /**
  * Intro's last screen, "It works". Showing it completes the onboarding. Premium is always
- * offered the clean Instagram, with protection as a second link while it is off; free users
- * go home, where their rules are set. Free with protection off gets the "Almost" variant,
- * whose button goes back to the accessibility step; switching it on from Settings while
- * here turns this into "It works".
+ * offered the clean version of the network they use most, with protection as a second link
+ * while it is off; free users go home, where their rules are set. Free with protection off
+ * gets the "Almost" variant, whose button goes back to the accessibility step; switching it
+ * on from Settings while here turns this into "It works".
  * Back goes home: the questions are answered and stored.
  */
 @AndroidEntryPoint
@@ -37,6 +40,7 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
     private var entered = false
     private var shownProtection: Boolean? = null
     private var premium = false
+    private var network: CleanNetwork = InstagramNetwork
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +62,7 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
         b.root.alpha = 0f
         viewLifecycleOwner.lifecycleScope.launch {
             premium = intro.premiumActive()
+            network = intro.network()
             val first = !entered
             entered = true
             bind(b, protectionOn(), animate = first)
@@ -86,14 +91,13 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
         shownProtection = protection
         val works = protection || premium
         b.tvTitle.setText(if (works) R.string.intro_ready_title else R.string.intro_ready_almost_title)
-        b.tvSubtitle.setText(
-            when {
-                !works -> R.string.intro_ready_almost_sub
-                premium && !protection -> R.string.intro_ready_sub_unprotected
-                premium -> R.string.intro_ready_sub
-                else -> R.string.intro_ready_sub_free
-            }
-        )
+        val name = getString(IntroNetworkTexts.of(network).name)
+        b.tvSubtitle.text = when {
+            !works -> getString(R.string.intro_ready_almost_sub)
+            premium && !protection -> getString(R.string.intro_ready_sub_unprotected, name)
+            premium -> getString(R.string.intro_ready_sub, name)
+            else -> getString(R.string.intro_ready_sub_free)
+        }
 
         val primary = IntroReady.primary(premium, protection)
         when (primary) {
@@ -102,8 +106,8 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
                 b.btnPrimary.setOnClickListener { host()?.backToProtection() }
             }
             IntroReady.Primary.OPEN_CLEAN -> {
-                b.btnPrimary.setText(R.string.intro_ready_open)
-                b.btnPrimary.setOnClickListener { host()?.openCleanInstagram() }
+                b.btnPrimary.setText(CleanFeedTexts.of(network).open)
+                b.btnPrimary.setOnClickListener { host()?.openClean(network) }
             }
             IntroReady.Primary.HOME -> {
                 b.btnPrimary.setText(R.string.intro_ready_home)
@@ -132,14 +136,15 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
             if (dot != null) r.dot.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, dot))
         }
 
+        val clean = CleanFeedTexts.of(network).title
         when (IntroReady.cleanStatus(premium, intro.trialDaysStarted)) {
             CleanStatus.TRIAL -> row(
-                R.string.intro_ready_row_clean,
+                clean,
                 resources.getQuantityString(R.plurals.intro_ready_trial, intro.trialDaysStarted, intro.trialDaysStarted),
                 R.color.skor_text
             )
-            CleanStatus.ACTIVE -> row(R.string.intro_ready_row_clean, getString(R.string.intro_ready_active), R.color.skor_text)
-            CleanStatus.LOCKED -> row(R.string.intro_ready_row_clean, getString(R.string.intro_ready_locked), R.color.skor_text_muted)
+            CleanStatus.ACTIVE -> row(clean, getString(R.string.intro_ready_active), R.color.skor_text)
+            CleanStatus.LOCKED -> row(clean, getString(R.string.intro_ready_locked), R.color.skor_text_muted)
         }
         val goal = GOALS[intro.answers.value.goal]
         row(R.string.intro_ready_row_goal, getString(goal ?: R.string.intro_ready_no_goal), R.color.skor_text)

@@ -58,12 +58,13 @@ tiktok.com, tiktokcdn.com / ttwstatic.com (TikTok video i skripte).
       — od `cisti-instagram` INTERNET postoji namerno, vidi sekciju iznad
 - [x] Paywall i kupovina provereni na pravom Play nalogu (kupovina, otkazivanje,
       istek, chargeback, vraćanje kupovine) — vidi `bb-billing` §5
-- [x] U DataStore-u samo `premium_active`; u logovima nema tokena/mejla/order id-a
+- [x] U DataStore-u samo `premium_active` i `trial_*` (kraj probe, cena); u logovima nema tokena/mejla/order id-a
 - [ ] Promo kod za Google recenzenta napravljen za jednokratni proizvod
       `premium_review` (ne za pretplatu) i ubačen u App access
       (Monetize with Play → Promotional codes) — bez njega recenzent ne može
       da isproba blokiranje
-- [ ] Store listing kaže da je blokiranje deo pretplate + screenshot paywall-a
+- [ ] Store listing kaže šta je deo pretplate (čiste mreže, strogi režim, PIN) + screenshot paywall-a
+- [ ] Politika privatnosti na GitHub Pages dopunjena delom o probi (`docs/PRIVACY_POLICY.md`)
 - [ ] Data Safety ponovo potvrđen (od `cisti-instagram` više nije automatski "no data collected")
 - [ ] Minified release testiran na PRAVOM telefonu (emulator nije dovoljan)
 

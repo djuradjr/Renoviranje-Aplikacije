@@ -69,7 +69,9 @@ website at the moment it is opened. The information read this way is:
 Subscriptions are sold and processed by Google Play. Block Doomscroll never sees
 your card, billing address, or Google account details. The app asks Google Play
 only one question — whether this Google account currently has an active
-subscription — and stores only the yes/no answer on your device. Cancel anytime
+subscription — and stores only the yes/no answer on your device. If you start a
+free trial, it also keeps the trial's end date and the price that follows, on your
+device only, to remind you before you are charged. Cancel anytime
 in the Google Play app; your purchase history lives in your Google account, not
 in this app.
 

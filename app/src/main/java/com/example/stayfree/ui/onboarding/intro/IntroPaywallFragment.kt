@@ -1,5 +1,7 @@
 package com.example.stayfree.ui.onboarding.intro
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -8,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -19,8 +22,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.stayfree.R
 import com.example.stayfree.data.billing.PremiumPlan
 import com.example.stayfree.data.billing.PremiumRepository
+import com.example.stayfree.data.billing.Trial
 import com.example.stayfree.databinding.FragmentIntroPaywallBinding
 import com.example.stayfree.databinding.ItemIntroPlanBinding
+import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.IntroPitch
 import com.example.stayfree.domain.onboarding.IntroScreen
@@ -29,6 +34,7 @@ import com.example.stayfree.domain.onboarding.PhoneYear
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.onboarding.WhyAnswer
 import com.example.stayfree.ui.premium.PaywallViewModel
+import com.example.stayfree.ui.premium.PlaySubscriptions
 import com.example.stayfree.ui.premium.messageRes
 import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
@@ -57,10 +63,20 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
     private var entered = false
     /** Trial days of the plan this screen sent to Play; -1 until a purchase starts here. */
     private var startedTrialDays = -1
+    private var askedNotifications = false
+    /** Granted or not, the user goes on: without it the app itself shows the reminder. */
+    private val askNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { moveOn() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         entered = savedInstanceState != null
+        askedNotifications = savedInstanceState?.getBoolean(KEY_ASKED) ?: false
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_ASKED, askedNotifications)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -91,7 +107,7 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
                     paywall.premiumActive.first { it }
                     if (startedTrialDays > 0) intro.noteTrialStarted(startedTrialDays)
                     Toast.makeText(requireContext(), R.string.paywall_welcome, Toast.LENGTH_SHORT).show()
-                    moveOn()
+                    if (!askForReminder()) moveOn()
                 }
             }
         }
@@ -106,6 +122,17 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
     override fun onDestroyView() {
         super.onDestroyView()
         binding = null
+    }
+
+    /** A trial just started: its reminder needs notifications. True when Android is asking. */
+    private fun askForReminder(): Boolean {
+        if (askedNotifications || Trial.reminderDay(startedTrialDays) == null ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            PermissionUtils.hasNotificationPermission(requireContext())
+        ) return false
+        askedNotifications = true
+        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        return true
     }
 
     private fun moveOn() {
@@ -143,7 +170,14 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         val reason = REASON_LABELS[answers.reason]?.takeIf { why != WhyAnswer.FIRST_TRY }
         b.tvQuote.isVisible = reason != null
         if (reason != null) b.tvQuote.text = getString(R.string.intro_paywall_quote, getString(reason))
-        b.tvWhyAnswer.setText(WHY_ANSWERS.getValue(why))
+        // Kept invisible, not empty: the card must not grow when the answer comes in.
+        b.tvWhyAnswer.text = IntroNetworkTexts.of(InstagramNetwork).why(requireContext(), why)
+        b.tvWhyAnswer.alpha = 0f
+        viewLifecycleOwner.lifecycleScope.launch {
+            val texts = IntroNetworkTexts.of(intro.network())
+            b.tvWhyAnswer.text = texts.why(requireContext(), why)
+            b.tvWhyAnswer.alpha = 1f
+        }
 
         // The guess first; the measured week replaces it as soon as it is read.
         bindNumber(b, IntroPitch.minutesPerDay(answers, null))
@@ -188,6 +222,7 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         b.btnSubscribe.isVisible = ready != null
         b.tvTerms.isVisible = ready != null
         b.plans.removeAllViews()
+        b.timeline.root.isVisible = false
         if (ready == null) return
 
         val plans = ready.plans
@@ -212,6 +247,7 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         }
 
         val plan = plans.getOrNull(selected) ?: return
+        bindTimeline(b, plan.trialDays)
         when (val cta = PaywallCta.of(plan)) {
             is PaywallCta.Trial -> {
                 b.btnSubscribe.text = resources.getQuantityString(R.plurals.intro_paywall_cta_trial, cta.days, cta.days)
@@ -224,17 +260,22 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         }
     }
 
+    /** Today, the reminder, the first charge. Not shown for a trial too short to remind of. */
+    private fun bindTimeline(b: FragmentIntroPaywallBinding, trialDays: Int) {
+        val reminderDay = Trial.reminderDay(trialDays)
+        b.timeline.root.isVisible = reminderDay != null
+        if (reminderDay == null) return
+        b.timeline.tvReminderDay.text = getString(R.string.trial_timeline_day, reminderDay)
+        b.timeline.tvChargeDay.text = getString(R.string.trial_timeline_day, trialDays)
+    }
+
     private fun planTitle(plan: PremiumPlan): String = when (plan.months) {
         1 -> getString(R.string.intro_paywall_plan_monthly)
         12 -> getString(R.string.intro_paywall_plan_yearly)
         else -> resources.getQuantityString(R.plurals.paywall_plan_months, plan.months, plan.months)
     }
 
-    /** "a month", "a year", or "every 3 months". */
-    private fun period(plan: PremiumPlan): String = when (plan.months) {
-        12 -> getString(R.string.intro_paywall_every_year)
-        else -> resources.getQuantityString(R.plurals.paywall_every_months, plan.months, plan.months)
-    }
+    private fun period(plan: PremiumPlan) = PlaySubscriptions.period(requireContext(), plan.months)
 
     // An ISO code this Android version doesn't know throws; the line then drops the
     // per-month figure rather than taking the screen down with it.
@@ -273,12 +314,6 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
             QuitReason.HABIT_STRONGER to R.string.intro_reason_habit,
             QuitReason.RELAPSE_AFTER_DAYS to R.string.intro_reason_relapse
         )
-        val WHY_ANSWERS = mapOf(
-            WhyAnswer.DELETED to R.string.intro_paywall_why_deleted,
-            WhyAnswer.LIMIT to R.string.intro_paywall_why_limit,
-            WhyAnswer.HABIT to R.string.intro_paywall_why_habit,
-            WhyAnswer.RELAPSE to R.string.intro_paywall_why_relapse,
-            WhyAnswer.FIRST_TRY to R.string.intro_paywall_why_first
-        )
+        const val KEY_ASKED = "asked_notifications"
     }
 }

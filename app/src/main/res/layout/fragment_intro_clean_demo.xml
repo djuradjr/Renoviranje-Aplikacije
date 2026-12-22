@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Intro screen 8: what the clean Instagram looks like, acted out in an abstract phone. -->
+<!-- Intro screen 8: what the clean version of the user's network looks like, acted out in an abstract phone. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -18,8 +18,7 @@
         android:layout_width="match_parent"
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
-        android:accessibilityHeading="true"
-        android:text="@string/intro_demo_title" />
+        android:accessibilityHeading="true" />
 
     <TextView
         android:id="@+id/tv_subtitle"
@@ -27,8 +26,7 @@
         android:layout_width="match_parent"
         android:layout_marginStart="20dp"
         android:layout_marginTop="6dp"
-        android:layout_marginEnd="20dp"
-        android:text="@string/intro_demo_subtitle" />
+        android:layout_marginEnd="20dp" />
 
     <com.example.stayfree.ui.onboarding.intro.CleanFeedDemoView
         android:id="@+id/demo"
@@ -57,8 +55,7 @@
         <TextView
             android:id="@+id/tv_caption"
             style="@style/Skor.IntroAnswer"
-            android:layout_marginStart="8dp"
-            android:text="@string/intro_demo_caption_people" />
+            android:layout_marginStart="8dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -74,7 +71,7 @@
             android:text="@string/intro_demo_none" />
 
             <TextView
-                android:id="@+id/chip_reels"
+                android:id="@+id/chip_gone_1"
                 style="@style/Skor.IntroAnswer"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_intro_chip_gone"
@@ -82,12 +79,11 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="@string/intro_demo_no_reels"
                 android:textColor="@color/skor_distraction"
                 android:textSize="14sp" />
 
             <TextView
-                android:id="@+id/chip_explore"
+                android:id="@+id/chip_gone_2"
                 style="@style/Skor.IntroAnswer"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_intro_chip_gone"
@@ -95,12 +91,11 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="@string/intro_demo_no_explore"
                 android:textColor="@color/skor_distraction"
                 android:textSize="14sp" />
 
             <TextView
-                android:id="@+id/chip_ads"
+                android:id="@+id/chip_gone_3"
                 style="@style/Skor.IntroAnswer"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_intro_chip_gone"
@@ -108,7 +103,6 @@
                 android:paddingTop="5dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="@string/intro_demo_no_ads"
                 android:textColor="@color/skor_distraction"
                 android:textSize="14sp" />
     </LinearLayout>

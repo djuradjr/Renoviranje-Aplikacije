@@ -4,11 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stayfree.data.local.preferences.AppPreferences
+import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.domain.onboarding.IntroAnswers
 import com.example.stayfree.domain.onboarding.IntroGoal
 import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
+import com.example.stayfree.domain.onboarding.TopNetwork
 import com.example.stayfree.domain.onboarding.UsageHistory
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -83,6 +85,9 @@ class IntroOnboardingViewModel @Inject constructor(
     suspend fun weekReport(): UsageHistory.Report = reportLock.withLock {
         report ?: usageHistory.lastWeek().also { if (it.hasData) report = it }
     }
+
+    /** The network the demo, the paywall and the last screen talk about. */
+    suspend fun network(): CleanNetwork = TopNetwork.of(weekReport())
 
     /** Premium is already on (bought earlier, or restored): the paywall is skipped. */
     suspend fun premiumActive(): Boolean = prefs.premiumActive.first()

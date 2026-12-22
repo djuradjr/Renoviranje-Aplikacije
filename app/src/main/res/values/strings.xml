@@ -652,7 +652,7 @@
     <string name="intro_goal_people">More time with people</string>
     <string name="intro_goal_calm">A calmer mind</string>
     <string name="intro_goal_training">Time for training or a hobby</string>
-    <string name="intro_demo_title">This is the clean Instagram.</string>
+    <string name="intro_demo_title">This is the clean %1$s.</string>
     <string name="intro_demo_subtitle">The good stays. The endless Reels feed is gone.</string>
     <string name="intro_demo_caption_people">Only people you follow</string>
     <string name="intro_demo_caption_end">The feed ends after 20 posts</string>
@@ -679,9 +679,9 @@
     <string name="intro_paywall_first_label">Your first try</string>
     <string name="intro_paywall_quote">“%1$s”</string>
     <string name="intro_paywall_why_deleted">You don\'t have to delete anything. Clean Instagram and Facebook: messages stay, the endless Reels feed is gone.</string>
-    <string name="intro_paywall_why_limit">You don\'t rely on a limit here. The clean Instagram has no endless Reels feed to fall into.</string>
-    <string name="intro_paywall_why_habit">Your hand opens Instagram, and with protection on it gets the clean one, without the endless Reels feed.</string>
-    <string name="intro_paywall_why_relapse">You don\'t have to hold out without Instagram. You keep the good part, so there\'s nothing to snap back to.</string>
+    <string name="intro_paywall_why_limit">You don\'t rely on a limit here. The clean %1$s has no %2$s to fall into.</string>
+    <string name="intro_paywall_why_habit">Your hand opens %1$s, and with protection on it gets the clean one, without %2$s.</string>
+    <string name="intro_paywall_why_relapse">You don\'t have to hold out without %1$s. You keep the good part, so there\'s nothing to snap back to.</string>
     <string name="intro_paywall_why_first">The first time is easier when the algorithm can\'t even start.</string>
     <string name="intro_paywall_plan_monthly">Monthly</string>
     <string name="intro_paywall_plan_yearly">Yearly</string>
@@ -718,12 +718,11 @@
     <string name="intro_a11y_cta">Turn on accessibility</string>
     <string name="intro_a11y_later">Later</string>
     <string name="intro_ready_title">It works.</string>
-    <string name="intro_ready_sub">Open the clean Instagram and try it.</string>
-    <string name="intro_ready_sub_unprotected">Open the clean Instagram. Turn protection on too, and the regular Instagram will lead here.</string>
+    <string name="intro_ready_sub">Open the clean %1$s and try it.</string>
+    <string name="intro_ready_sub_unprotected">Open the clean %1$s. Turn protection on too, and the regular %1$s will lead here.</string>
     <string name="intro_ready_sub_free">All set. Add your blocks in the Blocking tab.</string>
     <string name="intro_ready_almost_title">Almost.</string>
     <string name="intro_ready_almost_sub">Protection isn\'t on yet.</string>
-    <string name="intro_ready_row_clean">Clean Instagram</string>
     <plurals name="intro_ready_trial">
         <item quantity="one">%d-day trial</item>
         <item quantity="other">%d-day trial</item>
@@ -735,7 +734,51 @@
     <string name="intro_ready_row_protection">Protection</string>
     <string name="intro_ready_on">On</string>
     <string name="intro_ready_off">Not on yet</string>
-    <string name="intro_ready_open">Open clean Instagram</string>
     <string name="intro_ready_enable">Turn on protection</string>
     <string name="intro_ready_home">Go to home</string>
+
+    <!-- Intro: each network by name. "_without" is the form after "without". -->
+    <string name="network_instagram" translatable="false">Instagram</string>
+    <string name="network_facebook" translatable="false">Facebook</string>
+    <string name="network_youtube" translatable="false">YouTube</string>
+    <string name="network_tiktok" translatable="false">TikTok</string>
+    <string name="network_instagram_without">Instagram</string>
+    <string name="network_facebook_without">Facebook</string>
+    <string name="network_youtube_without">YouTube</string>
+    <string name="network_tiktok_without">TikTok</string>
+    <string name="intro_gone_reels">endless Reels feed</string>
+    <string name="intro_gone_reels_without">the endless Reels feed</string>
+    <string name="intro_gone_shorts">Shorts</string>
+    <string name="intro_gone_shorts_without">Shorts</string>
+    <string name="intro_gone_for_you" translatable="false">For You</string>
+    <string name="intro_demo_subtitle_youtube">The channels you follow stay. Shorts are gone.</string>
+    <string name="intro_demo_subtitle_tiktok">Messages and profiles stay. For You is gone.</string>
+    <string name="intro_demo_caption_channels">Only channels you follow</string>
+    <string name="intro_demo_caption_videos">Up to 3 videos per session</string>
+    <string name="intro_demo_caption_messages_tiktok">Messages work, a sent video plays</string>
+    <string name="intro_demo_end_subtitle_youtube">New videos again in 30 min</string>
+    <string name="intro_demo_toast_tiktok">Just this video. No scrolling on.</string>
+    <string name="intro_demo_no_recommendations">Recommendations</string>
+    <string name="intro_demo_no_watch" translatable="false">Watch</string>
+    <string name="intro_demo_no_shorts" translatable="false">Shorts</string>
+    <string name="intro_demo_no_for_you" translatable="false">For You</string>
+    <string name="intro_demo_no_live" translatable="false">LIVE</string>
+    <string name="intro_paywall_why_deleted_youtube">You don\'t have to delete anything. Clean YouTube: the channels you follow stay, Shorts are gone.</string>
+    <string name="intro_paywall_why_deleted_tiktok">You don\'t have to delete anything. Clean TikTok: messages stay, For You is gone.</string>
+
+    <!-- The free trial: what happens when, and the reminder before it is charged -->
+    <string name="trial_timeline_today">Today</string>
+    <string name="trial_timeline_unlocked">Everything unlocked</string>
+    <string name="trial_timeline_day">Day %1$d</string>
+    <string name="trial_timeline_reminder">You get a reminder</string>
+    <string name="trial_timeline_charge">Billing starts</string>
+    <plurals name="trial_ending_title">
+        <item quantity="one">Your trial ends in %d day</item>
+        <item quantity="other">Your trial ends in %d days</item>
+    </plurals>
+    <string name="trial_ending_text">Then %1$s %2$s. If you don\'t need it, cancel in Google Play and you won\'t be charged.</string>
+    <string name="trial_ending_manage">Manage subscription</string>
+    <string name="trial_ending_ok">OK</string>
+    <string name="notif_channel_subscription_name">Subscription</string>
+    <string name="notif_channel_subscription_desc">Reminds you before a free trial is charged</string>
 </resources>

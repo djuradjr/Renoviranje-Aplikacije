@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.stayfree.data.billing.Trial
+import com.example.stayfree.data.billing.TrialOffer
 import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.domain.cleanfeed.ScrollBudget
@@ -98,6 +100,13 @@ class AppPreferences @Inject constructor(
         // Cache of the last Play-verified subscription state, written only by
         // PremiumRepository; every successful Play query overwrites it.
         val PREMIUM_ACTIVE = booleanPreferencesKey("premium_active")
+        // The trial's end and the price after it, for the reminder. Never a token or order id.
+        private val TRIAL_OFFER_AT = longPreferencesKey("trial_offer_at")
+        private val TRIAL_DAYS = intPreferencesKey("trial_days")
+        private val TRIAL_PRICE = stringPreferencesKey("trial_price")
+        private val TRIAL_MONTHS = intPreferencesKey("trial_months")
+        private val TRIAL_ENDS_AT = longPreferencesKey("trial_ends_at")
+        private val TRIAL_REMINDED = booleanPreferencesKey("trial_reminded")
         val LANGUAGE_DEFAULT_APPLIED = booleanPreferencesKey("language_default_applied")
         // Strict mode (see StrictLock). UNTIL missing = off; the anchor is the clock
         // snapshot of the last check.
@@ -533,6 +542,47 @@ class AppPreferences @Inject constructor(
 
     suspend fun setPremiumActive(active: Boolean) {
         dataStore.edit { it[PREMIUM_ACTIVE] = active }
+    }
+
+    val trial: Flow<Trial?> = dataStore.data.map { prefs ->
+        val endsAt = prefs[TRIAL_ENDS_AT] ?: return@map null
+        Trial(endsAt, prefs[TRIAL_PRICE].orEmpty(), prefs[TRIAL_MONTHS] ?: 1, prefs[TRIAL_REMINDED] ?: false)
+    }
+
+    /** The plan sent to Play's purchase sheet; null when it has no trial. */
+    suspend fun setTrialOffer(offer: TrialOffer?) {
+        dataStore.edit {
+            it.remove(TRIAL_ENDS_AT)
+            it.remove(TRIAL_REMINDED)
+            if (offer == null) {
+                it.remove(TRIAL_OFFER_AT)
+            } else {
+                it[TRIAL_OFFER_AT] = offer.launchedAt
+                it[TRIAL_DAYS] = offer.days
+                it[TRIAL_PRICE] = offer.price
+                it[TRIAL_MONTHS] = offer.months
+            }
+        }
+    }
+
+    /** Turns the stored offer into the running trial. Null when no offer waits for this purchase. */
+    suspend fun startTrial(purchaseTime: Long): Trial? {
+        var started: Trial? = null
+        dataStore.edit {
+            val offer = TrialOffer(
+                it[TRIAL_DAYS] ?: 0, it[TRIAL_PRICE].orEmpty(), it[TRIAL_MONTHS] ?: 1,
+                launchedAt = it[TRIAL_OFFER_AT] ?: return@edit
+            )
+            started = offer.boughtAt(purchaseTime)?.also { trial ->
+                it[TRIAL_ENDS_AT] = trial.endsAt
+                it.remove(TRIAL_OFFER_AT)
+            }
+        }
+        return started
+    }
+
+    suspend fun setTrialReminded() {
+        dataStore.edit { it[TRIAL_REMINDED] = true }
     }
 
     suspend fun setDailyGoalMinutes(minutes: Int) {

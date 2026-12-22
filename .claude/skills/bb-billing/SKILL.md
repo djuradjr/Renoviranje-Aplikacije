@@ -57,6 +57,12 @@ Paywall branded, immersive, professional — clear price from `ProductDetails`,
 what's included, restore-purchases action. No dark patterns: no fake urgency,
 no pre-selected upsells, cancel path obvious.
 
+**Trial reminder** (2026-12-22): the intro paywall shows "today / reminder / first charge" for a
+plan with a trial, and `TrialReminderWorker` keeps that promise two days before the end
+(`data/billing/Trial`). Billing never says a purchase is in its trial, so the plan is noted when
+the sheet opens and turned into an end date by the purchase time. No notification permission →
+`TrialReminderDialog` on the next open. Only the end, price and period are stored, never a token.
+
 ## 5. Testing
 - Debug builds: `files/premium_override` holding 1/0 forces premium without Play
   (`adb shell run-as com.djuki.blockbrainrot.debug sh -c 'echo 1 > files/premium_override'`,
@@ -65,6 +71,8 @@ no pre-selected upsells, cancel path obvious.
 - Debug builds: `files/fake_plans` (any content) makes the paywall show sample plans and
   "buying" flips the override on — exercises the paywall before Play has products.
   Without it (and without Console products) the paywall shows its "plans unavailable" state.
+- Debug builds: `files/fake_trial_age` (minutes) backdates that fake purchase; 7198 makes the
+  trial reminder fire two minutes later. Play's own test trials last 3 minutes, so they never reach it.
 - Google reviewers: one-time product `premium_review` (never offered in the app) also grants
   premium; give them a promo code for IT. A subscription promo code is a free trial with a card
   and auto-renewal, which reviewers refuse. The paywall's "Have a promo code?" field hands the

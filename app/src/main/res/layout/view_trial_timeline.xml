@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a free trial does and when: today, the reminder, the first charge. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- The line, from the first dot's centre to the last one's (columns are 2+2+2 wide). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:background="@color/skor_focus" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:background="@color/skor_line" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_timeline_now"
+                android:importantForAccessibility="no"
+                android:padding="7dp"
+                android:src="@drawable/ic_check"
+                app:tint="@color/skor_on_focus" />
+
+            <TextView
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="@string/trial_timeline_today"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Skor.Caption"
+                android:gravity="center"
+                android:text="@string/trial_timeline_unlocked"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_timeline_reminder"
+                android:importantForAccessibility="no"
+                android:padding="7dp"
+                android:src="@drawable/ic_notification"
+                app:tint="@color/skor_focus" />
+
+            <TextView
+                android:id="@+id/tv_reminder_day"
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Skor.Caption"
+                android:gravity="center"
+                android:text="@string/trial_timeline_reminder"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_timeline_charge"
+                android:importantForAccessibility="no"
+                android:padding="7dp"
+                android:src="@drawable/ic_card"
+                app:tint="@color/skor_text_muted" />
+
+            <TextView
+                android:id="@+id/tv_charge_day"
+                style="@style/Skor.IntroAnswer"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Skor.Caption"
+                android:gravity="center"
+                android:text="@string/trial_timeline_charge"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

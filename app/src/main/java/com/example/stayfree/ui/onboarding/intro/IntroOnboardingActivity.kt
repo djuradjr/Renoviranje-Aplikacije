@@ -20,7 +20,7 @@ import androidx.lifecycle.withStarted
 import com.example.stayfree.domain.onboarding.IntroFacts
 import com.example.stayfree.domain.onboarding.IntroFlow
 import com.example.stayfree.domain.onboarding.IntroScreen
-import com.example.stayfree.domain.cleanfeed.InstagramNetwork
+import com.example.stayfree.domain.cleanfeed.CleanNetwork
 import com.example.stayfree.service.TrackingScheduler
 import com.example.stayfree.ui.MainActivity
 import com.example.stayfree.ui.cleanfeed.CleanFeedActivity
@@ -180,8 +180,8 @@ class IntroOnboardingActivity : AppCompatActivity() {
     /** "Go to home" (and Back on the last screen). */
     fun finishIntro() = leaveTo()
 
-    /** Home underneath, the clean Instagram on top, so closing it lands on the app. */
-    fun openCleanInstagram() = leaveTo(CleanFeedActivity.newIntent(this, InstagramNetwork))
+    /** Home underneath, the clean feed on top, so closing it lands on the app. */
+    fun openClean(network: CleanNetwork) = leaveTo(CleanFeedActivity.newIntent(this, network))
 
     private fun leaveTo(extra: Intent? = null) {
         if (isFinishing) return

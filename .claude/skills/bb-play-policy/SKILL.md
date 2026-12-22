@@ -86,7 +86,8 @@ bug. Check every item before submit.
   prompt only for narrow use cases. The dashboard banner (shown when the system
   killed the service) opens the system list instead
   (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), which needs no permission.
-- POST_NOTIFICATIONS is asked from the Settings switch, not onboarding. Without it
+- POST_NOTIFICATIONS is asked from the Settings switch and, since 2026-12-22, right after a
+  free trial is bought on the intro paywall (for the reminder before the charge). Without it
   the tracking FGS still runs; Android 13+ shows it in Task Manager instead.
 - **In-App Review** (`com.google.android.play:review`, no permissions of its own):
   once, on the dashboard, after 5 block screens were shown and while the service

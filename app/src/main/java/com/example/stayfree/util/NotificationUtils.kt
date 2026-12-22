@@ -9,8 +9,10 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.stayfree.R
+import com.example.stayfree.data.billing.Trial
 import com.example.stayfree.ui.MainActivity
 import com.example.stayfree.ui.onboarding.OnboardingActivity
+import com.example.stayfree.ui.premium.PlaySubscriptions
 
 object NotificationUtils {
 
@@ -19,11 +21,13 @@ object NotificationUtils {
     const val CHANNEL_DAILY_SUMMARY = "channel_daily_summary"
     const val CHANNEL_STRICT = "channel_strict"
     const val CHANNEL_UNLOCK = "channel_short_unlock"
+    const val CHANNEL_SUBSCRIPTION = "channel_subscription"
 
     const val NOTIFICATION_ID_FOREGROUND = 1
     const val NOTIFICATION_ID_USAGE_ALERT = 2
     const val NOTIFICATION_ID_DAILY_SUMMARY = 3
     const val NOTIFICATION_ID_STRICT = 4
+    const val NOTIFICATION_ID_TRIAL = 5
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -54,7 +58,12 @@ object NotificationUtils {
                         CHANNEL_UNLOCK,
                         context.getString(R.string.notif_channel_unlock_name),
                         NotificationManager.IMPORTANCE_DEFAULT
-                    ).apply { description = context.getString(R.string.notif_channel_unlock_desc) }
+                    ).apply { description = context.getString(R.string.notif_channel_unlock_desc) },
+                    NotificationChannel(
+                        CHANNEL_SUBSCRIPTION,
+                        context.getString(R.string.notif_channel_subscription_name),
+                        NotificationManager.IMPORTANCE_DEFAULT
+                    ).apply { description = context.getString(R.string.notif_channel_subscription_desc) }
                 )
             )
         }
@@ -151,6 +160,39 @@ object NotificationUtils {
     fun clearStrictProtectionOff(context: Context) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.cancel(NOTIFICATION_ID_STRICT)
+    }
+
+    /**
+     * The free trial is about to turn into a paid plan; promised on the paywall, so it
+     * ignores the in-app notification switches. False when it could not be shown.
+     */
+    fun sendTrialEnding(context: Context, trial: Trial, now: Long): Boolean {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!PermissionUtils.hasNotificationPermission(context) || !nm.areNotificationsEnabled()) return false
+        val days = trial.daysLeft(now)
+        val text = context.getString(
+            R.string.trial_ending_text, trial.price, PlaySubscriptions.period(context, trial.months)
+        )
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val open = PendingIntent.getActivity(
+            context, NOTIFICATION_ID_TRIAL, Intent(context, MainActivity::class.java), flags
+        )
+        val manage = PendingIntent.getActivity(
+            context, NOTIFICATION_ID_TRIAL, PlaySubscriptions.manageIntent(context), flags
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_SUBSCRIPTION)
+            .setContentTitle(context.resources.getQuantityString(R.plurals.trial_ending_title, days, days))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(open)
+            .addAction(0, context.getString(R.string.trial_ending_manage), manage)
+            // Own group, like strict mode's: bundled with others, a tap would lose its intent.
+            .setGroup(CHANNEL_SUBSCRIPTION)
+            .setAutoCancel(true)
+            .build()
+        nm.notify(NOTIFICATION_ID_TRIAL, notification)
+        return true
     }
 
     fun sendDailySummary(context: Context, totalScreenTime: String) {
