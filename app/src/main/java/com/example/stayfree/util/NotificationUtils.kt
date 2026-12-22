@@ -12,6 +12,7 @@ import com.example.stayfree.R
 import com.example.stayfree.data.billing.Trial
 import com.example.stayfree.ui.MainActivity
 import com.example.stayfree.ui.onboarding.OnboardingActivity
+import com.example.stayfree.ui.premium.ManageSubscriptionActivity
 import com.example.stayfree.ui.premium.PlaySubscriptions
 
 object NotificationUtils {
@@ -178,7 +179,7 @@ object NotificationUtils {
             context, NOTIFICATION_ID_TRIAL, Intent(context, MainActivity::class.java), flags
         )
         val manage = PendingIntent.getActivity(
-            context, NOTIFICATION_ID_TRIAL, PlaySubscriptions.manageIntent(context), flags
+            context, NOTIFICATION_ID_TRIAL, Intent(context, ManageSubscriptionActivity::class.java), flags
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_SUBSCRIPTION)
             .setContentTitle(context.resources.getQuantityString(R.plurals.trial_ending_title, days, days))

@@ -70,6 +70,14 @@
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false" />
 
+        <!-- The trial reminder's "Manage subscription" button: passes straight on to Play. -->
+        <activity
+            android:name=".ui.premium.ManageSubscriptionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Whole-app block screen. Like ContentBlockActivity it is started by the
              accessibility service, whose system binding exempts it from the
              background-launch limits — no SYSTEM_ALERT_WINDOW needed. -->
