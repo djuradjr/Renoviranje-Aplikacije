@@ -39,7 +39,7 @@ data object InstagramNetwork : CleanNetwork {
     val GRID_PATHS = listOf(KEYWORD_PATH, "/explore/tags/", "/explore/locations/")
 
     override val id = ID
-    override val packages = setOf(INSTAGRAM_PACKAGE)
+    override val packages = setOf(INSTAGRAM_PACKAGE, "com.instagram.lite")
     override val homeUrl = HOME_URL
     override val storiesUrl = STORIES_URL
     override val inboxUrl = INBOX_URL

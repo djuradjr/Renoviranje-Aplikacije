@@ -109,9 +109,8 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showStep(index: Int) {
         val step = steps[index]
-        val free = step == OnboardingStep.ACCESSIBILITY && !premium.isPremium.value
-        binding.tvTitle.setText(if (free) R.string.onboarding_accessibility_title_free else step.titleRes)
-        binding.tvDescription.setText(if (free) R.string.onboarding_accessibility_desc_free else step.descriptionRes)
+        binding.tvTitle.setText(step.titleRes)
+        binding.tvDescription.setText(step.descriptionRes)
         binding.a11yGuide.isVisible = step == OnboardingStep.ACCESSIBILITY
         val position = if (phase == Phase.PROTECTION) trackingSteps.size + 1 + index else index
         binding.tvStepIndicator.text = getString(

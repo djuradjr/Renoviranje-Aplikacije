@@ -9,14 +9,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.stayfree.R
-import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.databinding.DialogAddWebsiteBinding
 import com.example.stayfree.databinding.FragmentWebsiteBlockBinding
 import com.example.stayfree.ui.common.LoosenGate
 import com.example.stayfree.ui.common.bindBackHeader
 import com.example.stayfree.ui.premium.ensureProtection
-import com.example.stayfree.ui.premium.requireBlocking
-import com.example.stayfree.ui.premium.requirePremium
 import com.example.stayfree.util.PinGate
 import com.example.stayfree.util.StrictGate
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -28,7 +25,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class WebsiteBlockFragment : Fragment() {
 
-    @Inject lateinit var premium: PremiumRepository
     @Inject lateinit var pinGate: PinGate
     @Inject lateinit var strictGate: StrictGate
     private val loosenGate by lazy { LoosenGate(this, strictGate, pinGate) }
@@ -54,8 +50,10 @@ class WebsiteBlockFragment : Fragment() {
                     loosenGate.run(onDenied = { adapter.notifyDataSetChanged() }) {
                         viewModel.toggleWebsite(entity)
                     }
-                } else if (requireBlocking(premium)) viewModel.toggleWebsite(entity)
-                else adapter.notifyDataSetChanged()
+                } else {
+                    ensureProtection()
+                    viewModel.toggleWebsite(entity)
+                }
             },
             onDelete = { id -> loosenGate.run { viewModel.deleteWebsite(id) } }
         )
@@ -64,7 +62,7 @@ class WebsiteBlockFragment : Fragment() {
             this.adapter = this@WebsiteBlockFragment.adapter
         }
 
-        binding.fab.setOnClickListener { if (requirePremium(premium)) showAddDialog() }
+        binding.fab.setOnClickListener { showAddDialog() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.websites.collectLatest { list ->

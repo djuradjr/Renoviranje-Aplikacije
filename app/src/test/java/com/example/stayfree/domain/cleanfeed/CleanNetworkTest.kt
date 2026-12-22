@@ -24,6 +24,12 @@ class CleanNetworkTest {
     }
 
     @Test
+    fun `Instagram Lite opens the clean Instagram too`() {
+        assertEquals(InstagramNetwork, CleanNetwork.forPackage("com.instagram.android"))
+        assertEquals(InstagramNetwork, CleanNetwork.forPackage("com.instagram.lite"))
+    }
+
+    @Test
     fun `networks with a stories tray name their session cookie`() {
         assertEquals("ds_user_id", InstagramNetwork.sessionCookie)
         assertEquals("c_user", FacebookNetwork.sessionCookie)

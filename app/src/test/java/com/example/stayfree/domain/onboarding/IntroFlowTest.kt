@@ -80,6 +80,37 @@ class IntroFlowTest {
         assertEquals(IntroScreen.ACCESSIBILITY, IntroFlow.next(IntroScreen.PAYWALL, no, IntroFacts()))
     }
 
+    private val answered = IntroAnswers(true, QuitReason.HABIT_STRONGER, PhoneHoursEstimate.FROM_4_TO_6, IntroGoal.MORE_SLEEP)
+
+    @Test
+    fun `a first start opens on the first question`() {
+        assertEquals(listOf(IntroScreen.ATTEMPT), IntroFlow.resumePath(null, IntroAnswers(), access))
+    }
+
+    @Test
+    fun `a closed app resumes on the screen it reached, with the way back rebuilt`() {
+        assertEquals(
+            listOf(
+                IntroScreen.ATTEMPT, IntroScreen.REASON, IntroScreen.HOURS, IntroScreen.USAGE,
+                IntroScreen.YEAR, IntroScreen.NOT_YOU, IntroScreen.GOAL
+            ),
+            IntroFlow.resumePath(IntroScreen.GOAL, answered.copy(goal = null), noAccess)
+        )
+    }
+
+    @Test
+    fun `resuming after buying goes past the paywall to protection`() {
+        val path = IntroFlow.resumePath(IntroScreen.PAYWALL, answered, IntroFacts(usageGranted = true, premium = true))
+        assertEquals(IntroScreen.ACCESSIBILITY, path.last())
+        check(IntroScreen.PAYWALL !in path)
+    }
+
+    @Test
+    fun `resuming never passes a question without its answer`() {
+        assertEquals(IntroScreen.HOURS, IntroFlow.resumePath(IntroScreen.PAYWALL, no, access).last())
+        assertEquals(IntroScreen.REASON, IntroFlow.resumePath(IntroScreen.PAYWALL, yes, access).last())
+    }
+
     @Test
     fun `every path reaches the end without repeating a screen`() {
         for (answers in listOf(yes, no)) for (facts in listOf(noAccess, access)) {

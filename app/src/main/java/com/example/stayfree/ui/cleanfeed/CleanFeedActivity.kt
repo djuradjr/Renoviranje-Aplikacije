@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.stayfree.R
+import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.ActivityCleanFeedBinding
 import com.example.stayfree.domain.cleanfeed.CleanNetwork
@@ -74,6 +75,7 @@ import javax.inject.Inject
 abstract class CleanFeedActivity : AppCompatActivity() {
 
     @Inject lateinit var prefs: AppPreferences
+    @Inject lateinit var premium: PremiumRepository
 
     protected abstract val network: CleanNetwork
     private val texts by lazy { CleanFeedTexts.of(network) }
@@ -202,6 +204,7 @@ abstract class CleanFeedActivity : AppCompatActivity() {
                 finish()
                 return@launch
             }
+            launch { premium.showPaymentProblem(this@CleanFeedActivity) }
             loadRules()
             setUpWebView()
             connectivity?.registerDefaultNetworkCallback(networkBack)

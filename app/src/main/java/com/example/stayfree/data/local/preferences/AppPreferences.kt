@@ -10,6 +10,7 @@ import com.example.stayfree.domain.cleanfeed.ScrollBudget
 import com.example.stayfree.domain.cleanfeed.ScrollSession
 import com.example.stayfree.domain.onboarding.IntroAnswers
 import com.example.stayfree.domain.onboarding.IntroGoal
+import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.score.AppCategory
@@ -121,6 +122,8 @@ class AppPreferences @Inject constructor(
         val INTRO_QUIT_REASON = stringPreferencesKey("intro_quit_reason")
         val INTRO_PHONE_HOURS = stringPreferencesKey("intro_phone_hours")
         val INTRO_GOAL = stringPreferencesKey("intro_goal")
+        /** The intro screen last moved on to, so a closed app resumes there; an [IntroScreen] name. */
+        val INTRO_SCREEN = stringPreferencesKey("intro_screen")
 
         /** A reason is only kept alongside "yes, I tried": a stray one reads as null. */
         fun readIntroAnswers(prefs: Preferences): IntroAnswers {
@@ -327,10 +330,20 @@ class AppPreferences @Inject constructor(
             it.remove(INTRO_QUIT_REASON)
             it.remove(INTRO_PHONE_HOURS)
             it.remove(INTRO_GOAL)
+            it.remove(INTRO_SCREEN)
         }
     }
 
     val introAnswers: Flow<IntroAnswers> = dataStore.data.map(::readIntroAnswers)
+
+    /** Null before the second screen, or when an update renamed the stored one. */
+    val introScreen: Flow<IntroScreen?> = dataStore.data.map { prefs ->
+        IntroScreen.entries.firstOrNull { it.name == prefs[INTRO_SCREEN] }
+    }
+
+    suspend fun setIntroScreen(screen: IntroScreen) {
+        dataStore.edit { it[INTRO_SCREEN] = screen.name }
+    }
 
     suspend fun setIntroAttempt(triedBefore: Boolean, reason: QuitReason?) {
         dataStore.edit { writeIntroAttempt(it, triedBefore, reason) }

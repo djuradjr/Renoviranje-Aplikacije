@@ -74,6 +74,7 @@ class PaywallActivity : AppCompatActivity() {
             ViewCompat.onApplyWindowInsets(view, insets)
         }
 
+        lifecycleScope.launch { premium.showPaymentProblem(this@PaywallActivity) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -86,7 +87,8 @@ class PaywallActivity : AppCompatActivity() {
                     viewModel.premiumActive.first { it }
                     Toast.makeText(this@PaywallActivity, R.string.paywall_welcome, Toast.LENGTH_SHORT).show()
                     setResult(RESULT_OK)
-                    // Bought from inside the app: blocking still needs accessibility, so that
+                    // Bought from inside the app: blocks, and real Instagram leading to the
+                    // clean one, still need accessibility, so that
                     // step comes next. Onboarding starts us for a result and runs it itself.
                     if (callingActivity == null &&
                         !PermissionUtils.hasAccessibilityServiceEnabled(this@PaywallActivity)
@@ -116,8 +118,8 @@ class PaywallActivity : AppCompatActivity() {
         lifecycleScope.launch {
             binding.btnRestore.isEnabled = false
             // An owned subscription closes the screen through the premiumActive collector.
-            if (!viewModel.restore()) {
-                Toast.makeText(this@PaywallActivity, R.string.paywall_restore_none, Toast.LENGTH_SHORT).show()
+            viewModel.restore().messageRes?.let {
+                Toast.makeText(this@PaywallActivity, it, Toast.LENGTH_LONG).show()
             }
             binding.btnRestore.isEnabled = true
         }

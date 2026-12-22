@@ -39,13 +39,11 @@
     <string name="onboarding_usage_desc">Block Doomscroll needs permission to view your app usage statistics. This lets us show you exactly how much time you spend in each app.</string>
     <string name="onboarding_accessibility_title">Turn on blocking</string>
     <string name="onboarding_accessibility_desc">Blocking runs through Android\'s accessibility service, which you switch on in Settings. Tap the button below, then follow these three steps.</string>
-    <string name="onboarding_accessibility_title_free">Turn on protection</string>
-    <string name="onboarding_accessibility_desc_free">Turn on protection so strict mode can close social apps. It runs through Android\'s accessibility service, which you switch on in Settings. Tap the button below, then follow these three steps.</string>
     <string name="strict_protection_off">Turn on protection</string>
 
     <!-- Prominent disclosure (Play policy) -->
     <string name="disclosure_title">Accessibility access</string>
-    <string name="disclosure_message">This app uses Android\'s Accessibility Service to read which app is currently on screen, and — only when you block specific websites — the browser address bar.\n\nWhy: this is the only way to show the block screen the moment you open a blocked app or site, including the social apps strict mode keeps closed.\n\nWhere the data goes: nowhere. Everything is processed and stored only on this device. Block Doomscroll never sends what it sees to us or anyone, and never sells it. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
+    <string name="disclosure_message">This app uses Android\'s Accessibility Service to read which app is currently on screen, whether a short-video screen such as Reels or Shorts is open in it, and — only when you block specific websites — the browser address bar.\n\nWhy: this is the only way to show the block screen the moment you open a blocked app or site, including the social apps strict mode keeps closed.\n\nWhere the data goes: nowhere. Everything is processed and stored only on this device. Block Doomscroll never sends what it sees to us or anyone, and never sells it. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
     <string name="disclosure_accept">Accept and continue</string>
     <string name="disclosure_decline">Not now</string>
 
@@ -336,12 +334,11 @@
     <string name="paywall_restore">Restore purchase</string>
     <string name="paywall_title">Take back your time</string>
     <string name="paywall_stat">Last week: %1$s in distracting apps</string>
-    <string name="paywall_feature_content">Block Reels, Stories, Shorts and TikTok</string>
-    <string name="paywall_feature_limits">A daily limit for any app</string>
-    <string name="paywall_feature_sites">Block websites in your browser</string>
-    <string name="paywall_feature_modes">Focus and Sleep mode, PIN lock</string>
-    <string name="paywall_feature_strict">Strict mode: lock your own rules</string>
-    <string name="paywall_feature_clean">Clean Instagram, Facebook, YouTube and TikTok: no Reels, no Shorts, no For You, no endless feed</string>
+    <string name="paywall_feature_instagram">Clean Instagram: people you follow, no endless Reels feed</string>
+    <string name="paywall_feature_others">Clean Facebook, YouTube and TikTok, too</string>
+    <string name="paywall_feature_end">A feed that ends, with a limit you set</string>
+    <string name="paywall_feature_messages">Messages and stories stay</string>
+    <string name="paywall_feature_strict">Strict mode and PIN: lock your own rules</string>
 
     <!-- Strict mode -->
     <string name="strict_title">Strict Mode</string>
@@ -403,13 +400,14 @@
         <item quantity="one">every month</item>
         <item quantity="other">every %d months</item>
     </plurals>
-    <string name="paywall_terms_trial">%1$d days free, then %2$s %3$s. Cancel anytime in Google Play — you won\'t be charged if you cancel before the trial ends.</string>
+    <string name="paywall_terms_trial">%1$d days free, then %2$s %3$s, renews automatically. Cancel in Google Play before the trial ends and you won\'t be charged.</string>
     <string name="paywall_terms">%1$s %2$s, renews automatically. Cancel anytime in Google Play.</string>
     <string name="paywall_unavailable">Plans aren\'t available right now. Make sure Google Play is up to date and you\'re signed in, then try again.</string>
     <string name="paywall_retry">Try again</string>
     <string name="paywall_pending">Your payment is pending. Premium turns on as soon as Google confirms it.</string>
     <string name="paywall_welcome">Premium is on</string>
     <string name="paywall_restore_none">No active subscription on this Google account</string>
+    <string name="paywall_restore_unavailable">Google Play isn\'t responding right now. Try again in a moment.</string>
     <string name="paywall_promo_link">Have a promo code?</string>
     <string name="paywall_promo_hint">Promo code</string>
     <string name="paywall_promo_note">Google Play opens to confirm the code. When it\'s done, press Back to return here.</string>
@@ -418,11 +416,8 @@
     <string name="paywall_error_launch">Couldn\'t open Google Play. Try again.</string>
     <string name="settings_premium">Premium</string>
     <string name="settings_premium_active">Active · manage in Google Play</string>
-    <string name="blocking_premium_title">Blocking is part of Premium</string>
-    <string name="blocking_premium_desc">Your blocks are saved. They turn on as soon as you activate Premium.</string>
-    <string name="blocking_premium_cta">Get Premium</string>
     <string name="blocking_setup_title">Protection needs one more step</string>
-    <string name="blocking_setup_desc">Premium is on, but blocking still needs the accessibility service. Until you turn it on, nothing gets blocked.</string>
+    <string name="blocking_setup_desc">Blocking still needs the accessibility service. Until you turn it on, nothing gets blocked.</string>
     <string name="blocking_setup_cta">Set up protection</string>
 
     <!-- Accessibility setup guide (onboarding, a miniature of system settings) -->
@@ -651,14 +646,14 @@
     <string name="intro_notyou_together">Now you\'re fighting back, and you\'re not alone.</string>
     <string name="intro_notyou_cta">Let\'s go</string>
     <string name="intro_goal_title">What do you want to gain when you leave shorts behind?</string>
-    <string name="intro_goal_subtitle">Pick one. We\'ll remind you of it.</string>
+    <string name="intro_goal_subtitle">Pick what matters most to you.</string>
     <string name="intro_goal_sleep">More sleep</string>
     <string name="intro_goal_focus">Better focus at school or work</string>
     <string name="intro_goal_people">More time with people</string>
     <string name="intro_goal_calm">A calmer mind</string>
     <string name="intro_goal_training">Time for training or a hobby</string>
     <string name="intro_demo_title">This is the clean Instagram.</string>
-    <string name="intro_demo_subtitle">The good stays. Reels are gone.</string>
+    <string name="intro_demo_subtitle">The good stays. The endless Reels feed is gone.</string>
     <string name="intro_demo_caption_people">Only people you follow</string>
     <string name="intro_demo_caption_end">The feed ends after 20 posts</string>
     <string name="intro_demo_caption_messages">Messages work, a sent Reel plays</string>
@@ -667,7 +662,7 @@
     <string name="intro_demo_chat_name" translatable="false">Marko</string>
     <string name="intro_demo_toast">Just this Reel. No scrolling on.</string>
     <string name="intro_demo_none">Gone:</string>
-    <string name="intro_demo_no_reels" translatable="false">Reels</string>
+    <string name="intro_demo_no_reels" translatable="false">Reels feed</string>
     <string name="intro_demo_no_explore" translatable="false">Explore</string>
     <string name="intro_demo_no_ads">Ads</string>
     <string name="intro_demo_cta">Great, continue</string>
@@ -683,9 +678,9 @@
     <string name="intro_paywall_why_label">Why it didn\'t work before</string>
     <string name="intro_paywall_first_label">Your first try</string>
     <string name="intro_paywall_quote">“%1$s”</string>
-    <string name="intro_paywall_why_deleted">You don\'t have to delete anything. Clean Instagram and Facebook: messages stay, Reels are gone.</string>
-    <string name="intro_paywall_why_limit">There\'s no limit here to switch off. In the clean Instagram, Reels simply don\'t exist.</string>
-    <string name="intro_paywall_why_habit">Your hand can still open Instagram, but there are no Reels there anymore.</string>
+    <string name="intro_paywall_why_deleted">You don\'t have to delete anything. Clean Instagram and Facebook: messages stay, the endless Reels feed is gone.</string>
+    <string name="intro_paywall_why_limit">You don\'t rely on a limit here. The clean Instagram has no endless Reels feed to fall into.</string>
+    <string name="intro_paywall_why_habit">Your hand opens Instagram, and with protection on it gets the clean one, without the endless Reels feed.</string>
     <string name="intro_paywall_why_relapse">You don\'t have to hold out without Instagram. You keep the good part, so there\'s nothing to snap back to.</string>
     <string name="intro_paywall_why_first">The first time is easier when the algorithm can\'t even start.</string>
     <string name="intro_paywall_plan_monthly">Monthly</string>
@@ -698,8 +693,6 @@
         <item quantity="one">Try %d day free</item>
         <item quantity="other">Try %d days free</item>
     </plurals>
-    <string name="intro_paywall_terms_trial">After the trial %1$s %2$s. Cancel anytime in Google Play.</string>
-    <string name="intro_paywall_terms">%1$s %2$s. Cancel anytime in Google Play.</string>
     <string name="intro_paywall_free">Continue for free</string>
     <string name="intro_a11y_title">Just one step from your goal.</string>
     <plurals name="intro_a11y_days">
@@ -726,7 +719,8 @@
     <string name="intro_a11y_later">Later</string>
     <string name="intro_ready_title">It works.</string>
     <string name="intro_ready_sub">Open the clean Instagram and try it.</string>
-    <string name="intro_ready_sub_free">All set. You set your rules on the home screen.</string>
+    <string name="intro_ready_sub_unprotected">Open the clean Instagram. Turn protection on too, and the regular Instagram will lead here.</string>
+    <string name="intro_ready_sub_free">All set. Add your blocks in the Blocking tab.</string>
     <string name="intro_ready_almost_title">Almost.</string>
     <string name="intro_ready_almost_sub">Protection isn\'t on yet.</string>
     <string name="intro_ready_row_clean">Clean Instagram</string>

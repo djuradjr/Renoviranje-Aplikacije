@@ -33,20 +33,21 @@ font Archivo, tamna tema podrazumevana. Pravila i komponente: `bb-ui` skill.
   Exit/Back → home. Since 2026-07-14 each content target can carry a per-target
   **daily allowance** (0 = block immediately); once spent, the same no-unlock
   hard block fires.
-- **Blocking is the paid feature** (Play Billing, branch `placanje-billing`): without
-  premium the a11y service fires nothing, but stored blocks survive and resume.
-  The ONE free exception (2026-11-15): strict mode always keeps the social apps in
-  `domain/strict/StrictSocialApps` closed (reason `STRICT_SOCIAL`, checked before the
-  premium gate); no off switch, only the 1–15 min short unlock.
-  Every UI path that turns a block ON calls `requireBlocking()` (premium, then the a11y
-  setup screen if access is missing); turning one OFF never does. Onboarding: usage →
-  report → paywall (skipped with premium) → a11y step for everyone (free copy explains
-  the strict social block; skippable, disclosure first). No overlay, battery or
+- **Blocking is free** (decided 2026-11-24, in code 2026-12-22): apps, sites, rules, Focus
+  and Sleep all work without premium. **Premium** = the clean feeds, plus the strict lock
+  and the PIN. The a11y service reads `premiumActive` only to open the clean feed in place
+  of a block screen. Strict mode always keeps the social apps in
+  `domain/strict/StrictSocialApps` closed (reason `STRICT_SOCIAL`); no off switch, only the
+  1–15 min short unlock. Every UI path that turns a block ON calls `ensureProtection()`
+  (the a11y setup screen if access is missing), one that turns a premium feature ON calls
+  `requirePremium()`; turning one OFF calls neither. Onboarding: questions → usage →
+  paywall (skipped with premium) → a11y step for everyone (skippable, disclosure first); a
+  closed intro resumes where it was (`IntroFlow.resumePath`). No overlay, battery or
   notification step — see `bb-play-policy` §7. Details, debug flags and tests: `bb-billing`.
 - **Strict mode** (2026-11-10, `util/StrictGate` + `domain/strict/StrictLock`): a
   self-chosen lock with no early exit. Every UI path that LOOSENS protection (block off,
   limit up, rule deleted, Focus ended early, Sleep schedule replaced, reset time moved)
-  goes through `ui/common/LoosenGate` — the counterpart of `requireBlocking()`. It refuses
+  goes through `ui/common/LoosenGate` — the counterpart of `ensureProtection()`. It refuses
   while locked and otherwise asks the PIN. The lock holds only with premium. It does NOT
   resist the system: switching accessibility off is recorded as a violation and nudged by
   notification, never prevented (`bb-play-policy` §6).

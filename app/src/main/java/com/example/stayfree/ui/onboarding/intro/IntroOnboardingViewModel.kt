@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.domain.onboarding.IntroAnswers
 import com.example.stayfree.domain.onboarding.IntroGoal
+import com.example.stayfree.domain.onboarding.IntroScreen
 import com.example.stayfree.domain.onboarding.PhoneHoursEstimate
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.onboarding.UsageHistory
@@ -63,6 +64,14 @@ class IntroOnboardingViewModel @Inject constructor(
         update(_answers.value.copy(goal = goal))
         return viewModelScope.launch { prefs.setIntroGoal(goal) }
     }
+
+    /** Loads the stored answers of an intro that was closed midway; returns the screen it reached. */
+    suspend fun resume(): IntroScreen? {
+        update(prefs.introAnswers.first())
+        return prefs.introScreen.first()
+    }
+
+    fun noteScreen(screen: IntroScreen): Job = viewModelScope.launch { prefs.setIntroScreen(screen) }
 
     private val reportLock = Mutex()
     private var report: UsageHistory.Report? = null

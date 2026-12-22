@@ -22,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.stayfree.R
-import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.databinding.FragmentDashboardBinding
 import com.example.stayfree.domain.model.AppUsage
@@ -48,7 +47,6 @@ private const val REVIEW_AFTER_BLOCKS = 5
 @AndroidEntryPoint
 class DashboardFragment : Fragment() {
 
-    @Inject lateinit var premium: PremiumRepository
     @Inject lateinit var prefs: AppPreferences
 
     private var _binding: FragmentDashboardBinding? = null
@@ -117,14 +115,13 @@ class DashboardFragment : Fragment() {
     }
 
     /**
-     * Premium, the service was running, nobody turned it off, and now it is off: the system
+     * The service was running, nobody turned it off, and now it is off: the system
      * killed it. Play allows detecting this and nudging; re-enabling it ourselves is not.
      */
     private fun bindProtectionBanner() {
         viewLifecycleOwner.lifecycleScope.launch {
             val ctx = requireContext()
-            val killed = premium.isPremium.value &&
-                prefs.accessibilityState.first() == AppPreferences.A11Y_RUNNING &&
+            val killed = prefs.accessibilityState.first() == AppPreferences.A11Y_RUNNING &&
                 !PermissionUtils.hasAccessibilityServiceEnabled(ctx)
             binding.cardProtectionStopped.isVisible = killed
             binding.btnProtectionBattery.isVisible =

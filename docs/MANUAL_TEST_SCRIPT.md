@@ -8,7 +8,7 @@ Recommended devices: API 34/35 emulator + at least one API 31-33 device.
 - [ ] Launch → splash (white, orange glyph) → onboarding opens
 - [ ] Usage Access step: Grant opens system settings; back → Next enabled
 - [ ] Report → paywall. No other permission is asked before the paywall.
-- [ ] After a purchase (or turning a block on with premium) → **Accessibility
+- [ ] After a purchase (or turning a block on, free too) → **Accessibility
       step with the animated guide; the prominent-disclosure dialog appears
       BEFORE system settings open**; "Not now" keeps you on the step; "Accept and
       continue" opens Accessibility settings

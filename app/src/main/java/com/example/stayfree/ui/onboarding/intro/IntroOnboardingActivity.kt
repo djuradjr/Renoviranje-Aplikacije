@@ -11,10 +11,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.example.stayfree.R
 import com.example.stayfree.databinding.ActivityIntroOnboardingBinding
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.example.stayfree.domain.onboarding.IntroFacts
 import com.example.stayfree.domain.onboarding.IntroFlow
 import com.example.stayfree.domain.onboarding.IntroScreen
@@ -59,14 +61,36 @@ class IntroOnboardingActivity : AppCompatActivity() {
             insets
         }
 
-        if (savedInstanceState == null) {
-            supportFragmentManager.commit {
-                setReorderingAllowed(true)
-                replace(R.id.intro_container, IntroAttemptFragment())
-            }
-        }
+        // Empty also when an earlier start was left before its first screen was placed.
+        if (supportFragmentManager.findFragmentById(R.id.intro_container) == null) resumeIntro()
         DebugDemoWeek.from(intent)?.let(viewModel::useDemoWeek)
     }
+
+    /** The first screen, or, after the app was closed midway, the one the user had reached. */
+    private fun resumeIntro() {
+        lifecycleScope.launch {
+            val reached = viewModel.resume()
+            val path = IntroFlow.resumePath(reached, viewModel.answers.value, facts())
+            // Placed only while started: a commit after the state is saved would be lost.
+            withStarted {
+                path.forEachIndexed { i, screen ->
+                    val fragment = fragmentFor(screen) ?: return@forEachIndexed
+                    supportFragmentManager.commit {
+                        setReorderingAllowed(true)
+                        replace(R.id.intro_container, fragment)
+                        // No animation: the screens before the current one are never seen.
+                        if (i > 0) addToBackStack(screen.name)
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun facts() = IntroFacts(
+        usageGranted = PermissionUtils.hasUsageStatsPermission(this),
+        premium = viewModel.premiumActive(),
+        accessibilityOn = PermissionUtils.hasAccessibilityServiceEnabled(this)
+    )
 
     private var advancing: Job? = null
 
@@ -77,14 +101,14 @@ class IntroOnboardingActivity : AppCompatActivity() {
     fun advance(from: IntroScreen) {
         if (advancing?.isActive == true || !isCurrent(from)) return
         advancing = lifecycleScope.launch {
-            val granted = PermissionUtils.hasUsageStatsPermission(this@IntroOnboardingActivity)
-            val facts = IntroFacts(
-                usageGranted = granted,
-                premium = from == IntroScreen.CLEAN_DEMO && viewModel.premiumActive(),
-                accessibilityOn = PermissionUtils.hasAccessibilityServiceEnabled(this@IntroOnboardingActivity)
-            )
+            val facts = facts()
             // The user may have gone back, or left, while premium was read.
-            if (isCurrent(from)) show(IntroFlow.next(from, viewModel.answers.value, facts), from)
+            if (!isCurrent(from)) return@launch
+            // Bought: Back from here on must not land on a paywall that only bounces forward.
+            if (from == IntroScreen.PAYWALL && facts.premium) {
+                supportFragmentManager.popBackStack(from.name, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            }
+            show(IntroFlow.next(from, viewModel.answers.value, facts), from)
         }
     }
 
@@ -94,20 +118,25 @@ class IntroOnboardingActivity : AppCompatActivity() {
     }
 
     private fun show(screen: IntroScreen, from: IntroScreen) {
-        when (screen) {
-            IntroScreen.REASON -> push(IntroReasonFragment(), screen, fullPage = true)
-            IntroScreen.HOURS -> push(IntroHoursFragment(), screen, fullPage = from == IntroScreen.ATTEMPT)
-            IntroScreen.YEAR -> push(IntroYearFragment(), screen, fullPage = false)
-            IntroScreen.USAGE -> push(IntroUsageFragment(), screen, fullPage = false)
-            IntroScreen.NOT_YOU -> push(IntroNotYouFragment(), screen, fullPage = false)
-            IntroScreen.GOAL -> push(IntroGoalFragment(), screen, fullPage = false)
-            IntroScreen.CLEAN_DEMO -> push(IntroCleanDemoFragment(), screen, fullPage = false)
-            IntroScreen.PAYWALL -> push(IntroPaywallFragment(), screen, fullPage = false)
-            IntroScreen.ACCESSIBILITY -> push(IntroAccessibilityFragment(), screen, fullPage = false)
-            IntroScreen.READY -> push(IntroReadyFragment(), screen, fullPage = false)
-            IntroScreen.DONE -> finishIntro()
-            IntroScreen.ATTEMPT -> Unit
-        }
+        if (screen == IntroScreen.DONE) return finishIntro()
+        val fragment = fragmentFor(screen) ?: return
+        viewModel.noteScreen(screen)
+        push(fragment, screen, fullPage = from == IntroScreen.ATTEMPT)
+    }
+
+    private fun fragmentFor(screen: IntroScreen): Fragment? = when (screen) {
+        IntroScreen.ATTEMPT -> IntroAttemptFragment()
+        IntroScreen.REASON -> IntroReasonFragment()
+        IntroScreen.HOURS -> IntroHoursFragment()
+        IntroScreen.YEAR -> IntroYearFragment()
+        IntroScreen.USAGE -> IntroUsageFragment()
+        IntroScreen.NOT_YOU -> IntroNotYouFragment()
+        IntroScreen.GOAL -> IntroGoalFragment()
+        IntroScreen.CLEAN_DEMO -> IntroCleanDemoFragment()
+        IntroScreen.PAYWALL -> IntroPaywallFragment()
+        IntroScreen.ACCESSIBILITY -> IntroAccessibilityFragment()
+        IntroScreen.READY -> IntroReadyFragment()
+        IntroScreen.DONE -> null
     }
 
     /**

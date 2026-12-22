@@ -16,7 +16,7 @@ import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.databinding.FragmentBlockingRulesBinding
 import com.example.stayfree.ui.common.LoosenGate
 import com.example.stayfree.ui.common.bindBackHeader
-import com.example.stayfree.ui.premium.requireBlocking
+import com.example.stayfree.ui.premium.ensureProtection
 import com.example.stayfree.util.PinGate
 import com.example.stayfree.util.StrictGate
 import com.example.stayfree.util.TimeUtils
@@ -56,8 +56,10 @@ class BlockingRulesFragment : Fragment() {
                     loosenGate.run(onDenied = { adapter.notifyDataSetChanged() }) {
                         viewModel.toggleRule(id, false)
                     }
-                } else if (requireBlocking(premium)) viewModel.toggleRule(id, true)
-                else adapter.notifyDataSetChanged()
+                } else {
+                    ensureProtection()
+                    viewModel.toggleRule(id, true)
+                }
             },
             onDelete = { id -> loosenGate.run { viewModel.deleteRule(id) } },
             onOpenApps = { nav.navigate(R.id.blockAppsFragment) },
@@ -87,14 +89,10 @@ class BlockingRulesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             launch {
                 premium.isPremium.collectLatest { active ->
-                    val lock = if (active) null else lockIcon()
-                    listOf(
-                        binding.statusBlockApps, binding.statusWebsites, binding.statusFocus,
-                        binding.statusSleep, binding.statusStrict
-                    ).forEach {
-                        it.setCompoundDrawablesRelative(null, null, lock, null)
-                        it.compoundDrawablePadding = resources.getDimensionPixelSize(R.dimen.premium_lock_gap)
-                    }
+                    // The strict lock is the only premium tool on this screen.
+                    binding.statusStrict.setCompoundDrawablesRelative(null, null, if (active) null else lockIcon(), null)
+                    binding.statusStrict.compoundDrawablePadding =
+                        resources.getDimensionPixelSize(R.dimen.premium_lock_gap)
                 }
             }
             launch {

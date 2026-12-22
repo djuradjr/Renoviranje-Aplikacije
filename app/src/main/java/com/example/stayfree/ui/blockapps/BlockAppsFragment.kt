@@ -17,7 +17,7 @@ import com.example.stayfree.databinding.FragmentBlockAppsBinding
 import com.example.stayfree.ui.cleanfeed.CleanFeedActivity
 import com.example.stayfree.ui.common.LoosenGate
 import com.example.stayfree.ui.common.bindBackHeader
-import com.example.stayfree.ui.premium.requireBlocking
+import com.example.stayfree.ui.premium.ensureProtection
 import com.example.stayfree.ui.premium.requirePremium
 import com.example.stayfree.util.PinGate
 import com.example.stayfree.util.StrictGate
@@ -55,8 +55,8 @@ class BlockAppsFragment : Fragment() {
         adapter = BlockAppsAdapter(
             onToggle = { pkg, blocked ->
                 if (blocked) {
-                    if (requireBlocking(premium)) viewModel.setBlocked(pkg, true)
-                    else adapter.notifyDataSetChanged()
+                    ensureProtection()
+                    viewModel.setBlocked(pkg, true)
                 } else loosenGate.run(onDenied = { adapter.notifyDataSetChanged() }) {
                     viewModel.setBlocked(pkg, false)
                 }
@@ -67,8 +67,8 @@ class BlockAppsFragment : Fragment() {
             },
             onContentToggle = { id, enabled ->
                 if (enabled) {
-                    if (requireBlocking(premium)) viewModel.setContentEnabled(id, true)
-                    else adapter.notifyDataSetChanged()
+                    ensureProtection()
+                    viewModel.setContentEnabled(id, true)
                 } else loosenGate.run(onDenied = { adapter.notifyDataSetChanged() }) {
                     viewModel.setContentEnabled(id, false)
                 }
@@ -116,7 +116,7 @@ class BlockAppsFragment : Fragment() {
         }
 
         binding.btnAddRule.setOnClickListener {
-            if (requirePremium(premium)) findNavController().navigate(R.id.action_blockApps_to_addRule)
+            findNavController().navigate(R.id.action_blockApps_to_addRule)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {

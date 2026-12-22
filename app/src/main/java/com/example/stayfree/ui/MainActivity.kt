@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
             val resetTime = prefs.dailyResetTimeMinutes.first()
             TrackingScheduler.ensureWorkScheduled(this@MainActivity, resetTime)
             TrackingScheduler.ensureStarted(this@MainActivity)
+            premiumRepository.showPaymentProblem(this@MainActivity)
         }
     }
 

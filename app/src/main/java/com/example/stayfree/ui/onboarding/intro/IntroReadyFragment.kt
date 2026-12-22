@@ -22,10 +22,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 /**
- * Intro's last screen, "It works". Showing it completes the onboarding. Premium with
- * protection on is offered the clean Instagram; free users go home, where their rules are
- * set. Protection still off gets the "Almost" variant, whose button goes back to the
- * accessibility step; switching it on from Settings while here turns this into "It works".
+ * Intro's last screen, "It works". Showing it completes the onboarding. Premium is always
+ * offered the clean Instagram, with protection as a second link while it is off; free users
+ * go home, where their rules are set. Free with protection off gets the "Almost" variant,
+ * whose button goes back to the accessibility step; switching it on from Settings while
+ * here turns this into "It works".
  * Back goes home: the questions are answered and stored.
  */
 @AndroidEntryPoint
@@ -47,6 +48,7 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
         val b = FragmentIntroReadyBinding.bind(view)
         binding = b
         b.btnHome.setOnClickListener { host()?.finishIntro() }
+        b.btnProtect.setOnClickListener { host()?.backToProtection() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 host()?.finishIntro()
@@ -82,36 +84,38 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
 
     private fun bind(b: FragmentIntroReadyBinding, protection: Boolean, animate: Boolean) {
         shownProtection = protection
-        b.tvTitle.setText(if (protection) R.string.intro_ready_title else R.string.intro_ready_almost_title)
+        val works = protection || premium
+        b.tvTitle.setText(if (works) R.string.intro_ready_title else R.string.intro_ready_almost_title)
         b.tvSubtitle.setText(
             when {
-                !protection -> R.string.intro_ready_almost_sub
+                !works -> R.string.intro_ready_almost_sub
+                premium && !protection -> R.string.intro_ready_sub_unprotected
                 premium -> R.string.intro_ready_sub
                 else -> R.string.intro_ready_sub_free
             }
         )
 
-        // Main button: back to protection, the clean Instagram, or home.
-        val clean = IntroReady.offersCleanInstagram(premium, protection)
-        when {
-            !protection -> {
+        val primary = IntroReady.primary(premium, protection)
+        when (primary) {
+            IntroReady.Primary.ENABLE_PROTECTION -> {
                 b.btnPrimary.setText(R.string.intro_ready_enable)
                 b.btnPrimary.setOnClickListener { host()?.backToProtection() }
             }
-            clean -> {
+            IntroReady.Primary.OPEN_CLEAN -> {
                 b.btnPrimary.setText(R.string.intro_ready_open)
                 b.btnPrimary.setOnClickListener { host()?.openCleanInstagram() }
             }
-            else -> {
+            IntroReady.Primary.HOME -> {
                 b.btnPrimary.setText(R.string.intro_ready_home)
                 b.btnPrimary.setOnClickListener { host()?.finishIntro() }
             }
         }
         // The link would repeat the main button when that already goes home.
-        b.btnHome.isVisible = !protection || clean
+        b.btnHome.isVisible = primary != IntroReady.Primary.HOME
+        b.btnProtect.isVisible = primary == IntroReady.Primary.OPEN_CLEAN && !protection
 
         bindRows(b, protection)
-        if (animate) enter(b, protection) else settle(b, protection)
+        if (animate) enter(b, works) else settle(b, works)
     }
 
     private fun bindRows(b: FragmentIntroReadyBinding, protection: Boolean) {
@@ -149,14 +153,14 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
     // ---- Motion -------------------------------------------------------------------
 
     /** Ring first; the words land with the check; the rows come in one by one. */
-    private fun enter(b: FragmentIntroReadyBinding, protection: Boolean) {
-        if (protection) b.ring.play() else b.ring.playAlmost()
+    private fun enter(b: FragmentIntroReadyBinding, works: Boolean) {
+        if (works) b.ring.play() else b.ring.playAlmost()
         val rise = 14 * resources.displayMetrics.density
         val ease = DecelerateInterpolator(2f)
         val rows = (0 until b.rows.childCount).map { b.rows.getChildAt(it) }
         val steps = listOf(b.tvTitle to 1050L, b.tvSubtitle to 1200L, b.card to 1380L) +
             rows.mapIndexed { i, r -> r to 1460L + i * 160L } +
-            listOf(b.btnPrimary to 1460L + rows.size * 160L + 80L, b.btnHome to 1460L + rows.size * 160L + 160L)
+            listOf(b.btnPrimary to 1460L + rows.size * 160L + 80L, b.btnProtect to 1460L + rows.size * 160L + 120L, b.btnHome to 1460L + rows.size * 160L + 160L)
         steps.forEach { (v, delay) ->
             v.animate().cancel()
             v.alpha = 0f
@@ -164,12 +168,12 @@ class IntroReadyFragment : Fragment(R.layout.fragment_intro_ready) {
             v.animate().alpha(1f).translationY(0f)
                 .setStartDelay(delay).setDuration(450).setInterpolator(ease).start()
         }
-        IntroSkip.onFirstTap(b.root, b.scroll) { settle(b, protection) }
+        IntroSkip.onFirstTap(b.root, b.scroll) { settle(b, works) }
     }
 
-    private fun settle(b: FragmentIntroReadyBinding, protection: Boolean) {
-        b.ring.settle(wasAlmost = !protection)
-        val views = mutableListOf<View>(b.tvTitle, b.tvSubtitle, b.card, b.btnPrimary, b.btnHome)
+    private fun settle(b: FragmentIntroReadyBinding, works: Boolean) {
+        b.ring.settle(wasAlmost = !works)
+        val views = mutableListOf<View>(b.tvTitle, b.tvSubtitle, b.card, b.btnPrimary, b.btnProtect, b.btnHome)
         for (i in 0 until b.rows.childCount) views += b.rows.getChildAt(i)
         IntroSkip.settle(*views.toTypedArray())
     }

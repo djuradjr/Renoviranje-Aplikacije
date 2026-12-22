@@ -10,20 +10,16 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.stayfree.R
-import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.databinding.FragmentAddBlockRuleBinding
 import com.example.stayfree.ui.common.bindBackHeader
-import com.example.stayfree.ui.premium.requireBlocking
+import com.example.stayfree.ui.premium.ensureProtection
 import com.example.stayfree.util.AppInfoUtils
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class AddBlockRuleFragment : Fragment() {
-
-    @Inject lateinit var premium: PremiumRepository
 
     private var _binding: FragmentAddBlockRuleBinding? = null
     private val binding get() = _binding!!
@@ -67,7 +63,10 @@ class AddBlockRuleFragment : Fragment() {
         setupTimeField(binding.etSessionMinutes, maxValue = 59)
         setupTimeField(binding.etBreakMinutes, maxValue = 59)
 
-        binding.btnSave.setOnClickListener { if (requireBlocking(premium)) saveRule() }
+        binding.btnSave.setOnClickListener {
+            ensureProtection()
+            saveRule()
+        }
         binding.btnCancel.setOnClickListener { findNavController().popBackStack() }
     }
 

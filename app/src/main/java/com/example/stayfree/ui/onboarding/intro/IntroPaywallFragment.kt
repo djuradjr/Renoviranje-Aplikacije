@@ -29,6 +29,7 @@ import com.example.stayfree.domain.onboarding.PhoneYear
 import com.example.stayfree.domain.onboarding.QuitReason
 import com.example.stayfree.domain.onboarding.WhyAnswer
 import com.example.stayfree.ui.premium.PaywallViewModel
+import com.example.stayfree.ui.premium.messageRes
 import com.example.stayfree.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
@@ -124,8 +125,8 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         viewLifecycleOwner.lifecycleScope.launch {
             b.btnRestore.isEnabled = false
             // An owned subscription moves on through the premiumActive collector.
-            if (!paywall.restore()) {
-                Toast.makeText(requireContext(), R.string.paywall_restore_none, Toast.LENGTH_SHORT).show()
+            paywall.restore().messageRes?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
             }
             binding?.btnRestore?.isEnabled = true
         }
@@ -214,11 +215,11 @@ class IntroPaywallFragment : Fragment(R.layout.fragment_intro_paywall) {
         when (val cta = PaywallCta.of(plan)) {
             is PaywallCta.Trial -> {
                 b.btnSubscribe.text = resources.getQuantityString(R.plurals.intro_paywall_cta_trial, cta.days, cta.days)
-                b.tvTerms.text = getString(R.string.intro_paywall_terms_trial, plan.price, period(plan))
+                b.tvTerms.text = getString(R.string.paywall_terms_trial, cta.days, plan.price, period(plan))
             }
             PaywallCta.Subscribe -> {
                 b.btnSubscribe.setText(R.string.paywall_cta_subscribe)
-                b.tvTerms.text = getString(R.string.intro_paywall_terms, plan.price, period(plan))
+                b.tvTerms.text = getString(R.string.paywall_terms, plan.price, period(plan))
             }
         }
     }

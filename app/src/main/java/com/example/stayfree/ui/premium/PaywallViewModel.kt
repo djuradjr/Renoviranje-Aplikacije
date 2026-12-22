@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stayfree.data.billing.PremiumPlan
 import com.example.stayfree.data.billing.PremiumRepository
+import com.example.stayfree.data.billing.RestoreResult
 import com.example.stayfree.data.local.preferences.AppPreferences
 import com.example.stayfree.domain.onboarding.UsageHistory
 import com.example.stayfree.domain.score.AppCategory
@@ -68,7 +69,7 @@ class PaywallViewModel @Inject constructor(
     fun selectedPlan(): PremiumPlan? =
         (_plans.value as? Plans.Ready)?.plans?.getOrNull(_selected.value)
 
-    suspend fun restore(): Boolean = premium.restore()
+    suspend fun restore(): RestoreResult = premium.restore()
 
     private companion object {
         const val MIN_STAT_MS = 15 * 60_000L

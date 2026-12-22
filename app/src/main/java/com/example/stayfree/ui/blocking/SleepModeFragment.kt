@@ -10,10 +10,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.core.content.ContextCompat
 import com.example.stayfree.R
-import com.example.stayfree.data.billing.PremiumRepository
 import com.example.stayfree.databinding.FragmentSleepModeBinding
 import com.example.stayfree.ui.common.LoosenGate
-import com.example.stayfree.ui.premium.requireBlocking
+import com.example.stayfree.ui.premium.ensureProtection
 import com.example.stayfree.util.PinGate
 import com.example.stayfree.util.StrictGate
 import com.example.stayfree.util.TimeUtils
@@ -32,7 +31,6 @@ private const val DEFAULT_END_MINUTES = 7 * 60
 @AndroidEntryPoint
 class SleepModeFragment : Fragment() {
 
-    @Inject lateinit var premium: PremiumRepository
     @Inject lateinit var pinGate: PinGate
     @Inject lateinit var strictGate: StrictGate
     private val loosenGate by lazy { LoosenGate(this, strictGate, pinGate) }
@@ -63,7 +61,7 @@ class SleepModeFragment : Fragment() {
         renderWindow(DEFAULT_START_MINUTES, DEFAULT_END_MINUTES)
 
         binding.btnSave.setOnClickListener {
-            if (!requireBlocking(premium)) return@setOnClickListener
+            ensureProtection()
             val daysSelected = buildSelectedDays()
             val startMinutes = binding.arcNight.startValue
             val endMinutes = binding.arcNight.endValue ?: DEFAULT_END_MINUTES

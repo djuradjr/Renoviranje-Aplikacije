@@ -1,8 +1,6 @@
 package com.example.stayfree.domain.onboarding
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IntroReadyTest {
@@ -24,9 +22,14 @@ class IntroReadyTest {
     }
 
     @Test
-    fun `the clean Instagram is offered only when it will work`() {
-        assertTrue(IntroReady.offersCleanInstagram(premium = true, protectionOn = true))
-        assertFalse(IntroReady.offersCleanInstagram(premium = true, protectionOn = false))
-        assertFalse(IntroReady.offersCleanInstagram(premium = false, protectionOn = true))
+    fun `a payer always gets the clean Instagram, protection or not`() {
+        assertEquals(IntroReady.Primary.OPEN_CLEAN, IntroReady.primary(premium = true, protectionOn = true))
+        assertEquals(IntroReady.Primary.OPEN_CLEAN, IntroReady.primary(premium = true, protectionOn = false))
+    }
+
+    @Test
+    fun `free users are sent to protection first, then home`() {
+        assertEquals(IntroReady.Primary.ENABLE_PROTECTION, IntroReady.primary(premium = false, protectionOn = false))
+        assertEquals(IntroReady.Primary.HOME, IntroReady.primary(premium = false, protectionOn = true))
     }
 }

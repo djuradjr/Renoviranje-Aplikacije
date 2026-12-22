@@ -101,8 +101,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
     @Volatile private var focusModeEndTime = 0L
     @Volatile private var focusModeWhitelist = emptySet<String>()
     @Volatile private var focusModeIsWhitelist = true // true=whitelist, false=blacklist
-    // Blocking is the paid feature: without an active subscription nothing fires, but every
-    // configured block stays stored and resumes as soon as premium is back.
+    // Blocking is free; premium only decides whether a blocked network opens its clean feed.
     @Volatile private var premiumActive = false
     // Short unlocks from the block screens; an unlocked key fires nothing until it runs out.
     @Volatile private var unlocks: List<UnlockGrant> = emptyList()
@@ -256,7 +255,6 @@ class StayFreeAccessibilityService : AccessibilityService() {
             return
         }
         strictCountedPkg = null
-        if (!premiumActive) return
 
         // 0) Whole-app block (Block Apps screen) — explicit per-app choice with
         // a daily time allowance (0 min = block on open). Under the allowance
@@ -517,7 +515,6 @@ class StayFreeAccessibilityService : AccessibilityService() {
      * full-screen block simply covers the app instead.
      */
     private fun launchContentBlock(target: ContentBlockTarget) {
-        if (!premiumActive) return
         if (isUnlocked(ShortUnlock.contentKey(target.id)) || isUnlocked(ShortUnlock.appKey(target.packageName))) return
         lastContentBlockAt = System.currentTimeMillis()
         Log.d(TAG, "Content surface: ${target.displayName} in ${target.packageName}")
@@ -597,7 +594,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
 
     /** Main thread only. */
     private fun showBlockOverlay(pkg: String, reason: String) {
-        if ((!premiumActive && reason != REASON_STRICT_SOCIAL) || isUnlocked(ShortUnlock.appKey(pkg))) return
+        if (isUnlocked(ShortUnlock.appKey(pkg))) return
         if (OwnScreen.inFrontSince() != null) return
         // Premium goes straight to the clean feed instead of a closed door; the short unlock
         // stays on the Blocking tab.
@@ -632,7 +629,7 @@ class StayFreeAccessibilityService : AccessibilityService() {
      */
     private fun updateBrowserPoll(pkg: String) {
         browserUrlPollJob?.cancel()
-        if (pkg !in BROWSER_URL_VIEW_IDS || !premiumActive) return
+        if (pkg !in BROWSER_URL_VIEW_IDS) return
         browserUrlPollJob = serviceScope.launch {
             while (isActive && currentForegroundPackage == pkg) {
                 checkBrowserUrl(pkg)
@@ -642,6 +639,8 @@ class StayFreeAccessibilityService : AccessibilityService() {
     }
 
     private suspend fun checkBrowserUrl(pkg: String) {
+        // The disclosure promises the address bar is read only once a site is blocked.
+        if (websiteBlockRepository.getActiveOnce().isEmpty()) return
         val rootNode = rootInActiveWindow ?: return
         try {
             val urlViewId = BROWSER_URL_VIEW_IDS[pkg] ?: return

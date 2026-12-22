@@ -6,9 +6,10 @@ import com.example.stayfree.ui.onboarding.OnboardingActivity
 import com.example.stayfree.util.PermissionUtils
 
 /**
- * Blocking is the paid feature. Every path that turns a block ON goes through here; paths
- * that turn one OFF never do — a user whose subscription lapsed must always be able to
- * switch their blocks off. Returns true when premium is active, otherwise opens the paywall.
+ * Premium is the clean feeds, plus the strict lock and the PIN; blocking apps and sites,
+ * rules, Focus and Sleep are free. Paths that turn a premium feature ON go through here;
+ * paths that turn one OFF never do — a user whose subscription lapsed must always be able
+ * to switch it off. Returns true when premium is active, otherwise opens the paywall.
  */
 fun Fragment.requirePremium(premium: PremiumRepository): Boolean {
     if (premium.isPremium.value) return true
@@ -17,15 +18,9 @@ fun Fragment.requirePremium(premium: PremiumRepository): Boolean {
 }
 
 /**
- * [requirePremium] for turning a block on. The block is kept either way; when Android's
+ * Every path that turns a block ON calls this. The block is kept either way; when Android's
  * accessibility access is still missing, its setup screen opens so the block actually fires.
  */
-fun Fragment.requireBlocking(premium: PremiumRepository): Boolean {
-    if (!requirePremium(premium)) return false
-    ensureProtection()
-    return true
-}
-
 fun Fragment.ensureProtection() {
     if (!PermissionUtils.hasAccessibilityServiceEnabled(requireContext())) {
         startActivity(OnboardingActivity.protectionIntent(requireContext()))

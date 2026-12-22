@@ -36,6 +36,29 @@ object IntroFlow {
             IntroScreen.READY, IntroScreen.DONE -> IntroScreen.DONE
         }
 
+    /**
+     * The screens to rebuild when the app was closed mid-intro, first to current: the path
+     * the answers give, up to [reached] (or the next one, when it no longer applies, such as
+     * the paywall after buying). A screen whose answer is missing is where the user resumes.
+     */
+    fun resumePath(reached: IntroScreen?, answers: IntroAnswers, facts: IntroFacts): List<IntroScreen> {
+        val path = mutableListOf(IntroScreen.ATTEMPT)
+        while (reached != null && path.last() < reached && isAnswered(path.last(), answers)) {
+            val next = next(path.last(), answers, facts)
+            if (next == IntroScreen.DONE) break
+            path += next
+        }
+        return path
+    }
+
+    private fun isAnswered(screen: IntroScreen, answers: IntroAnswers): Boolean = when (screen) {
+        IntroScreen.ATTEMPT -> answers.triedBefore != null
+        IntroScreen.REASON -> answers.reason != null
+        IntroScreen.HOURS -> answers.phoneHours != null
+        IntroScreen.GOAL -> answers.goal != null
+        else -> true
+    }
+
     /** Everyone is asked for accessibility (free users get strict mode's social block). */
     private fun protection(facts: IntroFacts): IntroScreen =
         if (facts.accessibilityOn) IntroScreen.READY else IntroScreen.ACCESSIBILITY

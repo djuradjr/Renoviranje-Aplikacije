@@ -14,13 +14,11 @@
     <string name="onboarding_usage_desc">Block Doomscroll treba dozvolu da vidi statistiku korišćenja aplikacija. Tako ti pokazujemo tačno koliko vremena provodiš u svakoj aplikaciji.</string>
     <string name="onboarding_accessibility_title">Uključi blokiranje</string>
     <string name="onboarding_accessibility_desc">Blokiranje radi preko Androidove usluge pristupačnosti, koju uključuješ u podešavanjima. Dodirni dugme ispod, pa prati ova tri koraka.</string>
-    <string name="onboarding_accessibility_title_free">Uključi zaštitu</string>
-    <string name="onboarding_accessibility_desc_free">Uključi zaštitu da bi strogi režim zatvarao društvene mreže. Radi preko Androidove usluge pristupačnosti, koju uključuješ u podešavanjima. Dodirni dugme ispod, pa prati ova tri koraka.</string>
     <string name="strict_protection_off">Uključi zaštitu</string>
 
     <!-- Prominent disclosure (Play policy) -->
     <string name="disclosure_title">Dozvola za pristupačnost</string>
-    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. Block Doomscroll nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
+    <string name="disclosure_message">Ova aplikacija koristi Androidovu uslugu pristupačnosti da očita koja je aplikacija trenutno na ekranu, da li je u njoj otvoren ekran sa kratkim snimcima kao što su Reels ili Shorts, i — samo kada blokiraš određene sajtove — adresnu traku pregledača.\n\nZašto: to je jedini način da se ekran blokade prikaže čim otvoriš blokiranu aplikaciju ili sajt, uključujući društvene mreže koje strogi režim drži zatvorenim.\n\nGde idu podaci: nigde. Sve se obrađuje i čuva samo na ovom uređaju. Block Doomscroll nikome ne šalje ono što vidi i nikada to ne prodaje. Jedina veza sa internetom su ekrani Čisti Instagram, Čisti Facebook, Čisti YouTube i Čisti TikTok, koji se direktno povezuju na instagram.com, facebook.com, youtube.com i tiktok.com.</string>
     <string name="disclosure_accept">Prihvati i nastavi</string>
     <string name="disclosure_decline">Ne sada</string>
 
@@ -305,12 +303,11 @@
     <string name="paywall_restore">Vrati kupovinu</string>
     <string name="paywall_title">Vrati svoje vreme</string>
     <string name="paywall_stat">Prošle nedelje: %1$s u aplikacijama koje te ometaju</string>
-    <string name="paywall_feature_content">Blokiraj Reels, Stories, Shorts i TikTok</string>
-    <string name="paywall_feature_limits">Dnevni limit za bilo koju aplikaciju</string>
-    <string name="paywall_feature_sites">Blokiranje sajtova u browseru</string>
-    <string name="paywall_feature_modes">Focus i Sleep mode, PIN zaštita</string>
-    <string name="paywall_feature_strict">Strogi režim: zaključaj svoja pravila</string>
-    <string name="paywall_feature_clean">Čisti Instagram, Facebook, YouTube i TikTok: bez Reels-a, Shorts-a, For You i beskonačnog feeda</string>
+    <string name="paywall_feature_instagram">Čisti Instagram: ljudi koje pratiš, bez beskonačnog Reels feeda</string>
+    <string name="paywall_feature_others">I čisti Facebook, YouTube i TikTok</string>
+    <string name="paywall_feature_end">Feed koji ima kraj, uz limit koji ti biraš</string>
+    <string name="paywall_feature_messages">Poruke i priče ostaju</string>
+    <string name="paywall_feature_strict">Strogi režim i PIN: zaključaj svoja pravila</string>
 
     <!-- Strict mode -->
     <string name="strict_title">Strogi režim</string>
@@ -376,13 +373,14 @@
         <item quantity="few">na svaka %d meseca</item>
         <item quantity="other">na svakih %d meseci</item>
     </plurals>
-    <string name="paywall_terms_trial">%1$d dana besplatno, zatim %2$s %3$s. Otkaži bilo kad u Google Play-u, bez naplate ako otkažeš pre kraja probe.</string>
+    <string name="paywall_terms_trial">%1$d dana besplatno, zatim %2$s %3$s. Obnavlja se automatski. Otkaži u Google Play-u pre kraja probe i ništa ne plaćaš.</string>
     <string name="paywall_terms">%1$s %2$s, obnavlja se automatski. Otkaži bilo kad u Google Play-u.</string>
     <string name="paywall_unavailable">Planovi trenutno nisu dostupni. Proveri da li je Google Play ažuran i da li si prijavljen, pa pokušaj ponovo.</string>
     <string name="paywall_retry">Pokušaj ponovo</string>
     <string name="paywall_pending">Plaćanje je na čekanju. Premium se uključuje čim Google potvrdi uplatu.</string>
     <string name="paywall_welcome">Premium je uključen</string>
     <string name="paywall_restore_none">Na ovom Google nalogu nema aktivne pretplate</string>
+    <string name="paywall_restore_unavailable">Google Play trenutno ne odgovara. Pokušaj ponovo za koji trenutak.</string>
     <string name="paywall_promo_link">Imaš promo kod?</string>
     <string name="paywall_promo_hint">Promo kod</string>
     <string name="paywall_promo_note">Google Play se otvara da potvrdi kod. Kad završiš, pritisni Nazad da se vratiš ovde.</string>
@@ -391,11 +389,8 @@
     <string name="paywall_error_launch">Google Play nije mogao da se otvori. Pokušaj ponovo.</string>
     <string name="settings_premium">Premium</string>
     <string name="settings_premium_active">Aktivan · upravljaj u Google Play-u</string>
-    <string name="blocking_premium_title">Blokiranje je deo Premium-a</string>
-    <string name="blocking_premium_desc">Tvoje blokade su sačuvane. Uključuju se čim aktiviraš Premium.</string>
-    <string name="blocking_premium_cta">Aktiviraj Premium</string>
     <string name="blocking_setup_title">Zaštiti treba još jedan korak</string>
-    <string name="blocking_setup_desc">Premium je uključen, ali blokiranje još čeka uslugu pristupačnosti. Dok je ne uključiš, ništa se ne blokira.</string>
+    <string name="blocking_setup_desc">Blokiranje čeka uslugu pristupačnosti. Dok je ne uključiš, ništa se ne blokira.</string>
     <string name="blocking_setup_cta">Podesi zaštitu</string>
 
     <!-- Uputstvo za pristupačnost (onboarding, umanjena sistemska podešavanja) -->
@@ -611,14 +606,14 @@
     <string name="intro_notyou_together">Sada se boriš protiv njega, i nisi sam.</string>
     <string name="intro_notyou_cta">Idemo</string>
     <string name="intro_goal_title">Šta želiš da postigneš kada ostaviš shorts?</string>
-    <string name="intro_goal_subtitle">Izaberi jedno. Podsetićemo te na to.</string>
+    <string name="intro_goal_subtitle">Izaberi ono što ti je najvažnije.</string>
     <string name="intro_goal_sleep">Više sna</string>
     <string name="intro_goal_focus">Bolji fokus u školi ili na poslu</string>
     <string name="intro_goal_people">Više vremena sa ljudima</string>
     <string name="intro_goal_calm">Mirnija glava</string>
     <string name="intro_goal_training">Vreme za trening ili hobi</string>
     <string name="intro_demo_title">Ovako izgleda čisti Instagram.</string>
-    <string name="intro_demo_subtitle">Ostaje ono dobro. Reels nestaje.</string>
+    <string name="intro_demo_subtitle">Ostaje ono dobro. Beskonačni Reels feed nestaje.</string>
     <string name="intro_demo_caption_people">Samo ljudi koje pratiš</string>
     <string name="intro_demo_caption_end">Feed ima kraj posle 20 objava</string>
     <string name="intro_demo_caption_messages">Poruke rade, poslat Reel se gleda</string>
@@ -639,9 +634,9 @@
     <string name="intro_paywall_why_label">Zašto ranije nije uspelo</string>
     <string name="intro_paywall_first_label">Prvi pokušaj</string>
     <string name="intro_paywall_quote">„%1$s“</string>
-    <string name="intro_paywall_why_deleted">Ne moraš ništa da brišeš. Čisti Instagram i Facebook: poruke ostaju, Reels nestaje.</string>
-    <string name="intro_paywall_why_limit">Ovde nema limita koji se gasi. U čistom Instagramu Reels jednostavno ne postoji.</string>
-    <string name="intro_paywall_why_habit">Ruka može da otvori Instagram, ali tamo više nema Reels-a.</string>
+    <string name="intro_paywall_why_deleted">Ne moraš ništa da brišeš. Čisti Instagram i Facebook: poruke ostaju, beskonačni Reels feed nestaje.</string>
+    <string name="intro_paywall_why_limit">Ovde se ne oslanjaš na limit. Čisti Instagram nema beskonačni Reels feed u koji upadneš.</string>
+    <string name="intro_paywall_why_habit">Ruka otvori Instagram, a uz uključenu zaštitu dočeka te čisti, bez beskonačnog Reels feeda.</string>
     <string name="intro_paywall_why_relapse">Ne moraš da izdržiš bez Instagrama. Zadržiš ono dobro, pa nema od čega da pukneš.</string>
     <string name="intro_paywall_why_first">Prvi put je lakše kad algoritam ne može ni da počne.</string>
     <string name="intro_paywall_plan_monthly">Mesečno</string>
@@ -655,8 +650,6 @@
         <item quantity="few">Probaj %d dana besplatno</item>
         <item quantity="other">Probaj %d dana besplatno</item>
     </plurals>
-    <string name="intro_paywall_terms_trial">Posle probe %1$s %2$s. Otkaži bilo kad u Google Play.</string>
-    <string name="intro_paywall_terms">%1$s %2$s. Otkaži bilo kad u Google Play.</string>
     <string name="intro_paywall_free">Nastavi besplatno</string>
     <string name="intro_a11y_title">Još samo korak do tvog cilja.</string>
     <plurals name="intro_a11y_days">
@@ -684,7 +677,8 @@
     <string name="intro_a11y_later">Kasnije</string>
     <string name="intro_ready_title">Radi.</string>
     <string name="intro_ready_sub">Otvori čisti Instagram i probaj.</string>
-    <string name="intro_ready_sub_free">Sve je spremno. Pravila podešavaš na početnoj.</string>
+    <string name="intro_ready_sub_unprotected">Otvori čisti Instagram. Uključi i zaštitu, da te i pravi Instagram vodi ovde.</string>
+    <string name="intro_ready_sub_free">Sve je spremno. Blokade dodaješ na kartici Blokiranje.</string>
     <string name="intro_ready_almost_title">Skoro.</string>
     <string name="intro_ready_almost_sub">Zaštita još nije uključena.</string>
     <string name="intro_ready_row_clean">Čisti Instagram</string>

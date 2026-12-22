@@ -20,7 +20,6 @@ import com.example.stayfree.domain.cleanfeed.InstagramNetwork
 import com.example.stayfree.ui.cleanfeed.CleanFeedActivity
 import com.example.stayfree.ui.onboarding.OnboardingActivity
 import com.example.stayfree.ui.premium.PaywallActivity
-import com.example.stayfree.ui.premium.requirePremium
 import com.example.stayfree.ui.unlock.ShortUnlockActivity
 import com.example.stayfree.util.PermissionUtils
 import com.example.stayfree.util.TimeUtils
@@ -82,18 +81,15 @@ class BlockingFragment : Fragment() {
         binding.cardFocus.setOnClickListener { nav.navigate(R.id.action_blocking_to_focusMode) }
         binding.pillCleanFeed.setOnClickListener { openCleanFeed() }
         binding.cardCleanPro.setOnClickListener { openCleanFeed() }
-        binding.btnPremium.setOnClickListener { requirePremium(premium) }
         binding.btnSetup.setOnClickListener { openProtection() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             launch {
                 premium.isPremium.collectLatest { active ->
-                    binding.cardPremium.isVisible = !active
                     // Premium users just go in; free users see what they would be paying for.
                     binding.ivCleanFeedLock.isVisible = !active
                     binding.chipCleanFeedPro.isVisible = !active
                     binding.chipCleanPro.isVisible = !active
-                    bindProtection(active)
                 }
             }
             launch {
@@ -119,7 +115,7 @@ class BlockingFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         // Accessibility is switched in system settings while we are away.
-        bindProtection(premium.isPremium.value)
+        bindProtection()
     }
 
     private fun openProtection() = startActivity(OnboardingActivity.protectionIntent(requireContext()))
@@ -130,10 +126,10 @@ class BlockingFragment : Fragment() {
         else PaywallActivity.newIntent(requireContext())
     )
 
-    /** Status line under the title, plus the premium-only setup card when access is missing. */
-    private fun bindProtection(premiumActive: Boolean) {
+    /** Status line under the title, plus the setup card when access is missing. */
+    private fun bindProtection() {
         val on = PermissionUtils.hasAccessibilityServiceEnabled(requireContext())
-        binding.cardSetup.isVisible = premiumActive && !on
+        binding.cardSetup.isVisible = !on
         binding.tvStatus.setText(if (on) R.string.blocking_status_strict_on else R.string.blocking_status_protection_off)
         binding.tvStatus.setTextColor(
             ContextCompat.getColor(requireContext(), if (on) R.color.skor_text_subtitle else R.color.skor_focus)

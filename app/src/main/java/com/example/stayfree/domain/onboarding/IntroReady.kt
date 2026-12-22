@@ -18,9 +18,16 @@ object IntroReady {
         else -> CleanStatus.ACTIVE
     }
 
+    /** The last screen's main button. */
+    enum class Primary { OPEN_CLEAN, ENABLE_PROTECTION, HOME }
+
     /**
-     * The main button opens the clean Instagram only when it will actually work there:
-     * premium (the clean feed is a premium feature) and protection on.
+     * A payer always gets the clean Instagram first: it is what they just bought, and it
+     * works without accessibility (protection then moves to its own link).
      */
-    fun offersCleanInstagram(premium: Boolean, protectionOn: Boolean): Boolean = premium && protectionOn
+    fun primary(premium: Boolean, protectionOn: Boolean): Primary = when {
+        premium -> Primary.OPEN_CLEAN
+        !protectionOn -> Primary.ENABLE_PROTECTION
+        else -> Primary.HOME
+    }
 }

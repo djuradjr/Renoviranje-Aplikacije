@@ -10,6 +10,8 @@ import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.InAppMessageParams
+import com.android.billingclient.api.InAppMessageResult
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -34,6 +36,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -52,6 +55,9 @@ class PremiumRepository @Inject constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val refreshLock = Mutex()
+    private val connectLock = Mutex()
+    /** Tokens being acknowledged right now: two refreshes in a row must not both send one. */
+    private val acknowledging: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     @Volatile private var connected = false
     // Needed to launch the purchase sheet for a plan picked from the last loadPlans().
@@ -88,7 +94,13 @@ class PremiumRepository @Inject constructor(
 
     /** Null when Play can't list the plans (no Play Store, signed out, products not live). */
     suspend fun loadPlans(): List<PremiumPlan>? = withContext(Dispatchers.IO) {
-        DebugPremium.fakePlans(context) ?: withTimeoutOrNull(PLAY_TIMEOUT_MS) { queryPlans() }
+        DebugPremium.fakePlans(context) ?: withTimeoutOrNull(PLAY_TIMEOUT_MS) {
+            // One retry: a "no plans" screen loses the sale, and Play is often ready a second later.
+            queryPlans() ?: run {
+                delay(PLANS_RETRY_MS)
+                queryPlans()
+            }
+        }
     }
 
     /** Main thread only. False when the Play purchase sheet could not open. */
@@ -113,10 +125,34 @@ class PremiumRepository @Inject constructor(
         return code == BillingResponseCode.OK
     }
 
-    /** Asks Play right now; true when this Google account already owns premium. */
-    suspend fun restore(): Boolean = withContext(Dispatchers.IO) {
-        refreshNow()
-        prefs.premiumActive.first()
+    /** Asks Play right now whether this Google account already owns premium. */
+    suspend fun restore(): RestoreResult = withContext(Dispatchers.IO) {
+        val answer = refreshNow()
+        RestoreResult.of(answer, cached = prefs.premiumActive.first())
+    }
+
+    /**
+     * Play's own snackbar for a declined renewal, with a link to fix the payment method.
+     * Play decides whether there is anything to show, at most once a day; without it a
+     * subscription on hold would just silently stop being premium.
+     */
+    suspend fun showPaymentProblem(activity: Activity) {
+        val ready = withContext(Dispatchers.IO) { withTimeoutOrNull(PLAY_TIMEOUT_MS) { connect() } }
+        if (ready != true) return
+        val params = InAppMessageParams.newBuilder()
+            .addInAppMessageCategoryToShow(InAppMessageParams.InAppMessageCategoryId.TRANSACTIONAL)
+            .build()
+        withContext(Dispatchers.Main) {
+            // Posted: Play draws over the activity's window, so that has to be attached first.
+            activity.window.decorView.post {
+                if (activity.isFinishing || activity.isDestroyed) return@post
+                billingClient.showInAppMessages(activity, params) { result ->
+                    if (result.responseCode == InAppMessageResult.InAppMessageResponseCode.SUBSCRIPTION_STATUS_UPDATED) {
+                        refresh()
+                    }
+                }
+            }
+        }
     }
 
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
@@ -124,15 +160,17 @@ class PremiumRepository @Inject constructor(
         if (result.responseCode == BillingResponseCode.OK) refresh()
     }
 
-    private suspend fun refreshNow() = refreshLock.withLock { queryAndPublish() }
+    private suspend fun refreshNow(): Boolean? = refreshLock.withLock { queryAndPublish() }
 
-    private suspend fun queryAndPublish() {
+    /** What Play said, or null when it could not answer. */
+    private suspend fun queryAndPublish(): Boolean? {
         // A Play call that never answers must not hold the lock for the life of the process.
         val active = DebugPremium.override(context)
             ?: withTimeoutOrNull(PLAY_TIMEOUT_MS) { queryPlay() }
-            ?: return
+            ?: return null
         prefs.setPremiumActive(active)
         Log.i(TAG, "Premium refreshed: active=$active")
+        return active
     }
 
     /** Null when Play could not answer: the cached state stays rather than revoking a payer. */
@@ -149,7 +187,7 @@ class PremiumRepository @Inject constructor(
         return grantsPremium(oneTime, REVIEW_PRODUCT_ID)
     }
 
-    private suspend fun grantsPremium(purchases: List<Purchase>, productId: String): Boolean {
+    private fun grantsPremium(purchases: List<Purchase>, productId: String): Boolean {
         val purchased = purchases.filter {
             productId in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
         }
@@ -157,7 +195,8 @@ class PremiumRepository @Inject constructor(
         if (genuine.size < purchased.size) {
             Log.w(TAG, "Rejected ${purchased.size - genuine.size} purchase(s) with a bad signature")
         }
-        genuine.filterNot { it.isAcknowledged }.forEach { acknowledge(it) }
+        // In the background: a slow acknowledgement must not keep premium from a payer.
+        genuine.filterNot { it.isAcknowledged }.forEach(::acknowledgeInBackground)
         return genuine.isNotEmpty()
     }
 
@@ -211,10 +250,12 @@ class PremiumRepository @Inject constructor(
         )
     }
 
-    private suspend fun connect(): Boolean {
+    // One attempt at a time: a second startConnection while the first is still connecting is
+    // refused at once (DEVELOPER_ERROR), so the second caller waits for the first instead.
+    private suspend fun connect(): Boolean = connectLock.withLock {
         // After the first setup, auto-reconnection heals dropped connections on the next call.
         if (connected) return true
-        return suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine { cont ->
             billingClient.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
                     val ok = result.responseCode == BillingResponseCode.OK
@@ -239,8 +280,23 @@ class PremiumRepository @Inject constructor(
             }
         }
 
-    // Play refunds anything unacknowledged after 3 days; a failure retries on the next refresh.
-    private suspend fun acknowledge(purchase: Purchase) {
+    // Play refunds anything unacknowledged after 3 days; a failure retries here a few times,
+    // then on every later refresh.
+    private fun acknowledgeInBackground(purchase: Purchase) {
+        if (!acknowledging.add(purchase.purchaseToken)) return
+        scope.launch {
+            try {
+                for (pause in ACK_RETRY_MS) {
+                    delay(pause)
+                    if (acknowledge(purchase)) break
+                }
+            } finally {
+                acknowledging.remove(purchase.purchaseToken)
+            }
+        }
+    }
+
+    private suspend fun acknowledge(purchase: Purchase): Boolean {
         val params = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
@@ -250,6 +306,7 @@ class PremiumRepository @Inject constructor(
             }
         }
         if (code != BillingResponseCode.OK) Log.w(TAG, "Acknowledge failed: $code")
+        return code == BillingResponseCode.OK
     }
 
     private fun isSignedByPlay(purchase: Purchase): Boolean {
@@ -272,6 +329,9 @@ class PremiumRepository @Inject constructor(
         const val REVIEW_PRODUCT_ID = "premium_review"
         private const val PERIODIC_REFRESH_MS = 6 * 60 * 60 * 1000L
         private const val PLAY_TIMEOUT_MS = 30_000L
+        private const val PLANS_RETRY_MS = 1_000L
+        /** Pause before each acknowledgement attempt. */
+        private val ACK_RETRY_MS = listOf(0L, 5_000L, 30_000L)
 
         // Play Console → Monetize with Play → Monetization setup → Licensing. A public
         // key, safe to ship; a broken one makes every purchase fail verification.

@@ -23,6 +23,8 @@ gates premium features and must not resurrect timed-unlock semantics.
 ## 1. BillingClient lifecycle
 - Single client instance; connect lazily, retry with backoff on
   `onBillingServiceDisconnected`; end connection when done.
+- One `startConnection` at a time (`connectLock`): a second one while the first is still
+  connecting is refused at once with DEVELOPER_ERROR, which showed "plans unavailable".
 - Query `ProductDetails` before showing any price — never hardcode prices.
 - Handle `PENDING` purchases (cash/slow payment methods): grant nothing until
   `PURCHASED`; surface a "pending" state in UI.
@@ -31,7 +33,8 @@ gates premium features and must not resurrect timed-unlock semantics.
 Every purchase must be **acknowledged within 3 days or Google auto-refunds
 it**. Acknowledge immediately after granting the entitlement (in
 `onPurchasesUpdated` and in the app-start re-query, since the callback may
-never fire if the app died mid-purchase).
+never fire if the app died mid-purchase). It runs in the background with retries
+(`acknowledgeInBackground`): premium is published first, never held up by it.
 
 ## 3. Entitlement model
 - Cache the entitlement in DataStore for offline use, but **re-query
@@ -41,11 +44,14 @@ never fire if the app died mid-purchase).
   close premium access — actually verify features lock again.
 - Never gate entitlements on wall-clock windows — the device clock is
   user-editable (known weakness of the old unlock model).
+- Declined renewal: `showPaymentProblem` lets Play show its own "fix your payment" snackbar
+  (home, paywall, clean feeds). During account hold the purchase disappears from the query.
+- "Restore" has three answers (`RestoreResult`); no answer from Play is never "nothing found".
 
 ## 4. UX (per bb-ui)
 Built: `ui/premium/PaywallActivity` (plans shortest-first, monthly pre-selected, terms under
-the CTA), hub cards in `BlockingFragment` (premium card; "set up protection" card when
-premium lacks a11y → `OnboardingActivity.protectionIntent`). A purchase made inside the app
+the CTA), a "set up protection" card in `BlockingFragment` whenever a11y is off
+(→ `OnboardingActivity.protectionIntent`). The paywall sells the clean feeds, not blocking. A purchase made inside the app
 opens that same a11y step right after the paywall closes.
 Paywall branded, immersive, professional — clear price from `ProductDetails`,
 what's included, restore-purchases action. No dark patterns: no fake urgency,
