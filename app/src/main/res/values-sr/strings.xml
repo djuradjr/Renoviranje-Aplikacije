@@ -670,7 +670,7 @@
     <string name="intro_a11y_not_messages">Ne čitamo poruke</string>
     <string name="intro_a11y_not_send">Ništa od toga ne šaljemo, sve ostaje na telefonu</string>
     <string name="intro_a11y_not_passwords">Ne čitamo lozinke ni slike</string>
-    <string name="intro_a11y_free">I besplatno: uz ovu dozvolu strogi režim drži društvene mreže zatvorenim.</string>
+    <string name="intro_a11y_free">I besplatno: uz ovu dozvolu društvene mreže ostaju zatvorene, a blokiraš i sve druge aplikacije i sajtove.</string>
     <string name="intro_a11y_path">Sledeći ekran: Pristupačnost → Preuzete aplikacije → Block Doomscroll → Uključi.</string>
     <string name="intro_a11y_not_yet">Još nije uključeno? Evo tačno gde:</string>
     <string name="intro_a11y_cta">Uključi pristupačnost</string>

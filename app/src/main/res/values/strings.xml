@@ -712,7 +712,7 @@
     <string name="intro_a11y_not_messages">We don\'t read your messages</string>
     <string name="intro_a11y_not_send">None of it is sent anywhere, it stays on your phone</string>
     <string name="intro_a11y_not_passwords">We don\'t read passwords or photos</string>
-    <string name="intro_a11y_free">Free too: with this permission, strict mode keeps social apps closed.</string>
+    <string name="intro_a11y_free">Free too: with this permission, social apps stay closed and you block any other app or site.</string>
     <string name="intro_a11y_path">Next screen: Accessibility → Downloaded apps → Block Doomscroll → On.</string>
     <string name="intro_a11y_not_yet">Not on yet? Here\'s exactly where:</string>
     <string name="intro_a11y_cta">Turn on accessibility</string>
