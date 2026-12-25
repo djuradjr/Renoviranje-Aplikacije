@@ -1,4 +1,4 @@
-# CLAUDE.md — Block Doomscroll (screen-time tracker/blocker → paid SaaS)
+# CLAUDE.md — CleanSocial (screen-time tracker/blocker → paid SaaS)
 
 Guidance for AI agents working in this repo. Read this first.
 Scoped docs: `app/src/main/java/com/example/stayfree/domain/content/CLAUDE.md`
@@ -14,9 +14,9 @@ or manifest/permission change), **bb-billing** (payments/premium work).
   from `main`, the user merges. Remote: `https://github.com/djuradjr/Milioni-Kamioni.git`.
   Privacy URL (already wired in `SettingsFragment`):
   `https://djuradjr.github.io/Milioni-Kamioni/privacy.html`.
-- Public app name **"Block Doomscroll"** (release) / **"Block Doomscroll Test"** (debug) —
-  renamed from "Block Brainrot" on 2026-09-29; package ids and repo paths keep the old name,
-  set via `resValue` in `app/build.gradle.kts`.
+- Public app name **"CleanSocial"** (release) / **"CleanSocial Test"** (debug) —
+  renamed from "Block Doomscroll" on 2026-12-18 (and from "Block Brainrot" on 2026-09-29); package ids
+  and repo paths keep the old name, set via `resValue` in `app/build.gradle.kts`.
 - Package rebrand is **partial by design**: `namespace = com.example.stayfree` stays
   (never rename packages); `applicationId = com.djuki.blockbrainrot` (debug adds
   `.debug`, installs alongside release). applicationId is locked (1.0.0 is on Play).
@@ -26,7 +26,7 @@ Ceo UI je na **Skor** dizajn sistemu: Fokus skor 0-100 u prstenu, tokeni `skor_*
 font Archivo, tamna tema podrazumevana. Pravila i komponente: `bb-ui` skill.
 
 ## 2. Product direction: paid SaaS (decided 2026-07-06)
-- Block Doomscroll is a **paid product** — NOT ad-supported. Do not add AdMob/rewarded
+- CleanSocial is a **paid product** — NOT ad-supported. Do not add AdMob/rewarded
   ads.
 - **2026-07-07: the timed-unlock model is REMOVED from code** — detected content
   gets a branded hard-block screen (`ContentBlockActivity`): no unlock path,

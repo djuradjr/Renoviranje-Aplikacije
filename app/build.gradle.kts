@@ -50,13 +50,13 @@ android {
             )
             signingConfig = signingConfigs.findByName("release")
             // Production identity + name.
-            resValue("string", "app_name", "Block Doomscroll")
+            resValue("string", "app_name", "CleanSocial")
         }
         debug {
             // Separate package + name so a debug build installs ALONGSIDE the
             // release one (two independent copies on the same phone).
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Block Doomscroll Test")
+            resValue("string", "app_name", "CleanSocial Test")
         }
     }
 

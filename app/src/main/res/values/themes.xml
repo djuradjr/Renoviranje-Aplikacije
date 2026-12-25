@@ -143,7 +143,7 @@
 
     <style name="Theme.StayFree.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/skor_splash_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.StayFree</item>
     </style>
 

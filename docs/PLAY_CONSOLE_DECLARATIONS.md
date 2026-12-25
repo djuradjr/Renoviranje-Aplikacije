@@ -20,7 +20,7 @@ active window info).
 
 **Describe the functionality this enables (paste):**
 
-> Block Doomscroll is a self-control tool that the device owner configures to
+> CleanSocial is a self-control tool that the device owner configures to
 > block distracting apps and websites on their own device. The Accessibility
 > Service is used only to detect what is currently on screen so the block
 > screen can appear at the right moment:
@@ -59,6 +59,10 @@ is not possible through a less-privileged API for third-party apps.
 
 **Attach:** screenshot in-app disclosure dijaloga + kratak screen-recording
 disclosure → Accessibility settings flow.
+
+> 2026-12-18: aplikacija je preimenovana u **CleanSocial** (servis u Android
+> podešavanjima: "CleanSocial Screen Monitor"). Stari snimak i screenshot
+> pokazuju "Block Doomscroll" — pre slanja verzije sa novim imenom snimi ih ponovo.
 
 ---
 
@@ -129,9 +133,13 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
        (otvorene objave i videa, komentari)
   3. Šifrovanje u prenosu: **Yes** (samo HTTPS, `MIXED_CONTENT_NEVER_ALLOW`).
      Brisanje: korisnik briše podatke aplikacije / nalog na tom sajtu.
-  4. Pre slanja pročitaj Play pomoć „Data safety“ → deo o WebView-u; ako Google
-     izričito kaže da sadržaj sajta otvorenog u WebView-u ne treba prijaviti,
-     odgovor može da ostane „No“.
+  4. Provereno 2026-12-18 u Play pomoći „Data safety“ (answer/10787469): prikupljanje
+     kroz WebView se prijavljuje ako aplikacija kontroliše kod ili ponašanje koje se
+     kroz njega isporučuje; ne prijavljuje se samo kad korisnik slobodno pretražuje
+     „otvoren web“. Mi učitavamo fiksne sajtove i ubacujemo svoj JavaScript
+     (`CleanFeedJs`), dakle kontrolišemo ponašanje → odgovor ostaje **Yes**, tipovi
+     kao u tački 2. Plaćanje: podatke koje Play Billing sam prikuplja (kartica) ne
+     prijavljujemo; istoriju kupovine ne šaljemo nigde (čuva se samo `premium_active`).
   5. Play Billing `datatransport` telemetrija (Google): od kad INTERNET postoji,
      može da ide na mrežu. Google je navodi kao podatke koje Billing obrađuje —
      ne menja naš odgovor, ali to proveri u Billing „Data safety“ smernicama pre
@@ -153,6 +161,8 @@ recenzenti probe ne koriste (piše na samoj stranici App access).
 - Target audience: **NOT children.** Self-blocking alat za vlasnika uređaja.
 - Listing mora da kaže šta je deo pretplate: čiste mreže, strogi režim i PIN
   (blokiranje, Fokus, San i statistika su besplatni) — opis koji to prećuti je obmanjujuć.
+  Novi CleanSocial opis (2026-12-18) sme uživo TEK sa verzijom u kojoj je blokiranje
+  zaista besplatno (1.1.8 i novije); do tada važi stari opis.
 - Screenshot-ovi moraju da prikažu i ekran sa pretplatom.
 
 ---

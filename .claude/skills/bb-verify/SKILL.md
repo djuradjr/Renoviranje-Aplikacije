@@ -27,12 +27,8 @@ Verify in a fresh session, after the code is committed. In a long session every 
 call drags the whole conversation along, and verification is hundreds of calls.
 
 ## 1. Boot the emulator
-Two AVDs on the same image, with different apps installed:
-
-| AVD | port | installed | use for |
-|---|---|---|---|
-| `Pixel_9` | 5554 | Instagram, TikTok, YouTube | content targets; shared between sessions |
-| `Pixel_9_nav` | 5556 | YouTube only | everything else, and any parallel session |
+One AVD: `Pixel_9`, port 5554, with Instagram, TikTok, YouTube and the user's accounts.
+Shared between sessions; never wipe it or clear those apps.
 
 Run `adb devices` first — two sessions on one emulator trample each other (installs,
 force-stops, taps). Then `emulator -avd <name> -port <port> -gpu host -no-snapshot` in the
@@ -56,10 +52,10 @@ adb shell settings put secure enabled_accessibility_services com.djuki.blockbrai
 adb shell settings put secure accessibility_enabled 1
 ```
 (`a11y_on` in the helpers does this and waits for the binding.)
-Poll `adb shell dumpsys accessibility | grep 'Block Doomscroll Screen Monitor'`
+Poll `adb shell dumpsys accessibility | grep 'CleanSocial Screen Monitor'`
 until bound (a few seconds; re-set `accessibility_enabled 1` while waiting).
 ⚠️ Zombie binding: `Crashed services` non-empty, or "bound" under the app label
-("Block Doomscroll Test") instead of the a11y label = events are NOT delivered.
+("CleanSocial Test") instead of the a11y label = events are NOT delivered.
 Reset: `settings put secure enabled_accessibility_services none` → force-stop
 the app → re-run step 4.
 
@@ -96,7 +92,7 @@ unit test and on a real phone.
   screenshot (displayed ×≈1.21) is the fallback for screens that can't be dumped.
 
 ## 8. Helpers — `tools/verify/`
-`SERIAL=emulator-5556 . tools/verify/ui.sh` gives `dump`, `txt`, `waitfor`, `tapt`,
+`SERIAL=emulator-5554 . tools/verify/ui.sh` gives `dump`, `txt`, `waitfor`, `tapt`,
 `rowtap`, `rowstate`, `shot`, `top_activity`, `a11y_on` / `a11y_off`, `prefs <key>`
 (reads DataStore — the emulator has no root or sqlite3), `premium 0|1`,
 `clock_shift <seconds>` / `clock_restore`. Use them instead of rewriting them.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name is provided per build type in build.gradle.kts (Block Doomscroll / Block Doomscroll Test) -->
+    <!-- app_name is provided per build type in build.gradle.kts (CleanSocial / CleanSocial Test) -->
 
     <!-- Navigation -->
     <string name="nav_dashboard">Dashboard</string>
@@ -9,8 +9,8 @@
 
     <!-- Accessibility Service -->
     <!-- Untranslated: dumpsys tooling and the Play a11y declaration reference this exact label -->
-    <string name="accessibility_service_label" translatable="false">Block Doomscroll Screen Monitor</string>
-    <string name="accessibility_service_description">Block Doomscroll uses the Accessibility Service to detect which app or website is currently open so it can enforce your blocking rules.</string>
+    <string name="accessibility_service_label" translatable="false">CleanSocial Screen Monitor</string>
+    <string name="accessibility_service_description">CleanSocial uses the Accessibility Service to detect which app or website is currently open so it can enforce your blocking rules.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_step_indicator" translatable="false">%1$d / %2$d</string>
@@ -20,7 +20,7 @@
     <string name="duration_minutes" translatable="false">%1$dm</string>
     <string name="stepper_minus" translatable="false">−</string>
     <string name="stepper_plus" translatable="false">+</string>
-    <string name="onboarding_privacy_note">Block Doomscroll never sends what it sees to us or anyone. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
+    <string name="onboarding_privacy_note">CleanSocial never sends what it sees to us or anyone. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
     <string name="onboarding_report_label">Your last 7 days</string>
     <string name="onboarding_report_total_label">Total</string>
     <string name="onboarding_report_daily_label">Daily average</string>
@@ -36,14 +36,14 @@
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_set_goal">Set goal</string>
     <string name="onboarding_usage_title">Usage Access</string>
-    <string name="onboarding_usage_desc">Block Doomscroll needs permission to view your app usage statistics. This lets us show you exactly how much time you spend in each app.</string>
+    <string name="onboarding_usage_desc">CleanSocial needs permission to view your app usage statistics. This lets us show you exactly how much time you spend in each app.</string>
     <string name="onboarding_accessibility_title">Turn on blocking</string>
     <string name="onboarding_accessibility_desc">Blocking runs through Android\'s accessibility service, which you switch on in Settings. Tap the button below, then follow these three steps.</string>
     <string name="strict_protection_off">Turn on protection</string>
 
     <!-- Prominent disclosure (Play policy) -->
     <string name="disclosure_title">Accessibility access</string>
-    <string name="disclosure_message">This app uses Android\'s Accessibility Service to read which app is currently on screen, whether a short-video screen such as Reels or Shorts is open in it, and — only when you block specific websites — the browser address bar.\n\nWhy: this is the only way to show the block screen the moment you open a blocked app or site, including the social apps strict mode keeps closed.\n\nWhere the data goes: nowhere. Everything is processed and stored only on this device. Block Doomscroll never sends what it sees to us or anyone, and never sells it. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
+    <string name="disclosure_message">This app uses Android\'s Accessibility Service to read which app is currently on screen, whether a short-video screen such as Reels or Shorts is open in it, and — only when you block specific websites — the browser address bar.\n\nWhy: this is the only way to show the block screen the moment you open a blocked app or site, including the social apps strict mode keeps closed.\n\nWhere the data goes: nowhere. Everything is processed and stored only on this device. CleanSocial never sends what it sees to us or anyone, and never sells it. The only connection is the Clean Instagram, Clean Facebook, Clean YouTube and Clean TikTok screens, which talk to instagram.com, facebook.com, youtube.com and tiktok.com directly.</string>
     <string name="disclosure_accept">Accept and continue</string>
     <string name="disclosure_decline">Not now</string>
 
@@ -236,9 +236,9 @@
     <!-- Content hard-block screen -->
     <string name="content_block_title">%1$s blocked</string>
     <string name="content_block_message">You blocked this to protect your focus. Take a break.</string>
-    <string name="content_block_brand" translatable="false">Block Doomscroll</string>
+    <string name="content_block_brand" translatable="false">CleanSocial</string>
     <string name="content_block_count">%1$d</string>
-    <string name="content_block_count_caption">times today Block Doomscroll stopped you</string>
+    <string name="content_block_count_caption">times today CleanSocial stopped you</string>
     <string name="content_block_exit">Exit</string>
     <string-array name="content_block_motivation">
         <item>Make it happen.</item>
@@ -319,7 +319,7 @@
 
     <!-- Notifications -->
     <string name="notif_channel_foreground_name">Usage Tracking</string>
-    <string name="notif_channel_foreground_desc">Block Doomscroll is tracking your screen time</string>
+    <string name="notif_channel_foreground_desc">CleanSocial is tracking your screen time</string>
     <string name="notif_channel_alerts_name">Usage Alerts</string>
     <string name="notif_channel_alerts_desc">Alerts when you reach app usage limits</string>
     <string name="notif_channel_summary_name">Daily Summary</string>
@@ -427,16 +427,16 @@
     <string name="a11y_guide_num_3" translatable="false">3</string>
     <string name="a11y_guide_step1">Downloaded apps</string>
     <string name="a11y_guide_step1_hint">Installed apps or Installed services on some phones</string>
-    <string name="a11y_guide_step3">Use Block Doomscroll Screen Monitor</string>
+    <string name="a11y_guide_step3">Use CleanSocial Screen Monitor</string>
     <string name="a11y_guide_step3_hint">Turn it on, then tap Allow</string>
 
     <!-- Dashboard banner: the system stopped the accessibility service -->
     <string name="protection_stopped_title">Blocking stopped</string>
-    <string name="protection_stopped_desc">Android closed Block Doomscroll in the background, so nothing is being blocked right now. Battery savers usually do this.</string>
+    <string name="protection_stopped_desc">Android closed CleanSocial in the background, so nothing is being blocked right now. Battery savers usually do this.</string>
     <string name="protection_stopped_cta">Turn blocking back on</string>
     <string name="protection_battery_cta">Stop the battery saver from closing it</string>
     <string name="battery_dialog_title">Keep blocking running</string>
-    <string name="battery_dialog_message">In the list that opens, show all apps, find Block Doomscroll and choose Don\'t optimize (Unrestricted on some phones).</string>
+    <string name="battery_dialog_message">In the list that opens, show all apps, find CleanSocial and choose Don\'t optimize (Unrestricted on some phones).</string>
     <string name="battery_dialog_open">Open settings</string>
 
     <!-- Short unlock (block screens + unlock screen) -->
@@ -713,7 +713,7 @@
     <string name="intro_a11y_not_send">None of it is sent anywhere, it stays on your phone</string>
     <string name="intro_a11y_not_passwords">We don\'t read passwords or photos</string>
     <string name="intro_a11y_free">Free too: with this permission, social apps stay closed and you block any other app or site.</string>
-    <string name="intro_a11y_path">Next screen: Accessibility → Downloaded apps → Block Doomscroll → On.</string>
+    <string name="intro_a11y_path">Next screen: Accessibility → Downloaded apps → CleanSocial → On.</string>
     <string name="intro_a11y_not_yet">Not on yet? Here\'s exactly where:</string>
     <string name="intro_a11y_cta">Turn on accessibility</string>
     <string name="intro_a11y_later">Later</string>

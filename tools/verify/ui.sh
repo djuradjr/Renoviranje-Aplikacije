@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Emulator helpers for the bb-verify runbook. Source it from the repo root:
-#   SERIAL=emulator-5556 . tools/verify/ui.sh
+#   SERIAL=emulator-5554 . tools/verify/ui.sh
 #
 # dump / txt / tapt / rowtap / rowstate / waitfor run `uiautomator dump`, which suspends
 # every accessibility service while it runs — ours included. Never call them between
 # entering a blocked surface and the block firing; use top_activity and logcat there.
 
 ADB="${ADB:-$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe}"
-A="$ADB -s ${SERIAL:-emulator-5556}"
+A="$ADB -s ${SERIAL:-emulator-5554}"
 P="${PKG:-com.djuki.blockbrainrot.debug}"
 VERIFY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 A11Y="$P/com.example.stayfree.service.StayFreeAccessibilityService"
